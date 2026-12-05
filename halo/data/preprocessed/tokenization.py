@@ -72,16 +72,21 @@ _VLM_ROW_DATA_ERRORS = (
 # Rows the fully-masked-labels refusal probes at each end of a baked split.
 _LABEL_PROBE_ROWS = 64
 
-# Rows per Rust batch-encode chunk on the fast raw-text path: balances dynamic worker load and IPC overhead.
-_TEXT_TOKENIZE_CHUNK_ROWS = 1024
+# Rows per Rust batch-encode chunk on the fast raw-text path: balances dynamic worker load and cache locality.
+_TEXT_TOKENIZE_CHUNK_ROWS = 256
 
 # Minimum rows before spawning forked worker processes on the fast raw-text path.
-_TEXT_TOKENIZE_FORK_MIN_ROWS = _TEXT_TOKENIZE_CHUNK_ROWS * 2
+_TEXT_TOKENIZE_FORK_MIN_ROWS = 2048
 
 _INT32_MAX = int(np.iinfo(np.int32).max)
 
 # Inherited read-only by forked tokenization workers; cleared immediately after the pool exits.
 _FORK_TOKENIZE_STATE: tuple[Any, ...] | None = None
+
+
+def _ipc_temp_dir() -> str | None:
+    """Prefer tmpfs (/dev/shm) for transient Arrow IPC files to avoid disk writeback overhead."""
+    return "/dev/shm" if os.name == "posix" and os.path.isdir("/dev/shm") else None
 
 
 def _completion_only_labels(
@@ -356,7 +361,7 @@ def _tokenize_text_fast(
                     (idx, start, min(_TEXT_TOKENIZE_CHUNK_ROWS, original_len - start))
                     for idx, start in enumerate(range(0, original_len, _TEXT_TOKENIZE_CHUNK_ROWS))
                 ]
-                with tempfile.TemporaryDirectory(prefix="halo-tok-") as tmp_dir:
+                with tempfile.TemporaryDirectory(prefix="halo-tok-", dir=_ipc_temp_dir()) as tmp_dir:
                     _FORK_TOKENIZE_STATE = (
                         text_col,
                         backend,
@@ -377,7 +382,7 @@ def _tokenize_text_fast(
                         _FORK_TOKENIZE_STATE = None
                     tables = []
                     for path in paths:
-                        with pa.OSFile(path, "rb") as handle:
+                        with pa.memory_map(path, "r") as handle:
                             tables.append(pa.ipc.open_file(handle).read_all())
                 return Dataset(pa.concat_tables(tables))
 

@@ -647,7 +647,8 @@ def coordinated_pack(
                     size = base_n + (1 if idx < rem else 0)
                     tasks.append((idx, starts[offset : offset + size]))
                     offset += size
-                with tempfile.TemporaryDirectory(prefix="halo-pack-") as tmp_dir:
+                ipc_dir = "/dev/shm" if os.name == "posix" and os.path.isdir("/dev/shm") else None
+                with tempfile.TemporaryDirectory(prefix="halo-pack-", dir=ipc_dir) as tmp_dir:
                     _FORK_PACK_STATE = (table, packer, seq_length, tmp_dir)
                     try:
                         ctx = multiprocessing.get_context("fork")
@@ -657,7 +658,7 @@ def coordinated_pack(
                         _FORK_PACK_STATE = None
                     packed_tables = []
                     for path in paths:
-                        with pa.OSFile(path, "rb") as handle:
+                        with pa.memory_map(path, "r") as handle:
                             packed_tables.append(pa.ipc.open_file(handle).read_all())
                 return Dataset(pa.concat_tables(packed_tables))
 

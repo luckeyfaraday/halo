@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import gc
+
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -165,6 +167,7 @@ def test_forked_text_tokenization_matches_single_process(fast_tokenizer, monkeyp
     )
     out_1 = tokenize_dataset(ds, fast_tokenizer, cfg_1, "train")
     out_2 = tokenize_dataset(ds, fast_tokenizer, cfg_2, "train")
+    gc.collect()
     assert out_2["input_ids"] == out_1["input_ids"]
 
 
@@ -176,6 +179,7 @@ def test_forked_in_memory_pack_matches_single_process(tmp_path):
     with scratch_dataset_maps(str(tmp_path / "scratch")):
         out_1 = coordinated_pack(ds, seq_length=32, strategy="bfd", num_proc=1)
         out_2 = coordinated_pack(ds, seq_length=32, strategy="bfd", num_proc=2)
+    gc.collect()
     assert out_2[:] == out_1[:]
 
 
