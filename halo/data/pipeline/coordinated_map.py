@@ -6,13 +6,14 @@ import contextlib
 import functools
 import inspect
 import logging
+import multiprocessing
 import os
 import shutil
+import tempfile
 import types
 import uuid
 from collections import defaultdict, deque
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import datasets
@@ -53,6 +54,9 @@ _scratch_cache_dir: str | None = None
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
 _PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
+
+# Inherited read-only by forked packing workers; cleared immediately after the pool exits.
+_FORK_PACK_STATE: tuple[Any, ...] | None = None
 
 
 def _pack_wrapped_with_document_lengths(examples: pa.Table, seq_length: int) -> pa.Table:
@@ -578,6 +582,19 @@ def coordinated_map_and_filter(
     return filtered
 
 
+def _fork_pack_group(task: tuple[int, list[int]]) -> str:
+    """Worker entrypoint for forked packing: packs a contiguous group of batches and writes one Arrow IPC file."""
+    assert _FORK_PACK_STATE is not None
+    table, packer, seq_length, tmp_dir = _FORK_PACK_STATE
+    group_idx, group_starts = task
+    merged = pa.concat_tables([packer(table.slice(start, _PACK_BATCH_ROWS), seq_length) for start in group_starts])
+    path = os.path.join(tmp_dir, f"{group_idx}.ipc")
+    ipc_opts = pa.ipc.IpcWriteOptions(use_threads=False)
+    with pa.OSFile(path, "wb") as handle, pa.ipc.new_file(handle, merged.schema, options=ipc_opts) as writer:
+        writer.write_table(merged)
+    return path
+
+
 def _pack_batches(batch_starts: pa.Table, rows: Dataset, seq_length: int, strategy: str) -> pa.Table:
     """Packed rows of each ``_PACK_BATCH_ROWS``-row batch from a ``batch_start``, packed alone as in TRL's map."""
     packer = _TRL_PACKERS[strategy]
@@ -610,19 +627,46 @@ def coordinated_pack(
         packer = _TRL_PACKERS[strategy]
 
         def pack_in_memory() -> Dataset:
+            global _FORK_PACK_STATE
             if not len(dataset):
                 raise ValueError(f"Cannot pack the {split} split: it has no rows.")
+            can_fork = (
+                num_proc > 1
+                and len(starts) >= 4
+                and documents._indices is None
+                and os.name == "posix"
+                and "fork" in multiprocessing.get_all_start_methods()
+            )
+            if can_fork:
+                table = documents.data.table
+                workers = min(num_proc, len(starts))
+                base_n, rem = divmod(len(starts), workers)
+                tasks: list[tuple[int, list[int]]] = []
+                offset = 0
+                for idx in range(workers):
+                    size = base_n + (1 if idx < rem else 0)
+                    tasks.append((idx, starts[offset : offset + size]))
+                    offset += size
+                with tempfile.TemporaryDirectory(prefix="halo-pack-") as tmp_dir:
+                    _FORK_PACK_STATE = (table, packer, seq_length, tmp_dir)
+                    try:
+                        ctx = multiprocessing.get_context("fork")
+                        with ctx.Pool(processes=workers) as pool:
+                            paths = pool.map(_fork_pack_group, tasks, chunksize=1)
+                    finally:
+                        _FORK_PACK_STATE = None
+                    packed_tables = []
+                    for path in paths:
+                        with pa.OSFile(path, "rb") as handle:
+                            packed_tables.append(pa.ipc.open_file(handle).read_all())
+                return Dataset(pa.concat_tables(packed_tables))
+
             if documents._indices is None:
                 table = documents.data.table
-                slices = [table.slice(start, _PACK_BATCH_ROWS) for start in starts]
+                packed_tables = [packer(table.slice(start, _PACK_BATCH_ROWS), seq_length) for start in starts]
             else:
                 arrow_rows = documents.with_format("arrow")
-                slices = [arrow_rows[start : start + _PACK_BATCH_ROWS] for start in starts]
-            if num_proc > 1 and len(slices) > 1:
-                with ThreadPoolExecutor(max_workers=num_proc) as pool:
-                    packed_tables = list(pool.map(lambda batch: packer(batch, seq_length), slices))
-            else:
-                packed_tables = [packer(batch, seq_length) for batch in slices]
+                packed_tables = [packer(arrow_rows[start : start + _PACK_BATCH_ROWS], seq_length) for start in starts]
             return Dataset(pa.concat_tables(packed_tables))
 
         packed = run_load_rank_first(pack_in_memory, operation_name)

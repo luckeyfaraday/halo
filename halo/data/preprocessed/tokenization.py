@@ -2,7 +2,9 @@
 
 import functools
 import logging
+import multiprocessing
 import os
+import tempfile
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
@@ -70,10 +72,16 @@ _VLM_ROW_DATA_ERRORS = (
 # Rows the fully-masked-labels refusal probes at each end of a baked split.
 _LABEL_PROBE_ROWS = 64
 
-# Rows per Rust batch-encode chunk on the fast raw-text path: balances thread work and cache locality.
-_TEXT_TOKENIZE_CHUNK_ROWS = 512
+# Rows per Rust batch-encode chunk on the fast raw-text path: balances dynamic worker load and IPC overhead.
+_TEXT_TOKENIZE_CHUNK_ROWS = 1024
+
+# Minimum rows before spawning forked worker processes on the fast raw-text path.
+_TEXT_TOKENIZE_FORK_MIN_ROWS = _TEXT_TOKENIZE_CHUNK_ROWS * 2
 
 _INT32_MAX = int(np.iinfo(np.int32).max)
+
+# Inherited read-only by forked tokenization workers; cleared immediately after the pool exits.
+_FORK_TOKENIZE_STATE: tuple[Any, ...] | None = None
 
 
 def _completion_only_labels(
@@ -239,27 +247,66 @@ def _encode_text_chunk(
     cap: int,
     id_type: pa.DataType,
     include_mask: bool,
+    is_string_no_nulls: bool = False,
 ) -> tuple[pa.Array, pa.Array | None]:
     """Encode one chunk of raw-text rows through the Rust backend, dropping empty/non-string rows inline."""
-    valid = [text for text in texts if isinstance(text, str) and text]
+    if is_string_no_nulls:
+        valid = [text for text in texts if text]
+    else:
+        valid = [text for text in texts if isinstance(text, str) and text]
     if not valid:
         empty_ids = pa.array([], type=pa.list_(id_type))
         return empty_ids, (pa.array([], type=pa.list_(pa.int8())) if include_mask else None)
     encodings = backend.encode_batch_fast(valid, add_special_tokens=False)
     rows: list[list[int]] = []
-    for encoding in encodings:
-        ids = encoding.ids
-        if truncate and len(ids) > cap:
-            del ids[cap:]
-        if add_eos:
+    if add_eos and not truncate:
+        for encoding in encodings:
+            ids = encoding.ids
             ids.append(eos_id)
-        if ids:
             rows.append(ids)
+    else:
+        for encoding in encodings:
+            ids = encoding.ids
+            if truncate and len(ids) > cap:
+                del ids[cap:]
+            if add_eos:
+                ids.append(eos_id)
+            if ids:
+                rows.append(ids)
     ids_arr = pa.array(rows, type=pa.list_(id_type))
     if not include_mask:
         return ids_arr, None
     mask_arr = pa.ListArray.from_arrays(ids_arr.offsets, pa.array(np.ones(len(ids_arr.values), dtype=np.int8)))
     return ids_arr, mask_arr
+
+
+def _fork_tokenize_chunk(task: tuple[int, int, int]) -> str:
+    """Worker entrypoint for forked raw-text tokenization: encodes one Arrow slice and writes an IPC file."""
+    assert _FORK_TOKENIZE_STATE is not None
+    text_col, backend, eos_id, add_eos, truncate, cap, id_type, include_mask, is_string_no_nulls, tmp_dir = (
+        _FORK_TOKENIZE_STATE
+    )
+    chunk_idx, start, length = task
+    texts = text_col.slice(start, length).to_pylist()
+    ids_arr, mask_arr = _encode_text_chunk(
+        texts,
+        backend,
+        eos_id=eos_id,
+        add_eos=add_eos,
+        truncate=truncate,
+        cap=cap,
+        id_type=id_type,
+        include_mask=include_mask,
+        is_string_no_nulls=is_string_no_nulls,
+    )
+    arrays = [ids_arr, mask_arr] if include_mask else [ids_arr]
+    names = ["input_ids", "attention_mask"] if include_mask else ["input_ids"]
+    batch = pa.RecordBatch.from_arrays(arrays, names=names)
+    path = os.path.join(tmp_dir, f"{chunk_idx}.ipc")
+    ipc_opts = pa.ipc.IpcWriteOptions(use_threads=False)
+    with pa.OSFile(path, "wb") as handle, pa.ipc.new_file(handle, batch.schema, options=ipc_opts) as writer:
+        writer.write_batch(batch)
+    return path
 
 
 def _tokenize_text_fast(
@@ -280,29 +327,74 @@ def _tokenize_text_fast(
     original_len = len(dataset)
 
     def run_tokenize() -> Dataset:
+        global _FORK_TOKENIZE_STATE
         if original_len == 0:
             cols: dict[str, Any] = {"input_ids": pa.array([], type=pa.list_(id_type))}
             if include_mask:
                 cols["attention_mask"] = pa.array([], type=pa.list_(pa.int8()))
             return Dataset(pa.table(cols))
 
-        texts = dataset[config.text_field]
-        chunks = [texts[i : i + _TEXT_TOKENIZE_CHUNK_ROWS] for i in range(0, original_len, _TEXT_TOKENIZE_CHUNK_ROWS)]
-        encode = functools.partial(
-            _encode_text_chunk,
-            backend=backend,
-            eos_id=eos_id,
-            add_eos=add_eos,
-            truncate=truncate,
-            cap=cap,
-            id_type=id_type,
-            include_mask=include_mask,
-        )
         saved_padding, saved_truncation = backend.padding, backend.truncation
         backend.no_padding()
         backend.no_truncation()
         try:
             rayon_enabled = os.environ.get("TOKENIZERS_PARALLELISM", "").lower() in ("true", "1", "yes")
+            can_fork = (
+                num_proc > 1
+                and not rayon_enabled
+                and original_len >= _TEXT_TOKENIZE_FORK_MIN_ROWS
+                and dataset._indices is None
+                and os.name == "posix"
+                and "fork" in multiprocessing.get_all_start_methods()
+            )
+            if can_fork:
+                text_col = dataset.data.column(config.text_field)
+                is_string_no_nulls = text_col.null_count == 0 and (
+                    pa.types.is_string(text_col.type) or pa.types.is_large_string(text_col.type)
+                )
+                tasks = [
+                    (idx, start, min(_TEXT_TOKENIZE_CHUNK_ROWS, original_len - start))
+                    for idx, start in enumerate(range(0, original_len, _TEXT_TOKENIZE_CHUNK_ROWS))
+                ]
+                with tempfile.TemporaryDirectory(prefix="halo-tok-") as tmp_dir:
+                    _FORK_TOKENIZE_STATE = (
+                        text_col,
+                        backend,
+                        eos_id,
+                        add_eos,
+                        truncate,
+                        cap,
+                        id_type,
+                        include_mask,
+                        is_string_no_nulls,
+                        tmp_dir,
+                    )
+                    try:
+                        ctx = multiprocessing.get_context("fork")
+                        with ctx.Pool(processes=min(num_proc, len(tasks))) as pool:
+                            paths = pool.map(_fork_tokenize_chunk, tasks, chunksize=1)
+                    finally:
+                        _FORK_TOKENIZE_STATE = None
+                    tables = []
+                    for path in paths:
+                        with pa.OSFile(path, "rb") as handle:
+                            tables.append(pa.ipc.open_file(handle).read_all())
+                return Dataset(pa.concat_tables(tables))
+
+            texts = dataset[config.text_field]
+            chunks = [
+                texts[i : i + _TEXT_TOKENIZE_CHUNK_ROWS] for i in range(0, original_len, _TEXT_TOKENIZE_CHUNK_ROWS)
+            ]
+            encode = functools.partial(
+                _encode_text_chunk,
+                backend=backend,
+                eos_id=eos_id,
+                add_eos=add_eos,
+                truncate=truncate,
+                cap=cap,
+                id_type=id_type,
+                include_mask=include_mask,
+            )
             if num_proc > 1 and not rayon_enabled and len(chunks) > 1:
                 with ThreadPoolExecutor(max_workers=min(num_proc, len(chunks))) as pool:
                     results = list(pool.map(encode, chunks))

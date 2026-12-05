@@ -152,6 +152,33 @@ def test_scratch_in_memory_pack_matches_cached_pack(tmp_path, monkeypatch):
     assert in_memory[:] == cached[:]
 
 
+def test_forked_text_tokenization_matches_single_process(fast_tokenizer, monkeypatch):
+    monkeypatch.setenv("TOKENIZERS_PARALLELISM", "false")
+    texts = [f"the quick brown fox {i}" if i % 7 else "" for i in range(2500)]
+    ds = Dataset.from_dict({"text": texts})
+
+    cfg_1 = PreprocessingConfig(
+        model_name_or_path="tiny", mode="text", max_length=64, pack_sequences=True, append_eos=True, num_proc=1
+    )
+    cfg_2 = PreprocessingConfig(
+        model_name_or_path="tiny", mode="text", max_length=64, pack_sequences=True, append_eos=True, num_proc=2
+    )
+    out_1 = tokenize_dataset(ds, fast_tokenizer, cfg_1, "train")
+    out_2 = tokenize_dataset(ds, fast_tokenizer, cfg_2, "train")
+    assert out_2["input_ids"] == out_1["input_ids"]
+
+
+def test_forked_in_memory_pack_matches_single_process(tmp_path):
+    rng = np.random.default_rng(19)
+    rows = [rng.integers(1, 100, int(n)).tolist() for n in rng.integers(1, 40, 4200)]
+    ds = Dataset.from_dict({"input_ids": rows})
+
+    with scratch_dataset_maps(str(tmp_path / "scratch")):
+        out_1 = coordinated_pack(ds, seq_length=32, strategy="bfd", num_proc=1)
+        out_2 = coordinated_pack(ds, seq_length=32, strategy="bfd", num_proc=2)
+    assert out_2[:] == out_1[:]
+
+
 def test_direct_parquet_load_handles_valid_empty_and_corrupt_files(tmp_path):
     valid = tmp_path / "valid.parquet"
     pq.write_table(pa.table({"text": ["hello", "world"]}), valid)
