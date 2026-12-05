@@ -1,6 +1,7 @@
 """Rank-coordinated dataset map, filter, whole-dataset transform and pack: the load rank runs each operation to a
 deterministic cache file and the others load it back. Set ``HF_DATASETS_CACHE`` to a directory all ranks share."""
 
+import bisect
 import contextlib
 import functools
 import inspect
@@ -9,7 +10,9 @@ import os
 import shutil
 import types
 import uuid
+from collections import defaultdict, deque
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import datasets
@@ -41,7 +44,7 @@ from halo.hardware import available_cpu_count
 from halo.runtime.collectives import broadcast_from_rank0
 from halo.runtime.consensus import store_join_recorded_failure
 from halo.runtime.filesystem import fs_aware_makedirs, is_fs_load_rank
-from halo.runtime.ranks import get_global_rank, get_local_world_size, is_local_main_process
+from halo.runtime.ranks import get_global_rank, get_local_world_size, is_local_main_process, is_multi_rank_run
 
 logger = logging.getLogger(__name__)
 
@@ -68,8 +71,98 @@ def _pack_wrapped_with_document_lengths(examples: pa.Table, seq_length: int) -> 
     return packed.append_column("seq_lengths", lengths)
 
 
+def _pack_bfd_truncate(examples: pa.Table, seq_length: int) -> pa.Table:
+    """Best-fit-decreasing pack with truncation, bit-for-bit identical to TRL's ``_pack_bfd(..., 'truncate')``."""
+    columns = [column.combine_chunks() for column in examples.columns]
+    if not columns or not all(
+        (pa.types.is_list(col.type) or pa.types.is_large_list(col.type))
+        and pa.types.is_primitive(col.type.value_type)
+        and col.null_count == 0
+        and col.values.null_count == 0
+        for col in columns
+    ):
+        return _pack_bfd(examples, seq_length, on_seq_length_overflow="truncate")
+
+    first = columns[0]
+    raw_offsets = first.offsets.to_numpy(zero_copy_only=False)
+    raw_lengths = np.diff(raw_offsets)
+    if len(columns) > 1:
+        for col in columns[1:]:
+            if not np.array_equal(np.diff(col.offsets.to_numpy(zero_copy_only=False)), raw_lengths):
+                return _pack_bfd(examples, seq_length, on_seq_length_overflow="truncate")
+
+    non_empty = np.flatnonzero(raw_lengths > 0)
+    seq_len_type = first.offsets.type
+    if len(non_empty) == 0:
+        return pa.Table.from_arrays(
+            [pa.array([], type=col.type) for col in columns] + [pa.array([], type=pa.list_(seq_len_type))],
+            names=[*examples.column_names, "seq_lengths"],
+        )
+
+    clipped = np.minimum(raw_lengths[non_empty], seq_length)
+    order = np.argsort(-clipped, kind="stable")
+    sorted_lens = clipped[order].tolist()
+    sorted_pos = order.tolist()
+
+    active_spaces: list[int] = [seq_length]
+    space_to_bin: dict[int, deque[int]] = defaultdict(deque)
+    bins: list[list[int]] = []
+    bin_lengths: list[int] = []
+    for length, pos in zip(sorted_lens, sorted_pos, strict=True):
+        idx = bisect.bisect_left(active_spaces, length)
+        space = active_spaces[idx]
+        if space < seq_length:
+            queue = space_to_bin[space]
+            bin_idx = queue.popleft()
+            if not queue:
+                del active_spaces[idx]
+            bins[bin_idx].append(pos)
+            bin_lengths[bin_idx] += length
+        else:
+            bin_idx = len(bins)
+            bins.append([pos])
+            bin_lengths.append(length)
+        rem = space - length
+        if rem > 0:
+            queue = space_to_bin[rem]
+            if not queue:
+                bisect.insort(active_spaces, rem)
+            queue.append(bin_idx)
+
+    flat_order = non_empty[[pos for bin_rows in bins for pos in bin_rows]]
+    flat_lens = np.minimum(raw_lengths[flat_order], seq_length)
+    total_tokens = int(flat_lens.sum())
+    packed_offsets = np.empty(len(bins) + 1, dtype=np.int64)
+    packed_offsets[0] = 0
+    np.cumsum(bin_lengths, out=packed_offsets[1:])
+
+    flat_lens_list = flat_lens.tolist()
+    out_cols = []
+    for col in columns:
+        col_offsets = col.offsets.to_numpy(zero_copy_only=False)
+        col_values = col.values.to_numpy(zero_copy_only=False)
+        out_vals = np.empty(total_tokens, dtype=col_values.dtype)
+        cursor = 0
+        for start, length in zip(col_offsets[flat_order].tolist(), flat_lens_list, strict=True):
+            out_vals[cursor : cursor + length] = col_values[start : start + length]
+            cursor += length
+        off_dtype = col.offsets.type.to_pandas_dtype()
+        out_cols.append(
+            type(col).from_arrays(packed_offsets.astype(off_dtype), pa.array(out_vals, type=col.values.type))
+        )
+
+    seq_len_offsets = np.empty(len(bins) + 1, dtype=np.int32)
+    seq_len_offsets[0] = 0
+    np.cumsum([len(bin_rows) for bin_rows in bins], out=seq_len_offsets[1:])
+    seq_lengths = pa.ListArray.from_arrays(
+        seq_len_offsets,
+        pa.array(flat_lens.astype(seq_len_type.to_pandas_dtype()), type=seq_len_type),
+    )
+    return pa.Table.from_arrays([*out_cols, seq_lengths], names=[*examples.column_names, "seq_lengths"])
+
+
 _TRL_PACKERS = {
-    "bfd": functools.partial(_pack_bfd, on_seq_length_overflow="truncate"),
+    "bfd": _pack_bfd_truncate,
     "bfd_split": functools.partial(_pack_bfd, on_seq_length_overflow="split"),
     "wrapped": _pack_wrapped_with_document_lengths,
 }
@@ -510,24 +603,56 @@ def coordinated_pack(
     cache_strategy = "wrapped_documents" if strategy == "wrapped" else strategy
     cache_file_name = packed_cache_file_name(documents, cache_strategy, seq_length, split)
     # Workers split the map's input contiguously at any boundary, so its rows are the batches, never the documents.
-    batch_starts = Dataset.from_dict({"batch_start": list(range(0, len(dataset), _PACK_BATCH_ROWS))})
-    num_proc = max(1, min(num_proc, len(batch_starts)))  # no idle worker, and no datasets warning about one
-    pack = functools.partial(
-        _pack_batches, rows=documents.with_format("arrow"), seq_length=seq_length, strategy=strategy
-    )
-    if _maps_in_workers(num_proc):
-        pack = _PickledOnceCallable(pack, None, cache_file_name)
+    starts = list(range(0, len(dataset), _PACK_BATCH_ROWS))
+    num_proc = max(1, min(num_proc, len(starts)))  # no idle worker, and no datasets warning about one
 
-    def pack_rows(**operation_kwargs) -> Dataset:
-        if not len(dataset):  # inside the work, so a rank's empty shard raises on every rank
-            raise ValueError(f"Cannot pack the {split} split: it has no rows.")
-        return batch_starts.with_format("arrow").map(
-            pack, batched=True, batch_size=1, remove_columns=["batch_start"], desc=operation_name, **operation_kwargs
+    if _scratch_cache_dir is not None and not is_multi_rank_run():
+        packer = _TRL_PACKERS[strategy]
+
+        def pack_in_memory() -> Dataset:
+            if not len(dataset):
+                raise ValueError(f"Cannot pack the {split} split: it has no rows.")
+            if documents._indices is None:
+                table = documents.data.table
+                slices = [table.slice(start, _PACK_BATCH_ROWS) for start in starts]
+            else:
+                arrow_rows = documents.with_format("arrow")
+                slices = [arrow_rows[start : start + _PACK_BATCH_ROWS] for start in starts]
+            if num_proc > 1 and len(slices) > 1:
+                with ThreadPoolExecutor(max_workers=num_proc) as pool:
+                    packed_tables = list(pool.map(lambda batch: packer(batch, seq_length), slices))
+            else:
+                packed_tables = [packer(batch, seq_length) for batch in slices]
+            return Dataset(pa.concat_tables(packed_tables))
+
+        packed = run_load_rank_first(pack_in_memory, operation_name)
+    else:
+        batch_starts = Dataset.from_dict({"batch_start": starts})
+        pack = functools.partial(
+            _pack_batches, rows=documents.with_format("arrow"), seq_length=seq_length, strategy=strategy
         )
+        if _maps_in_workers(num_proc):
+            pack = _PickledOnceCallable(pack, None, cache_file_name)
 
-    packed = coordinated_dataset_operation(
-        pack_rows, dataset=dataset, operation_name=operation_name, num_proc=num_proc, cache_file_name=cache_file_name
-    )
+        def pack_rows(**operation_kwargs) -> Dataset:
+            if not len(dataset):  # inside the work, so a rank's empty shard raises on every rank
+                raise ValueError(f"Cannot pack the {split} split: it has no rows.")
+            return batch_starts.with_format("arrow").map(
+                pack,
+                batched=True,
+                batch_size=1,
+                remove_columns=["batch_start"],
+                desc=operation_name,
+                **operation_kwargs,
+            )
+
+        packed = coordinated_dataset_operation(
+            pack_rows,
+            dataset=dataset,
+            operation_name=operation_name,
+            num_proc=num_proc,
+            cache_file_name=cache_file_name,
+        )
     # TRL's own restore: the input's format, its format columns joined by the ones the packer added.
     source_format = documents.format
     added = [name for name in packed.column_names if name not in documents.column_names]

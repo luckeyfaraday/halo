@@ -2,9 +2,13 @@
 
 import functools
 import logging
+import os
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
+import numpy as np
+import pyarrow as pa
 import torch
 from datasets import Dataset, Features
 from jinja2 import TemplateError
@@ -21,7 +25,12 @@ from halo.data.completion_spans import (
     resolve_span_bounds,
 )
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_media_parts, resolve_json_value
-from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
+from halo.data.pipeline.coordinated_map import (
+    coordinated_filter,
+    coordinated_map,
+    resolve_map_num_proc,
+    run_load_rank_first,
+)
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
 from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
 from halo.data.pipeline.vlm_rows import build_vlm_history
@@ -42,6 +51,7 @@ from halo.model_loading.tokenizer_setup import (
     reject_unrendered_reasoning_effort,
     resolve_tokenizer,
 )
+from halo.runtime.ranks import is_multi_rank_run
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +69,11 @@ _VLM_ROW_DATA_ERRORS = (
 
 # Rows the fully-masked-labels refusal probes at each end of a baked split.
 _LABEL_PROBE_ROWS = 64
+
+# Rows per Rust batch-encode chunk on the fast raw-text path: balances thread work and cache locality.
+_TEXT_TOKENIZE_CHUNK_ROWS = 512
+
+_INT32_MAX = int(np.iinfo(np.int32).max)
 
 
 def _completion_only_labels(
@@ -214,6 +229,111 @@ def _bake_labels(
     )
 
 
+def _encode_text_chunk(
+    texts: list[Any],
+    backend: Any,
+    *,
+    eos_id: int | None,
+    add_eos: bool,
+    truncate: bool,
+    cap: int,
+    id_type: pa.DataType,
+    include_mask: bool,
+) -> tuple[pa.Array, pa.Array | None]:
+    """Encode one chunk of raw-text rows through the Rust backend, dropping empty/non-string rows inline."""
+    valid = [text for text in texts if isinstance(text, str) and text]
+    if not valid:
+        empty_ids = pa.array([], type=pa.list_(id_type))
+        return empty_ids, (pa.array([], type=pa.list_(pa.int8())) if include_mask else None)
+    encodings = backend.encode_batch_fast(valid, add_special_tokens=False)
+    rows: list[list[int]] = []
+    for encoding in encodings:
+        ids = encoding.ids
+        if truncate and len(ids) > cap:
+            del ids[cap:]
+        if add_eos:
+            ids.append(eos_id)
+        if ids:
+            rows.append(ids)
+    ids_arr = pa.array(rows, type=pa.list_(id_type))
+    if not include_mask:
+        return ids_arr, None
+    mask_arr = pa.ListArray.from_arrays(ids_arr.offsets, pa.array(np.ones(len(ids_arr.values), dtype=np.int8)))
+    return ids_arr, mask_arr
+
+
+def _tokenize_text_fast(
+    dataset: Dataset,
+    tokenizer: PreTrainedTokenizer,
+    config: PreprocessingConfig,
+    split_name: str,
+) -> Dataset:
+    """Single-pass Rust batch tokenization for raw-text corpora with inline empty-row filtering."""
+    backend = tokenizer.backend_tokenizer
+    eos_id = tokenizer.eos_token_id
+    add_eos = config.append_eos and eos_id is not None
+    truncate = not config.pack_sequences
+    cap = config.max_length - 1 if (truncate and add_eos) else config.max_length
+    id_type = pa.int32() if len(tokenizer) <= _INT32_MAX else pa.int64()
+    include_mask = not config.pack_sequences
+    num_proc = resolve_map_num_proc(config.num_proc)
+    original_len = len(dataset)
+
+    def run_tokenize() -> Dataset:
+        if original_len == 0:
+            cols: dict[str, Any] = {"input_ids": pa.array([], type=pa.list_(id_type))}
+            if include_mask:
+                cols["attention_mask"] = pa.array([], type=pa.list_(pa.int8()))
+            return Dataset(pa.table(cols))
+
+        texts = dataset[config.text_field]
+        chunks = [texts[i : i + _TEXT_TOKENIZE_CHUNK_ROWS] for i in range(0, original_len, _TEXT_TOKENIZE_CHUNK_ROWS)]
+        encode = functools.partial(
+            _encode_text_chunk,
+            backend=backend,
+            eos_id=eos_id,
+            add_eos=add_eos,
+            truncate=truncate,
+            cap=cap,
+            id_type=id_type,
+            include_mask=include_mask,
+        )
+        saved_padding, saved_truncation = backend.padding, backend.truncation
+        backend.no_padding()
+        backend.no_truncation()
+        try:
+            rayon_enabled = os.environ.get("TOKENIZERS_PARALLELISM", "").lower() in ("true", "1", "yes")
+            if num_proc > 1 and not rayon_enabled and len(chunks) > 1:
+                with ThreadPoolExecutor(max_workers=min(num_proc, len(chunks))) as pool:
+                    results = list(pool.map(encode, chunks))
+            else:
+                results = [encode(chunk) for chunk in chunks]
+        finally:
+            if saved_padding is not None:
+                backend.enable_padding(**saved_padding)
+            if saved_truncation is not None:
+                backend.enable_truncation(**saved_truncation)
+
+        cols = {"input_ids": pa.chunked_array([ids for ids, _ in results], type=pa.list_(id_type))}
+        if include_mask:
+            cols["attention_mask"] = pa.chunked_array([mask for _, mask in results], type=pa.list_(pa.int8()))
+        return Dataset(pa.table(cols))
+
+    tokenized = run_load_rank_first(run_tokenize, f"tokenizing {split_name}")
+    filtered_len = len(tokenized)
+    if original_len > 0 and filtered_len == 0:
+        raise ValueError(
+            f"Every example in the '{split_name}' split was dropped during tokenization "
+            f"({original_len} → 0). The usual cause is a wrong field name (check conversation_field / text_field) "
+            f"or an assistant_message_template that does not match the rendered assistant turn, "
+            f"not max_length={config.max_length}. Inspect one raw example against the config."
+        )
+    report_rejected_rows(
+        original_len, filtered_len, f"tokenization of '{split_name}' (rows over max_length={config.max_length})"
+    )
+    return tokenized
+
+
 def tokenize_dataset(
     dataset: Dataset,
     tokenizer: PreTrainedTokenizer,
@@ -231,25 +351,33 @@ def tokenize_dataset(
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
-    tokenized = coordinated_map(
-        dataset,
-        _row_processor(config, tokenizer, eos_token_ids),
-        desc=f"tokenizing {split_name}",
-        num_proc=resolve_map_num_proc(config.num_proc),
-        # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
-        remove_columns=list(dataset.column_names),
-    )
-    tokenized = _drop_rejected_rows(
-        tokenized,
-        config,
-        split_name,
-        stage="tokenization",
-        cause=(
-            "a wrong field name (check conversation_field / text_field) or an "
-            "assistant_message_template that does not match the rendered assistant turn"
-        ),
-        context=f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
-    )
+    if (
+        config.mode == "text"
+        and config.tokenizer_backend == "hf"
+        and getattr(tokenizer, "backend_tokenizer", None) is not None
+        and not is_multi_rank_run()
+    ):
+        tokenized = _tokenize_text_fast(dataset, tokenizer, config, split_name)
+    else:
+        tokenized = coordinated_map(
+            dataset,
+            _row_processor(config, tokenizer, eos_token_ids),
+            desc=f"tokenizing {split_name}",
+            num_proc=resolve_map_num_proc(config.num_proc),
+            # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
+            remove_columns=list(dataset.column_names),
+        )
+        tokenized = _drop_rejected_rows(
+            tokenized,
+            config,
+            split_name,
+            stage="tokenization",
+            cause=(
+                "a wrong field name (check conversation_field / text_field) or an "
+                "assistant_message_template that does not match the rendered assistant turn"
+            ),
+            context=f"tokenization of '{split_name}' (rows over max_length={config.max_length})",
+        )
     tokenized = _bake_labels(tokenized, tokenizer, config, split_name, eos_token_ids)
     _reject_fully_masked_labels(tokenized, split_name)
     return tokenized
