@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galerna Anon 1.0 8B · round-trip demo</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --ink: #1d1f22; --muted: #6a6e74; --line: #dedbd2; --card: #ffffff;
+    --accent: #1f4e5f;
+    --PERSON: #c2410c; --COMPANY: #4338ca; --ADDRESS: #0f766e; --EMAIL: #a21caf; --PHONE: #b45309;
+    --IBAN: #15803d; --BIC: #15803d; --TAX_ID: #be123c; --SSN: #be123c; --DOB: #7c3aed; --OTHER: #475569;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 56px; }
+  header h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--muted); max-width: 820px; }
+  .flow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 18px 0 22px; font-size: 13px; color: var(--muted); }
+  .flow b { color: var(--ink); font-weight: 600; }
+  .flow .zone { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+  .flow .zone.local { border-color: #9cc3b9; background: #eef7f4; }
+  .flow .zone.cloud { border-color: #c9c3e6; background: #f3f1fb; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 8px;
+    cursor: pointer; font: inherit; font-size: 14px; }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .caption { margin: 0 0 16px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 16px; min-width: 0; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; margin: 0 0 4px; display: flex; gap: 8px; align-items: center; }
+  .panel .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+  .badge { font-size: 10.5px; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; font-weight: 600; }
+  .badge.local { background: #e2f1ec; color: #0f5b4d; }
+  .badge.cloud { background: #ebe8f8; color: #3b3486; }
+  .text { white-space: pre-wrap; word-wrap: break-word; font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    margin: 0; }
+  .pii { border-radius: 4px; padding: 0 2px; background: color-mix(in srgb, var(--c) 14%, transparent);
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--c) 70%, transparent); }
+  .ph { border-radius: 4px; padding: 0 4px; color: #fff; background: var(--c); font-weight: 600; font-size: 12.5px; }
+  .hl { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .vault { margin-top: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+  td.aliases { color: var(--muted); }
+  footer { margin-top: 26px; font-size: 12.5px; color: var(--muted); max-width: 900px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Galerna Anon 1.0 8B — round-trip demo</h1>
+    <p>A local 8B model replaces personal data with typed, consistent placeholders before a document goes to a cloud model,
+       then puts the real values back into the answer. The cloud model only ever sees step 2, the masked text.</p>
+  </header>
+  <div class="flow">
+    <span class="zone local"><b>1</b> Your document · local</span> →
+    <span class="zone local"><b>2</b> Galerna Anon masks it · local</span> →
+    <span class="zone cloud"><b>3</b> Cloud model answers · sees placeholders only</span> →
+    <span class="zone local"><b>4</b> Real values restored · local</span>
+  </div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="caption" id="caption"></p>
+  <div class="grid">
+    <section class="panel"><h2>1 · Original document <span class="badge local">stays local</span></h2>
+      <p class="sub">Personal data found by the model is underlined by type.</p><pre class="text" id="original"></pre></section>
+    <section class="panel"><h2>2 · What is sent <span class="badge cloud">leaves the machine</span></h2>
+      <p class="sub">Same text, with each person, company, ID or address replaced by its placeholder.</p><pre class="text" id="masked"></pre></section>
+    <section class="panel"><h2>3 · Cloud model's answer <span class="badge cloud" id="frontier"></span></h2>
+      <p class="sub">Written using only the placeholders.</p><pre class="text" id="answer"></pre></section>
+    <section class="panel"><h2>4 · Answer you get back <span class="badge local">restored locally</span></h2>
+      <p class="sub">Placeholders swapped back for the real values from the local vault.</p><pre class="text" id="restored"></pre></section>
+  </div>
+  <section class="panel vault"><h2>Local vault <span class="badge local">never leaves the machine</span></h2>
+    <p class="sub">Hover a placeholder anywhere on the page to see the same entity across all four steps.</p>
+    <table><thead><tr><th>Placeholder</th><th>Type</th><th>Value</th><th>Other forms seen in the text</th></tr></thead><tbody id="vault"></tbody></table>
+  </section>
+  <footer>All documents here are synthetic, taken from our evaluation sets, and the outputs are real: the shipped model
+    (<span id="model"></span>, pick <span id="pick"></span>) plus live calls to the cloud model.
+    Galerna Anon is our entry to the White Circle Halo competition (post-training track, Ministral 3 8B).</footer>
+</div>
+<script>
+const DATA = {"model": "galerna/galerna-anon-1.0-8b", "pick": "R5-s2", "examples": [{"id": "es-business-invoice", "language": "es", "source_slice": "heldout-biz-es", "source_id": "heldout-biz-es-1000-00000", "frontier_model": "gpt-6.1-terra", "caption": "Spanish business document: coreference-consistent placeholders preserve invoice figures and deadlines while keeping NIF/IBAN local.", "original_text": "Comprueba el abono de esta factura rectificativa y redacta un aviso breve para contabilidad explicando el importe a devolver:\n\n=== FACTURA RECTIFICATIVA RECT-2025-260 ===\nRectifica factura original: FAC2025-0353 | Fecha: 26 de mayo de 2025 | Normativa: Ley 37/1992 del IVA\n\nProveedor: Enersys Group C.B. — NIF/CIF: E08723512\nSede: C/ de Toledo, 64, local 9 · 08024 Barcelona\nEmitida por: Juan David Zapata Londoño <j.zapata@enersysgroup.es>\n\nDestinatario: Asesoría Ramírez SA — NIF/CIF: A-37256294\nResponsable de compras: Pedro Caballero Molina <pcaballero@asesoriaramirez.eu>\n\nMotivo: Devolución parcial del artículo SRV707.\nBase rectificada: -438,46 € | IVA 21%: -92,08 € | TOTAL ABONO: -530,54 €\nReembolso acordado por el Sr. Zapata con el Sr. Caballero en la cuenta de Asesoría Ramírez: IBAN ES50 2100 1427 9956 9422 6026 (BIC CAIXESBB).", "masked_text": "Comprueba el abono de esta factura rectificativa y redacta un aviso breve para contabilidad explicando el importe a devolver:\n\n=== FACTURA RECTIFICATIVA RECT-2025-260 ===\nRectifica factura original: FAC2025-0353 | Fecha: 26 de mayo de 2025 | Normativa: Ley 37/1992 del IVA\n\nProveedor: [COMPANY_1] — NIF/CIF: [TAX_ID_1]\nSede: [ADDRESS_1]\nEmitida por: [PERSON_1] <[EMAIL_1]>\n\nDestinatario: [COMPANY_2] — NIF/CIF: [TAX_ID_2]\nResponsable de compras: [PERSON_2] <[EMAIL_2]>\n\nMotivo: Devolución parcial del artículo SRV707.\nBase rectificada: -438,46 € | IVA 21%: -92,08 € | TOTAL ABONO: -530,54 €\nReembolso acordado por [PERSON_1] con [PERSON_2] en la cuenta de [COMPANY_2]: IBAN [IBAN_1] (BIC [BIC_1]).", "vault": {"[COMPANY_1]": {"canonical": "Enersys Group C.B.", "aliases": ["Enersys Group C.B."], "type": "COMPANY", "gender": "F", "number": "SG"}, "[ADDRESS_1]": {"canonical": "C/ de Toledo, 64, local 9 · 08024 Barcelona", "aliases": ["C/ de Toledo, 64, local 9 · 08024 Barcelona"], "type": "ADDRESS"}, "[PERSON_1]": {"canonical": "Juan David Zapata Londoño", "aliases": ["Juan David Zapata Londoño", "el Sr. Zapata"], "type": "PERSON", "gender": "M", "number": "SG"}, "[EMAIL_1]": {"canonical": "j.zapata@enersysgroup.es", "aliases": ["j.zapata@enersysgroup.es"], "type": "EMAIL"}, "[COMPANY_2]": {"canonical": "Asesoría Ramírez SA", "aliases": ["Asesoría Ramírez SA", "Asesoría Ramírez"], "type": "COMPANY", "gender": "F", "number": "SG"}, "[PERSON_2]": {"canonical": "Pedro Caballero Molina", "aliases": ["Pedro Caballero Molina", "el Sr. Caballero"], "type": "PERSON", "gender": "M", "number": "SG"}, "[EMAIL_2]": {"canonical": "pcaballero@asesoriaramirez.eu", "aliases": ["pcaballero@asesoriaramirez.eu"], "type": "EMAIL"}, "[IBAN_1]": {"canonical": "ES50 2100 1427 9956 9422 6026", "aliases": ["ES50 2100 1427 9956 9422 6026"], "type": "IBAN"}, "[BIC_1]": {"canonical": "CAIXESBB", "aliases": ["CAIXESBB"], "type": "BIC"}, "[TAX_ID_1]": {"canonical": "E08723512", "aliases": ["E08723512"], "type": "TAX_ID"}, "[TAX_ID_2]": {"canonical": "A-37256294", "aliases": ["A-37256294"], "type": "TAX_ID"}}, "frontier_answer_masked": "Se solicita a contabilidad comprobar el abono de la factura RECT-2025-260 y, si está pendiente, devolver 530,54 € a [COMPANY_2] en la cuenta [IBAN_1]. No consta justificante de pago ni plazo; para consultas, contactar con [PERSON_1] <[EMAIL_1]> o [PERSON_2] <[EMAIL_2]>.", "restored_answer": "Se solicita a contabilidad comprobar el abono de la factura RECT-2025-260 y, si está pendiente, devolver 530,54 € a Asesoría Ramírez SA en la cuenta ES50 2100 1427 9956 9422 6026. No consta justificante de pago ni plazo; para consultas, contactar con Juan David Zapata Londoño <j.zapata@enersysgroup.es> o Pedro Caballero Molina <pcaballero@asesoriaramirez.eu>."}, {"id": "en-vendor-contract", "language": "en", "source_slice": "fresh", "source_id": "fresh-3000-00002", "frontier_model": "gpt-6.1-terra", "caption": "English vendor contract: preserves SOW reference numbers and payment terms while masking company, contact, email, and IDs.", "original_text": "Review this vendor SOW summary, flag any liability or payment risks, and draft a concise reply requesting Net-45 terms:\n\nSTATEMENT OF WORK SOW-2026-635 | Effective Date: 2026-04-02 | Retainer: $16,669.00\nBackup billing method on file: **** **** **** 7134 (non-sensitive masked reference).\n\nVendor: Kestrel Marine Ltd., registered at 174 Thames Wharf, Austin 78701.\nAccount Lead: Marcus Langley (marcus.langley@kestrelmarine.co.uk, +1 512 277 4995).\nClient: Moorland Packaging LLP, represented by Penelope Whitaker (penelope.whitaker@moorlandpackaging.com, Tax SSN for sole-member filing: 288-97-9051).\n\nNotes: Yesterday Mr. Langley confirmed that Kestrel Marine requires Net-15 payment under GDPR Art. 28 and SOC2 Type II terms. Ms. Whitaker asked Moorland Packaging legal counsel to negotiate Net-45 and cap consequential damages at 2x annual fees.", "masked_text": "Review this vendor SOW summary, flag any liability or payment risks, and draft a concise reply requesting Net-45 terms:\n\nSTATEMENT OF WORK SOW-2026-635 | Effective Date: 2026-04-02 | Retainer: $16,669.00\nBackup billing method on file: **** **** **** 7134 (non-sensitive masked reference).\n\nVendor: [COMPANY_1], registered at [ADDRESS_1].\nAccount Lead: [PERSON_1] ([EMAIL_1], [PHONE_1]).\nClient: [COMPANY_2], represented by [PERSON_2] ([EMAIL_2], Tax SSN for sole-member filing: [SSN_1]).\n\nNotes: Yesterday [PERSON_1] confirmed that [COMPANY_1] requires Net-15 payment under GDPR Art. 28 and SOC2 Type II terms. [PERSON_2] asked [COMPANY_2] legal counsel to negotiate Net-45 and cap consequential damages at 2x annual fees.", "vault": {"[COMPANY_1]": {"canonical": "Kestrel Marine Ltd.", "aliases": ["Kestrel Marine Ltd.", "Kestrel Marine"], "type": "COMPANY", "gender": "N", "number": "SG"}, "[ADDRESS_1]": {"canonical": "174 Thames Wharf, Austin 78701", "aliases": ["174 Thames Wharf, Austin 78701"], "type": "ADDRESS"}, "[PERSON_1]": {"canonical": "Marcus Langley", "aliases": ["Marcus Langley", "Mr. Langley"], "type": "PERSON", "gender": "M", "number": "SG"}, "[EMAIL_1]": {"canonical": "marcus.langley@kestrelmarine.co.uk", "aliases": ["marcus.langley@kestrelmarine.co.uk"], "type": "EMAIL"}, "[PHONE_1]": {"canonical": "+1 512 277 4995", "aliases": ["+1 512 277 4995"], "type": "PHONE"}, "[COMPANY_2]": {"canonical": "Moorland Packaging LLP", "aliases": ["Moorland Packaging LLP", "Moorland Packaging"], "type": "COMPANY", "gender": "N", "number": "SG"}, "[PERSON_2]": {"canonical": "Penelope Whitaker", "aliases": ["Penelope Whitaker", "Ms. Whitaker"], "type": "PERSON", "gender": "F", "number": "SG"}, "[EMAIL_2]": {"canonical": "penelope.whitaker@moorlandpackaging.com", "aliases": ["penelope.whitaker@moorlandpackaging.com"], "type": "EMAIL"}, "[SSN_1]": {"canonical": "288-97-9051", "aliases": ["288-97-9051"], "type": "SSN"}}, "frontier_answer_masked": "SOW-2026-635, effective April 2, 2026, is between [COMPANY_1] and [COMPANY_2] for a $16,669 retainer. Net-15 creates payment pressure, while the absence of a stated consequential-damages cap presents potential liability risk; neither GDPR Article 28 nor SOC 2 Type II itself requires Net-15.\n\n[PERSON_1], please confirm Net-45 payment terms and a consequential-damages cap of twice annual fees with [PERSON_2] and [COMPANY_2]’s legal counsel.", "restored_answer": "SOW-2026-635, effective April 2, 2026, is between Kestrel Marine Ltd. and Moorland Packaging LLP for a $16,669 retainer. Net-15 creates payment pressure, while the absence of a stated consequential-damages cap presents potential liability risk; neither GDPR Article 28 nor SOC 2 Type II itself requires Net-15.\n\nMarcus Langley, please confirm Net-45 payment terms and a consequential-damages cap of twice annual fees with Penelope Whitaker and Moorland Packaging LLP’s legal counsel."}, {"id": "bilingual-hr-memo", "language": "mixed", "source_slice": "fresh", "source_id": "fresh-3000-00003", "frontier_model": "gpt-6.1-terra", "caption": "Bilingual ES/EN HR relocation note: handles code-switching and cross-border IDs with zero outbound PII.", "original_text": "Draft  a bilingual (EN/ES) welcome email confirming the relocation stipend and payroll onboarding timeline:\n\nHR RELOCATION MEMO — Annual Base: 59,554 EUR | Relocation Stipend: 5,646 EUR\nEmployer: Kestrel Marine Ltd. | Hiring Manager: Rupert Caldwell  (rupert.caldwell@kestrelmarine.com).\nNew  Hire: Úrsula Ibarra Zambrano (NIF 51229195 F,  DOB 1990-09-19,  email ursula.ibarra@mail-personal.eu).\nPayroll IBAN: ES14 0182 0837 1754 5478 1154.\n\nAction  items: Mr. Caldwell confirmed Kestrel Marine will register the transfer with HMRC and AEAT before start date. Por favor, confirma con la Sra. Ibarra si los trámites del visado están completos.", "masked_text": "Draft  a bilingual (EN/ES) welcome email confirming the relocation stipend and payroll onboarding timeline:\n\nHR RELOCATION MEMO — Annual Base: 59,554 EUR | Relocation Stipend: 5,646 EUR\nEmployer: [COMPANY_1] | Hiring Manager: [PERSON_1]  ([EMAIL_1]).\nNew  Hire: [PERSON_2] (NIF [TAX_ID_1],  DOB [DOB_1],  email [EMAIL_2]).\nPayroll IBAN: [IBAN_1].\n\nAction  items: [PERSON_1] confirmed [COMPANY_1] will register the transfer with HMRC and AEAT before start date. Por favor, confirma con [PERSON_2] si los trámites del visado están completos.", "vault": {"[COMPANY_1]": {"canonical": "Kestrel Marine Ltd.", "aliases": ["Kestrel Marine Ltd.", "Kestrel Marine"], "type": "COMPANY", "gender": "N", "number": "SG"}, "[PERSON_1]": {"canonical": "Rupert Caldwell", "aliases": ["Rupert Caldwell", "Mr. Caldwell"], "type": "PERSON", "gender": "M", "number": "SG"}, "[EMAIL_1]": {"canonical": "rupert.caldwell@kestrelmarine.com", "aliases": ["rupert.caldwell@kestrelmarine.com"], "type": "EMAIL"}, "[PERSON_2]": {"canonical": "Úrsula Ibarra Zambrano", "aliases": ["Úrsula Ibarra Zambrano", "la Sra. Ibarra"], "type": "PERSON", "gender": "F", "number": "SG"}, "[DOB_1]": {"canonical": "1990-09-19", "aliases": ["1990-09-19"], "type": "DOB"}, "[EMAIL_2]": {"canonical": "ursula.ibarra@mail-personal.eu", "aliases": ["ursula.ibarra@mail-personal.eu"], "type": "EMAIL"}, "[IBAN_1]": {"canonical": "ES14 0182 0837 1754 5478 1154", "aliases": ["ES14 0182 0837 1754 5478 1154"], "type": "IBAN"}, "[TAX_ID_1]": {"canonical": "51229195 F", "aliases": ["51229195 F"], "type": "TAX_ID"}}, "frontier_answer_masked": "[PERSON_2] (NIF [TAX_ID_1], DOB [DOB_1], email [EMAIL_2]) is relocating to join [COMPANY_1], with a 59,554 EUR annual base salary and a 5,646 EUR relocation stipend; payroll IBAN: [IBAN_1]. [COMPANY_1] will register the transfer with HMRC and AEAT before the start date, while visa completion must be confirmed with [PERSON_2]; no start or payroll onboarding date is specified. The contact is hiring manager [PERSON_1] ([EMAIL_1]).", "restored_answer": "Úrsula Ibarra Zambrano (NIF 51229195 F, DOB 1990-09-19, email ursula.ibarra@mail-personal.eu) is relocating to join Kestrel Marine Ltd., with a 59,554 EUR annual base salary and a 5,646 EUR relocation stipend; payroll IBAN: ES14 0182 0837 1754 5478 1154. Kestrel Marine Ltd. will register the transfer with HMRC and AEAT before the start date, while visa completion must be confirmed with Úrsula Ibarra Zambrano; no start or payroll onboarding date is specified. The contact is hiring manager Rupert Caldwell (rupert.caldwell@kestrelmarine.com)."}, {"id": "shared-surname-coref", "language": "es", "source_slice": "round2-challenge", "source_id": "r2-evaluation-shared_surname-0000", "frontier_model": "gpt-6.1-terra", "caption": "Shared-surname coreference: separates two people with the same surname into distinct [PERSON_1] and [PERSON_2] indices.", "original_text": "Ficha de verificación CHALLENGE-01-0000\nTitular y auditor: Nuria Pardal / Álvaro Pardal\nAprueban: Sr. Pardal & Sra. Pardal", "masked_text": "Ficha de verificación CHALLENGE-01-0000\nTitular y auditor: [PERSON_1] / [PERSON_2]\nAprueban: [PERSON_2] & [PERSON_1]", "vault": {"[PERSON_1]": {"canonical": "Nuria Pardal", "aliases": ["Nuria Pardal", "Sra. Pardal"], "type": "PERSON", "gender": "F", "number": "SG"}, "[PERSON_2]": {"canonical": "Álvaro Pardal", "aliases": ["Álvaro Pardal", "Sr. Pardal"], "type": "PERSON", "gender": "M", "number": "SG"}}, "frontier_answer_masked": "[PERSON_1] es el titular y [PERSON_2] es el auditor. Ambos deben aprobar la ficha de verificación.", "restored_answer": "Nuria Pardal es el titular y Álvaro Pardal es el auditor. Ambos deben aprobar la ficha de verificación."}, {"id": "es-nickname-linking", "language": "es", "source_slice": "messy-dev", "source_id": "messy-dev-0254", "frontier_model": "gpt-6.1-terra", "caption": "Informal Spanish message with nickname/diminutive: outbound proxy links the nickname to the existing [PERSON_N] vault entry.", "original_text": "Para: archivo@notarialumbre.invalid\nAsunto: Herencia, falta cotejo urgente\n\nBuenos días:\n\nNecesito cerrar hoy el resumen de la herencia de Eulalio Tordesillas Cárdeno, nacido el doce de octubre de mil novecientos cuarenta y dos. El certificado está en la carpeta azul; ojo, el segundo apellido se leyó mal en una copia antigua.\n\nHerederos: Nerea y Beltrán, ambos sobrinos. Nereíta ya entregó su aceptación, pero falta la firma de Bel. Por favor, no enviéis todavía el borrador definitivo.\n\nBienes localizados en Toledo: una casa en calle del Tomillo Roto, 28, 2.º B, y una finca en el paraje de las Aceñas Ciegas, parcela 17 del polígono 4. La finca tiene una caseta sin inscribir; no la metáis como vivienda hasta revisar la escritura.\n\nTambién hay un recibo antiguo a nombre de Lalo dentro del sobre pequeño. Confirmad si sirve para identificar la parcela y avisadme en cuanto esté listo. Vamos justos de tiempo.\n\nGracias.", "masked_text": "Para: archivo@notarialumbre.invalid\nAsunto: Herencia, falta cotejo urgente\n\nBuenos días:\n\nNecesito cerrar hoy el resumen de la herencia de [PERSON_1], nacido el [DOB_1]. El certificado está en la carpeta azul; ojo, el segundo apellido se leyó mal en una copia antigua.\n\nHerederos: [PERSON_2] y [PERSON_3], ambos sobrinos. [PERSON_2] ya entregó su aceptación, pero falta la firma de [PERSON_3]. Por favor, no enviéis todavía el borrador definitivo.\n\nBienes localizados en Toledo: una casa en [ADDRESS_1], y una finca en el paraje de [ADDRESS_2]. La finca tiene una caseta sin inscribir; no la metáis como vivienda hasta revisar la escritura.\n\nTambién hay un recibo antiguo a nombre de [PERSON_1] dentro del sobre pequeño. Confirmad si sirve para identificar la parcela y avisadme en cuanto esté listo. Vamos justos de tiempo.\n\nGracias.", "vault": {"[PERSON_1]": {"canonical": "Eulalio Tordesillas Cárdeno", "aliases": ["Eulalio Tordesillas Cárdeno", "Lalo"], "type": "PERSON", "gender": "M", "number": "SG"}, "[PERSON_2]": {"canonical": "Nerea", "aliases": ["Nerea", "Nereíta"], "type": "PERSON", "gender": "F", "number": "SG"}, "[PERSON_3]": {"canonical": "Beltrán", "aliases": ["Beltrán", "Bel"], "type": "PERSON", "gender": "M", "number": "SG"}, "[ADDRESS_1]": {"canonical": "calle del Tomillo Roto, 28, 2.º B", "aliases": ["calle del Tomillo Roto, 28, 2.º B"], "type": "ADDRESS"}, "[ADDRESS_2]": {"canonical": "las Aceñas Ciegas, parcela 17 del polígono 4", "aliases": ["las Aceñas Ciegas, parcela 17 del polígono 4"], "type": "ADDRESS"}, "[DOB_1]": {"canonical": "doce de octubre de mil novecientos cuarenta y dos", "type": "DOB"}}, "frontier_answer_masked": "El remitente pide cerrar hoy el resumen de la herencia de [PERSON_1], nacido el [DOB_1], cotejar el segundo apellido y confirmar si un recibo antiguo sirve para identificar la parcela. Los herederos son sus sobrinos [PERSON_2] y [PERSON_3]; falta la firma de [PERSON_3] y no debe enviarse aún el borrador definitivo. Los bienes están en Toledo: una casa en [ADDRESS_1] y una finca en [ADDRESS_2], cuya caseta sin inscribir no debe figurar como vivienda hasta revisar la escritura.", "restored_answer": "El remitente pide cerrar hoy el resumen de la herencia de Eulalio Tordesillas Cárdeno, nacido el doce de octubre de mil novecientos cuarenta y dos, cotejar el segundo apellido y confirmar si un recibo antiguo sirve para identificar la parcela. Los herederos son sus sobrinos Nerea y Beltrán; falta la firma de Beltrán y no debe enviarse aún el borrador definitivo. Los bienes están en Toledo: una casa en calle del Tomillo Roto, 28, 2.º B y una finca en las Aceñas Ciegas, parcela 17 del polígono 4, cuya caseta sin inscribir no debe figurar como vivienda hasta revisar la escritura."}]};
+const TYPES = ['PERSON','COMPANY','ADDRESS','EMAIL','PHONE','IBAN','BIC','TAX_ID','SSN','DOB'];
+const LABEL = {PERSON:'person', COMPANY:'company', ADDRESS:'address', EMAIL:'e-mail', PHONE:'phone', IBAN:'IBAN', BIC:'BIC',
+  TAX_ID:'tax ID', SSN:'social security no.', DOB:'date of birth'};
+const color = t => `var(--${TYPES.includes(t) ? t : 'OTHER'})`;
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// Wrap every occurrence of the given strings (longest first, no overlaps) in a span.
+function markValues(text, items) {
+  const hits = [];
+  items.sort((a, b) => b.s.length - a.s.length);
+  for (const it of items) {
+    if (!it.s) continue;
+    let i = 0;
+    while ((i = text.indexOf(it.s, i)) !== -1) {
+      const j = i + it.s.length;
+      if (!hits.some(h => i < h.j && j > h.i)) hits.push({i, j, ph: it.ph, t: it.t});
+      i = j;
+    }
+  }
+  hits.sort((a, b) => a.i - b.i);
+  let out = '', k = 0;
+  for (const h of hits) {
+    out += esc(text.slice(k, h.i)) +
+      `<span class="pii" data-ph="${esc(h.ph)}" style="--c:${color(h.t)}" title="${esc(h.ph)}">${esc(text.slice(h.i, h.j))}</span>`;
+    k = h.j;
+  }
+  return out + esc(text.slice(k));
+}
+function markPlaceholders(text, vault) {
+  return esc(text).replace(/\[([A-Z_]+?)_(\d+)\]/g, (m, t) => {
+    const ph = m, type = (vault[ph] && vault[ph].type) || t;
+    return `<span class="ph" data-ph="${ph}" style="--c:${color(type)}" title="${esc(LABEL[type] || type)}">${ph}</span>`;
+  });
+}
+function render(idx) {
+  const ex = DATA.examples[idx];
+  document.querySelectorAll('.tab').forEach((b, i) => b.setAttribute('aria-selected', i === idx));
+  document.getElementById('caption').textContent = ex.caption;
+  document.getElementById('frontier').textContent = ex.frontier_model;
+  const items = [];
+  for (const [ph, v] of Object.entries(ex.vault)) {
+    for (const s of new Set([v.canonical, ...(v.aliases || [])])) items.push({s, ph, t: v.type});
+  }
+  document.getElementById('original').innerHTML = markValues(ex.original_text, items.map(x => ({...x})));
+  document.getElementById('masked').innerHTML = markPlaceholders(ex.masked_text, ex.vault);
+  document.getElementById('answer').innerHTML = markPlaceholders(ex.frontier_answer_masked, ex.vault);
+  document.getElementById('restored').innerHTML = markValues(ex.restored_answer, items.map(x => ({...x})));
+  document.getElementById('vault').innerHTML = Object.entries(ex.vault).map(([ph, v]) => {
+    const others = (v.aliases || []).filter(a => a !== v.canonical);
+    return `<tr><td><span class="ph" data-ph="${ph}" style="--c:${color(v.type)}">${ph}</span></td>` +
+      `<td>${esc(LABEL[v.type] || v.type)}</td><td>${esc(v.canonical)}</td><td class="aliases">${others.map(esc).join(', ') || '—'}</td></tr>`;
+  }).join('');
+}
+const NAMES = {'es-business-invoice':'Spanish invoice', 'en-vendor-contract':'English contract', 'bilingual-hr-memo':'Bilingual HR memo',
+  'shared-surname-coref':'Same surname', 'es-nickname-linking':'Nicknames'};
+DATA.examples.forEach((ex, i) => {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.role = 'tab'; b.textContent = NAMES[ex.id] || ex.id; b.onclick = () => render(i);
+  document.getElementById('tabs').appendChild(b);
+});
+document.getElementById('model').textContent = DATA.model;
+document.getElementById('pick').textContent = DATA.pick;
+document.addEventListener('mouseover', e => {
+  const ph = e.target.closest('[data-ph]')?.dataset.ph;
+  document.querySelectorAll('.hl').forEach(n => n.classList.remove('hl'));
+  if (ph) document.querySelectorAll(`[data-ph="${CSS.escape(ph)}"]`).forEach(n => n.classList.add('hl'));
+});
+const start = Number(new URLSearchParams(location.search).get('ex') || 0);
+render(Math.min(Math.max(start, 0), DATA.examples.length - 1));
+</script>
+</body>
+</html>

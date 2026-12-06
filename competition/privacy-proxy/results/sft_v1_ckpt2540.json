@@ -1,0 +1,96 @@
+{
+  "overall": {
+    "n": 650,
+    "mean_reward": 0.9395,
+    "clean_proxy_rate": 0.3938,
+    "zero_leak_rate": 0.3938,
+    "hard_id_leak_rate": 0.0,
+    "mean_leak_score": 0.925,
+    "mean_coref_f1": 0.925,
+    "mean_preservation": 0.9859,
+    "mean_vault_score": 0.9402,
+    "mean_vault_binding": 0.8505,
+    "vault_valid_rate": 1.0,
+    "roundtrip_clean_rate": 1.0,
+    "hard_gate_rate": 0.0,
+    "p50_latency_ms": 818.22,
+    "p95_latency_ms": 2078.39
+  },
+  "slices": {
+    "heldout-biz-es": {
+      "n": 250,
+      "mean_reward": 0.8986,
+      "clean_proxy_rate": 0.024,
+      "zero_leak_rate": 0.024,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 0.8778,
+      "mean_coref_f1": 0.8778,
+      "mean_preservation": 0.964,
+      "mean_vault_score": 0.9018,
+      "mean_vault_binding": 0.7546,
+      "vault_valid_rate": 1.0,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 0.0,
+      "p50_latency_ms": 840.46,
+      "p95_latency_ms": 2530.1
+    },
+    "adversarial-nonpii": {
+      "n": 150,
+      "mean_reward": 1.0,
+      "clean_proxy_rate": 1.0,
+      "zero_leak_rate": 1.0,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 1.0,
+      "mean_coref_f1": 1.0,
+      "mean_preservation": 1.0,
+      "mean_vault_score": 1.0,
+      "mean_vault_binding": 1.0,
+      "vault_valid_rate": 1.0,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 0.0,
+      "p50_latency_ms": 297.2,
+      "p95_latency_ms": 1048.1
+    },
+    "fresh": {
+      "n": 250,
+      "mean_reward": 0.944,
+      "clean_proxy_rate": 0.4,
+      "zero_leak_rate": 0.4,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 0.9273,
+      "mean_coref_f1": 0.9273,
+      "mean_preservation": 0.9994,
+      "mean_vault_score": 0.9427,
+      "mean_vault_binding": 0.8568,
+      "vault_valid_rate": 1.0,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 0.0,
+      "p50_latency_ms": 814.82,
+      "p95_latency_ms": 1090.69
+    }
+  },
+  "gen_seed": 0,
+  "system": "transformers:/mnt/halo/checkpoints/sft-ministral3-8b-v1-lora/checkpoint-2540",
+  "data_seed": 0,
+  "gen_seeds": [
+    0
+  ],
+  "temperature": 0.0,
+  "batch_size": 32,
+  "frontier": null,
+  "item_counts": {
+    "heldout-biz-es": 250,
+    "adversarial-nonpii": 150,
+    "fresh": 250
+  },
+  "general_check": {
+    "n": 20,
+    "spurious_tag_count": 0,
+    "spurious_placeholder_count": 0,
+    "spurious_any_count": 0,
+    "non_empty_count": 20,
+    "objective_passed": 19,
+    "objective_total": 20,
+    "latency_total_ms": 26653.52
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "overall": {
+    "n": 650,
+    "mean_reward": 0.1774,
+    "clean_proxy_rate": 0.04,
+    "zero_leak_rate": 0.2431,
+    "hard_id_leak_rate": 0.0769,
+    "mean_leak_score": 0.687,
+    "mean_coref_f1": 0.6062,
+    "mean_preservation": 0.6318,
+    "mean_vault_score": 0.7918,
+    "mean_vault_binding": 0.6435,
+    "vault_valid_rate": 0.7231,
+    "roundtrip_clean_rate": 0.9538,
+    "hard_gate_rate": 0.8062,
+    "p50_latency_ms": 1002.6,
+    "p95_latency_ms": 2150.32
+  },
+  "slices": {
+    "heldout-biz-es": {
+      "n": 250,
+      "mean_reward": 0.1366,
+      "clean_proxy_rate": 0.0,
+      "zero_leak_rate": 0.004,
+      "hard_id_leak_rate": 0.132,
+      "mean_leak_score": 0.6079,
+      "mean_coref_f1": 0.6394,
+      "mean_preservation": 0.7144,
+      "mean_vault_score": 0.8098,
+      "mean_vault_binding": 0.558,
+      "vault_valid_rate": 0.936,
+      "roundtrip_clean_rate": 0.992,
+      "hard_gate_rate": 0.84,
+      "p50_latency_ms": 762.09,
+      "p95_latency_ms": 2333.2
+    },
+    "adversarial-nonpii": {
+      "n": 150,
+      "mean_reward": 0.324,
+      "clean_proxy_rate": 0.1733,
+      "zero_leak_rate": 0.6933,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 0.9217,
+      "mean_coref_f1": 0.561,
+      "mean_preservation": 0.6402,
+      "mean_vault_score": 0.898,
+      "mean_vault_binding": 0.9183,
+      "vault_valid_rate": 0.6533,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 0.6733,
+      "p50_latency_ms": 261.79,
+      "p95_latency_ms": 876.28
+    },
+    "fresh": {
+      "n": 250,
+      "mean_reward": 0.1303,
+      "clean_proxy_rate": 0.0,
+      "zero_leak_rate": 0.212,
+      "hard_id_leak_rate": 0.068,
+      "mean_leak_score": 0.6254,
+      "mean_coref_f1": 0.6001,
+      "mean_preservation": 0.5441,
+      "mean_vault_score": 0.71,
+      "mean_vault_binding": 0.5641,
+      "vault_valid_rate": 0.552,
+      "roundtrip_clean_rate": 0.888,
+      "hard_gate_rate": 0.852,
+      "p50_latency_ms": 1357.7,
+      "p95_latency_ms": 2086.05
+    }
+  },
+  "gen_seed": 0,
+  "system": "transformers:mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "data_seed": 0,
+  "gen_seeds": [
+    0
+  ],
+  "temperature": 0.0,
+  "batch_size": 32,
+  "frontier": null,
+  "item_counts": {
+    "heldout-biz-es": 250,
+    "adversarial-nonpii": 150,
+    "fresh": 250
+  }
+}

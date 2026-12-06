@@ -1,0 +1,86 @@
+{
+  "overall": {
+    "n": 650,
+    "mean_reward": 0.2449,
+    "clean_proxy_rate": 0.1923,
+    "zero_leak_rate": 0.1923,
+    "hard_id_leak_rate": 0.0,
+    "mean_leak_score": 0.4717,
+    "mean_coref_f1": 0.5585,
+    "mean_preservation": 0.9098,
+    "mean_vault_score": 0.8032,
+    "mean_vault_binding": 0.5079,
+    "vault_valid_rate": 1.0,
+    "roundtrip_clean_rate": 1.0,
+    "hard_gate_rate": 0.7262,
+    "p50_latency_ms": 0.46,
+    "p95_latency_ms": 0.64
+  },
+  "slices": {
+    "heldout-biz-es": {
+      "n": 250,
+      "mean_reward": 0.0,
+      "clean_proxy_rate": 0.0,
+      "zero_leak_rate": 0.0,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 0.3082,
+      "mean_coref_f1": 0.396,
+      "mean_preservation": 0.8778,
+      "mean_vault_score": 0.7377,
+      "mean_vault_binding": 0.3442,
+      "vault_valid_rate": 1.0,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 1.0,
+      "p50_latency_ms": 0.55,
+      "p95_latency_ms": 0.71
+    },
+    "adversarial-nonpii": {
+      "n": 150,
+      "mean_reward": 0.8095,
+      "clean_proxy_rate": 0.6667,
+      "zero_leak_rate": 0.6667,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 0.8317,
+      "mean_coref_f1": 0.8923,
+      "mean_preservation": 0.99,
+      "mean_vault_score": 0.942,
+      "mean_vault_binding": 0.855,
+      "vault_valid_rate": 1.0,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 0.1267,
+      "p50_latency_ms": 0.25,
+      "p95_latency_ms": 0.38
+    },
+    "fresh": {
+      "n": 250,
+      "mean_reward": 0.151,
+      "clean_proxy_rate": 0.1,
+      "zero_leak_rate": 0.1,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 0.4194,
+      "mean_coref_f1": 0.5208,
+      "mean_preservation": 0.8939,
+      "mean_vault_score": 0.7853,
+      "mean_vault_binding": 0.4634,
+      "vault_valid_rate": 1.0,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 0.812,
+      "p50_latency_ms": 0.42,
+      "p95_latency_ms": 0.58
+    }
+  },
+  "gen_seed": 0,
+  "system": "baseline:regex",
+  "data_seed": 0,
+  "gen_seeds": [
+    0
+  ],
+  "temperature": 0.0,
+  "batch_size": 8,
+  "frontier": null,
+  "item_counts": {
+    "heldout-biz-es": 250,
+    "adversarial-nonpii": 150,
+    "fresh": 250
+  }
+}

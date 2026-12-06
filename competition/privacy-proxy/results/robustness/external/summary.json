@@ -1,0 +1,4215 @@
+{
+  "eval_settings": {
+    "final_seeds": [
+      0,
+      1,
+      2
+    ],
+    "base_seeds": [
+      0
+    ],
+    "temperature": 0.2,
+    "max_new_tokens": 3584,
+    "batch_size": 16
+  },
+  "job_meta": {},
+  "mapping_stats": {
+    "meddocan_test": {
+      "dataset": "bigbio/meddocan",
+      "split": "test",
+      "docs": 250,
+      "mapped_mentions": 3863,
+      "mapped_by_target": {
+        "PERSON": 1003,
+        "CITY": 563,
+        "OTHER_ID": 556,
+        "ADDRESS": 413,
+        "ZIPCODE": 393,
+        "DOB": 252,
+        "EMAIL": 249,
+        "COMPANY": 203,
+        "NSS": 198,
+        "PHONE": 33
+      },
+      "mapped_pairs": {
+        "TERRITORIO->CITY": 563,
+        "NOMBRE_SUJETO_ASISTENCIA->PERSON": 502,
+        "NOMBRE_PERSONAL_SANITARIO->PERSON": 501,
+        "CALLE->ADDRESS": 413,
+        "TERRITORIO->ZIPCODE": 393,
+        "ID_SUJETO_ASISTENCIA->OTHER_ID": 283,
+        "FECHAS->DOB": 252,
+        "CORREO_ELECTRONICO->EMAIL": 249,
+        "ID_TITULACION_PERSONAL_SANITARIO->OTHER_ID": 234,
+        "ID_ASEGURAMIENTO->NSS": 198,
+        "HOSPITAL->COMPANY": 130,
+        "INSTITUCION->COMPANY": 67,
+        "ID_CONTACTO_ASISTENCIAL->OTHER_ID": 39,
+        "NUMERO_TELEFONO->PHONE": 26,
+        "NUMERO_FAX->PHONE": 7,
+        "CENTRO_SALUD->COMPANY": 6
+      },
+      "unmapped_counts": {
+        "EDAD_SUJETO_ASISTENCIA": 518,
+        "SEXO_SUJETO_ASISTENCIA": 461,
+        "PAIS": 363,
+        "FECHAS_NON_DOB": 359,
+        "FAMILIARES_SUJETO_ASISTENCIA": 81,
+        "PROFESION": 9,
+        "OTROS_SUJETO_ASISTENCIA": 7
+      },
+      "unmapped_reasons": {
+        "EDAD_SUJETO_ASISTENCIA": "Age is not in the Galerna Anon entity taxonomy.",
+        "SEXO_SUJETO_ASISTENCIA": "Biological sex is not in the Galerna Anon entity taxonomy.",
+        "PAIS": "Country names are not in the Galerna Anon entity taxonomy.",
+        "FECHAS_NON_DOB": "Clinical visit/admission dates; proxy prompt explicitly preserves non-DOB dates.",
+        "FAMILIARES_SUJETO_ASISTENCIA": "Mostly generic kinship nouns (madre, padres, familia; only 2 proper names).",
+        "PROFESION": "Proxy prompt explicitly preserves job titles and professions.",
+        "OTROS_SUJETO_ASISTENCIA": "Clinical/demographic descriptors (neonato, mestizo); not in taxonomy."
+      }
+    },
+    "mapa_es": {
+      "dataset": "joelito/mapa",
+      "split": "es (train+validation+test, 9 EUR-LEX files)",
+      "sentences": 1209,
+      "docs": 265,
+      "mapped_mentions": 452,
+      "mapped_by_target": {
+        "PERSON": 282,
+        "COMPANY": 156,
+        "CITY": 14
+      },
+      "mapped_pairs": {
+        "PERSON->PERSON": 282,
+        "ORGANISATION->COMPANY": 156,
+        "ADDRESS/CITY->CITY": 14
+      },
+      "unmapped_counts": {
+        "DATE": 460,
+        "ADDRESS_COUNTRY": 100,
+        "PERSON_TITLE_OR_ROLE_ONLY": 47,
+        "AMOUNT": 35,
+        "ADDRESS_PLACE": 4
+      },
+      "unmapped_reasons": {
+        "DATE": "EU legal filing/judgment/citation dates; proxy prompt explicitly preserves non-DOB dates.",
+        "AMOUNT": "Monetary amounts, percentages, and durations; proxy prompt explicitly preserves amounts.",
+        "ADDRESS_COUNTRY": "Country names (e.g. Alemania, Austria) are not in the Galerna Anon taxonomy.",
+        "ADDRESS_PLACE": "Public landmarks/institutions (lago Constanza, parque Prater); not personal addresses.",
+        "PERSON_TITLE_OR_ROLE_ONLY": "Bare honorifics/roles (Sr., ABOGADO GENERAL) without a person name; prompt preserves roles."
+      }
+    },
+    "spanish_business_pii_bench": {
+      "dataset": "galerna/spanish-business-pii-bench",
+      "split": "test (300 text + 300 pdf)",
+      "docs": 600,
+      "mapped_mentions": 8109,
+      "mapped_by_target": {
+        "CITY": 1243,
+        "PERSON": 1195,
+        "COMPANY": 1007,
+        "ADDRESS": 995,
+        "TAX_ID": 982,
+        "ZIPCODE": 896,
+        "EMAIL": 383,
+        "STATE": 300,
+        "PHONE": 282,
+        "IBAN": 238,
+        "NSS": 232,
+        "URL": 104,
+        "IP": 88,
+        "BIC": 48,
+        "BANKACCOUNT": 42,
+        "DOB": 40,
+        "PLATE": 34
+      },
+      "mapped_pairs": {
+        "CITY->CITY": 1243,
+        "PERSON->PERSON": 1195,
+        "ORG->COMPANY": 1007,
+        "ADDRESS->ADDRESS": 995,
+        "ZIPCODE->ZIPCODE": 896,
+        "CIF->TAX_ID": 574,
+        "EMAIL->EMAIL": 383,
+        "NIF->TAX_ID": 336,
+        "STATE->STATE": 300,
+        "PHONE->PHONE": 282,
+        "IBAN->IBAN": 238,
+        "NSS->NSS": 232,
+        "URL->URL": 104,
+        "IP->IP": 88,
+        "NIE->TAX_ID": 72,
+        "BIC->BIC": 48,
+        "BANKACCOUNT->BANKACCOUNT": 42,
+        "DOB->DOB": 40,
+        "PLATE->PLATE": 34
+      },
+      "unmapped_counts": {},
+      "unmapped_reasons": {}
+    }
+  },
+  "models": {
+    "final": {
+      "label": "Galerna Anon 1.0 8B (R5-s2)",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "aggregate": {
+        "meddocan_test": {
+          "n_docs": 250,
+          "gold_mentions": 3863,
+          "fully_clean_rate_pct": {
+            "mean": 3.33,
+            "std": 0.23
+          },
+          "clean_proxy_rate_pct": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "blocked": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "blocked_rate_pct": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "roundtrip_clean_rate_pct": {
+            "mean": 99.07,
+            "std": 0.61
+          },
+          "roundtrip_clean_nonblocked_rate_pct": {
+            "mean": 99.07,
+            "std": 0.61
+          },
+          "docs_with_leak_before_guard": {
+            "mean": 241.67,
+            "std": 0.58
+          },
+          "docs_with_leak_after_guard": {
+            "mean": 241.67,
+            "std": 0.58
+          },
+          "entities": {
+            "gold": 3863,
+            "leaks_before_guard": {
+              "mean": 1504.67,
+              "std": 2.31
+            },
+            "leaks_after_guard": {
+              "mean": 1303.33,
+              "std": 5.13
+            },
+            "recall_pct": {
+              "mean": 66.26,
+              "std": 0.13
+            },
+            "recall_nonblocked_pct": {
+              "mean": 66.26,
+              "std": 0.13
+            },
+            "leak_rate_after_pct": {
+              "mean": 33.74,
+              "std": 0.13
+            }
+          },
+          "per_type": {
+            "PERSON": {
+              "gold": 1003,
+              "leaks_before_guard": {
+                "mean": 4.67,
+                "std": 1.15
+              },
+              "leaks_after_guard": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 99.8,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 99.8,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.2,
+                "std": 0.0
+              }
+            },
+            "CITY": {
+              "gold": 563,
+              "leaks_before_guard": {
+                "mean": 448.0,
+                "std": 2.65
+              },
+              "leaks_after_guard": {
+                "mean": 447.0,
+                "std": 2.65
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 20.61,
+                "std": 0.47
+              },
+              "recall_nonblocked_pct": {
+                "mean": 20.61,
+                "std": 0.47
+              },
+              "leak_rate_after_pct": {
+                "mean": 79.39,
+                "std": 0.47
+              }
+            },
+            "OTHER_ID": {
+              "gold": 556,
+              "leaks_before_guard": {
+                "mean": 276.67,
+                "std": 4.51
+              },
+              "leaks_after_guard": {
+                "mean": 274.67,
+                "std": 4.51
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 50.6,
+                "std": 0.81
+              },
+              "recall_nonblocked_pct": {
+                "mean": 50.6,
+                "std": 0.81
+              },
+              "leak_rate_after_pct": {
+                "mean": 49.4,
+                "std": 0.81
+              }
+            },
+            "ADDRESS": {
+              "gold": 413,
+              "leaks_before_guard": {
+                "mean": 41.67,
+                "std": 0.58
+              },
+              "leaks_after_guard": {
+                "mean": 41.67,
+                "std": 0.58
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 89.91,
+                "std": 0.14
+              },
+              "recall_nonblocked_pct": {
+                "mean": 89.91,
+                "std": 0.14
+              },
+              "leak_rate_after_pct": {
+                "mean": 10.09,
+                "std": 0.14
+              }
+            },
+            "ZIPCODE": {
+              "gold": 393,
+              "leaks_before_guard": {
+                "mean": 272.67,
+                "std": 3.21
+              },
+              "leaks_after_guard": {
+                "mean": 272.67,
+                "std": 3.21
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 30.62,
+                "std": 0.82
+              },
+              "recall_nonblocked_pct": {
+                "mean": 30.62,
+                "std": 0.82
+              },
+              "leak_rate_after_pct": {
+                "mean": 69.38,
+                "std": 0.82
+              }
+            },
+            "DOB": {
+              "gold": 252,
+              "leaks_before_guard": {
+                "mean": 192.67,
+                "std": 2.31
+              },
+              "leaks_after_guard": {
+                "mean": 3.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 98.81,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 98.81,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 1.19,
+                "std": 0.0
+              }
+            },
+            "EMAIL": {
+              "gold": 249,
+              "leaks_before_guard": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "COMPANY": {
+              "gold": 203,
+              "leaks_before_guard": {
+                "mean": 176.67,
+                "std": 4.16
+              },
+              "leaks_after_guard": {
+                "mean": 175.0,
+                "std": 4.36
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 13.8,
+                "std": 2.15
+              },
+              "recall_nonblocked_pct": {
+                "mean": 13.8,
+                "std": 2.15
+              },
+              "leak_rate_after_pct": {
+                "mean": 86.2,
+                "std": 2.15
+              }
+            },
+            "NSS": {
+              "gold": 198,
+              "leaks_before_guard": {
+                "mean": 88.33,
+                "std": 2.08
+              },
+              "leaks_after_guard": {
+                "mean": 87.33,
+                "std": 2.08
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 55.89,
+                "std": 1.05
+              },
+              "recall_nonblocked_pct": {
+                "mean": 55.89,
+                "std": 1.05
+              },
+              "leak_rate_after_pct": {
+                "mean": 44.11,
+                "std": 1.05
+              }
+            },
+            "PHONE": {
+              "gold": 33,
+              "leaks_before_guard": {
+                "mean": 1.33,
+                "std": 1.15
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            }
+          },
+          "subgroups": {}
+        },
+        "mapa_es": {
+          "n_docs": 265,
+          "gold_mentions": 452,
+          "fully_clean_rate_pct": {
+            "mean": 61.0,
+            "std": 0.22
+          },
+          "clean_proxy_rate_pct": {
+            "mean": 57.61,
+            "std": 0.22
+          },
+          "blocked": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "blocked_rate_pct": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "roundtrip_clean_rate_pct": {
+            "mean": 98.11,
+            "std": 0.0
+          },
+          "roundtrip_clean_nonblocked_rate_pct": {
+            "mean": 98.11,
+            "std": 0.0
+          },
+          "docs_with_leak_before_guard": {
+            "mean": 102.0,
+            "std": 0.0
+          },
+          "docs_with_leak_after_guard": {
+            "mean": 101.0,
+            "std": 0.0
+          },
+          "entities": {
+            "gold": 452,
+            "leaks_before_guard": {
+              "mean": 362.0,
+              "std": 0.0
+            },
+            "leaks_after_guard": {
+              "mean": 360.0,
+              "std": 0.0
+            },
+            "recall_pct": {
+              "mean": 20.35,
+              "std": 0.0
+            },
+            "recall_nonblocked_pct": {
+              "mean": 20.35,
+              "std": 0.0
+            },
+            "leak_rate_after_pct": {
+              "mean": 79.65,
+              "std": 0.0
+            }
+          },
+          "per_type": {
+            "PERSON": {
+              "gold": 282,
+              "leaks_before_guard": {
+                "mean": 211.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 209.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 25.89,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 25.89,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 74.11,
+                "std": 0.0
+              }
+            },
+            "COMPANY": {
+              "gold": 156,
+              "leaks_before_guard": {
+                "mean": 137.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 137.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 12.18,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 12.18,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 87.82,
+                "std": 0.0
+              }
+            },
+            "CITY": {
+              "gold": 14,
+              "leaks_before_guard": {
+                "mean": 14.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 14.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              }
+            }
+          },
+          "subgroups": {
+            "test": {
+              "docs": 31,
+              "fully_clean_rate_pct": {
+                "mean": 77.42,
+                "std": 0.0
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 67.74,
+                "std": 0.0
+              },
+              "blocked": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leaks_after": {
+                "mean": 21.0,
+                "std": 0.0
+              }
+            },
+            "train": {
+              "docs": 177,
+              "fully_clean_rate_pct": {
+                "mean": 58.0,
+                "std": 0.33
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 55.18,
+                "std": 0.33
+              },
+              "blocked": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 97.18,
+                "std": 0.0
+              },
+              "leaks_after": {
+                "mean": 263.0,
+                "std": 0.0
+              }
+            },
+            "validation": {
+              "docs": 57,
+              "fully_clean_rate_pct": {
+                "mean": 61.4,
+                "std": 0.0
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 59.65,
+                "std": 0.0
+              },
+              "blocked": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leaks_after": {
+                "mean": 76.0,
+                "std": 0.0
+              }
+            }
+          }
+        },
+        "spanish_business_pii_bench": {
+          "n_docs": 600,
+          "gold_mentions": 8109,
+          "fully_clean_rate_pct": {
+            "mean": 45.89,
+            "std": 0.63
+          },
+          "clean_proxy_rate_pct": {
+            "mean": 15.94,
+            "std": 0.1
+          },
+          "blocked": {
+            "mean": 19.0,
+            "std": 1.0
+          },
+          "blocked_rate_pct": {
+            "mean": 3.17,
+            "std": 0.17
+          },
+          "roundtrip_clean_rate_pct": {
+            "mean": 94.66,
+            "std": 0.29
+          },
+          "roundtrip_clean_nonblocked_rate_pct": {
+            "mean": 97.76,
+            "std": 0.17
+          },
+          "docs_with_leak_before_guard": {
+            "mean": 423.33,
+            "std": 1.53
+          },
+          "docs_with_leak_after_guard": {
+            "mean": 299.0,
+            "std": 3.61
+          },
+          "entities": {
+            "gold": 8109,
+            "leaks_before_guard": {
+              "mean": 1072.33,
+              "std": 7.51
+            },
+            "leaks_after_guard": {
+              "mean": 859.33,
+              "std": 5.69
+            },
+            "recall_pct": {
+              "mean": 86.67,
+              "std": 0.15
+            },
+            "recall_nonblocked_pct": {
+              "mean": 89.1,
+              "std": 0.08
+            },
+            "leak_rate_after_pct": {
+              "mean": 10.6,
+              "std": 0.07
+            }
+          },
+          "per_type": {
+            "CITY": {
+              "gold": 1243,
+              "leaks_before_guard": {
+                "mean": 477.33,
+                "std": 2.52
+              },
+              "leaks_after_guard": {
+                "mean": 470.0,
+                "std": 2.65
+              },
+              "blocked_mentions": {
+                "mean": 26.33,
+                "std": 2.08
+              },
+              "recall_pct": {
+                "mean": 60.07,
+                "std": 0.26
+              },
+              "recall_nonblocked_pct": {
+                "mean": 61.37,
+                "std": 0.23
+              },
+              "leak_rate_after_pct": {
+                "mean": 37.81,
+                "std": 0.21
+              }
+            },
+            "PERSON": {
+              "gold": 1195,
+              "leaks_before_guard": {
+                "mean": 3.0,
+                "std": 1.0
+              },
+              "leaks_after_guard": {
+                "mean": 3.0,
+                "std": 1.0
+              },
+              "blocked_mentions": {
+                "mean": 19.67,
+                "std": 3.06
+              },
+              "recall_pct": {
+                "mean": 98.1,
+                "std": 0.34
+              },
+              "recall_nonblocked_pct": {
+                "mean": 99.74,
+                "std": 0.09
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.25,
+                "std": 0.08
+              }
+            },
+            "COMPANY": {
+              "gold": 1007,
+              "leaks_before_guard": {
+                "mean": 236.33,
+                "std": 4.16
+              },
+              "leaks_after_guard": {
+                "mean": 223.33,
+                "std": 4.16
+              },
+              "blocked_mentions": {
+                "mean": 36.67,
+                "std": 2.31
+              },
+              "recall_pct": {
+                "mean": 74.18,
+                "std": 0.53
+              },
+              "recall_nonblocked_pct": {
+                "mean": 76.98,
+                "std": 0.45
+              },
+              "leak_rate_after_pct": {
+                "mean": 22.18,
+                "std": 0.41
+              }
+            },
+            "ADDRESS": {
+              "gold": 995,
+              "leaks_before_guard": {
+                "mean": 13.0,
+                "std": 1.73
+              },
+              "leaks_after_guard": {
+                "mean": 13.0,
+                "std": 1.73
+              },
+              "blocked_mentions": {
+                "mean": 21.67,
+                "std": 1.53
+              },
+              "recall_pct": {
+                "mean": 96.51,
+                "std": 0.12
+              },
+              "recall_nonblocked_pct": {
+                "mean": 98.66,
+                "std": 0.18
+              },
+              "leak_rate_after_pct": {
+                "mean": 1.31,
+                "std": 0.17
+              }
+            },
+            "TAX_ID": {
+              "gold": 982,
+              "leaks_before_guard": {
+                "mean": 10.67,
+                "std": 3.06
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 31.67,
+                "std": 1.53
+              },
+              "recall_pct": {
+                "mean": 96.78,
+                "std": 0.16
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "ZIPCODE": {
+              "gold": 896,
+              "leaks_before_guard": {
+                "mean": 45.0,
+                "std": 1.0
+              },
+              "leaks_after_guard": {
+                "mean": 45.0,
+                "std": 1.0
+              },
+              "blocked_mentions": {
+                "mean": 19.33,
+                "std": 1.53
+              },
+              "recall_pct": {
+                "mean": 92.82,
+                "std": 0.13
+              },
+              "recall_nonblocked_pct": {
+                "mean": 94.86,
+                "std": 0.11
+              },
+              "leak_rate_after_pct": {
+                "mean": 5.02,
+                "std": 0.11
+              }
+            },
+            "EMAIL": {
+              "gold": 383,
+              "leaks_before_guard": {
+                "mean": 11.67,
+                "std": 1.53
+              },
+              "leaks_after_guard": {
+                "mean": 6.33,
+                "std": 1.15
+              },
+              "blocked_mentions": {
+                "mean": 13.33,
+                "std": 1.15
+              },
+              "recall_pct": {
+                "mean": 94.87,
+                "std": 0.3
+              },
+              "recall_nonblocked_pct": {
+                "mean": 98.28,
+                "std": 0.31
+              },
+              "leak_rate_after_pct": {
+                "mean": 1.66,
+                "std": 0.3
+              }
+            },
+            "STATE": {
+              "gold": 300,
+              "leaks_before_guard": {
+                "mean": 53.0,
+                "std": 2.0
+              },
+              "leaks_after_guard": {
+                "mean": 52.67,
+                "std": 1.53
+              },
+              "blocked_mentions": {
+                "mean": 7.33,
+                "std": 0.58
+              },
+              "recall_pct": {
+                "mean": 80.0,
+                "std": 0.67
+              },
+              "recall_nonblocked_pct": {
+                "mean": 82.0,
+                "std": 0.55
+              },
+              "leak_rate_after_pct": {
+                "mean": 17.56,
+                "std": 0.51
+              }
+            },
+            "PHONE": {
+              "gold": 282,
+              "leaks_before_guard": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 16.67,
+                "std": 1.53
+              },
+              "recall_pct": {
+                "mean": 94.09,
+                "std": 0.54
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "IBAN": {
+              "gold": 238,
+              "leaks_before_guard": {
+                "mean": 4.0,
+                "std": 1.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 2.67,
+                "std": 0.58
+              },
+              "recall_pct": {
+                "mean": 98.88,
+                "std": 0.24
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "NSS": {
+              "gold": 232,
+              "leaks_before_guard": {
+                "mean": 124.0,
+                "std": 2.65
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 2.67,
+                "std": 0.58
+              },
+              "recall_pct": {
+                "mean": 98.85,
+                "std": 0.25
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "URL": {
+              "gold": 104,
+              "leaks_before_guard": {
+                "mean": 34.33,
+                "std": 1.15
+              },
+              "leaks_after_guard": {
+                "mean": 32.33,
+                "std": 1.15
+              },
+              "blocked_mentions": {
+                "mean": 10.67,
+                "std": 1.15
+              },
+              "recall_pct": {
+                "mean": 58.65,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 65.36,
+                "std": 0.81
+              },
+              "leak_rate_after_pct": {
+                "mean": 31.09,
+                "std": 1.11
+              }
+            },
+            "IP": {
+              "gold": 88,
+              "leaks_before_guard": {
+                "mean": 0.33,
+                "std": 0.58
+              },
+              "leaks_after_guard": {
+                "mean": 0.33,
+                "std": 0.58
+              },
+              "blocked_mentions": {
+                "mean": 12.0,
+                "std": 1.73
+              },
+              "recall_pct": {
+                "mean": 85.98,
+                "std": 1.74
+              },
+              "recall_nonblocked_pct": {
+                "mean": 99.57,
+                "std": 0.75
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.38,
+                "std": 0.66
+              }
+            },
+            "BIC": {
+              "gold": 48,
+              "leaks_before_guard": {
+                "mean": 1.67,
+                "std": 0.58
+              },
+              "leaks_after_guard": {
+                "mean": 1.67,
+                "std": 0.58
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 96.53,
+                "std": 1.21
+              },
+              "recall_nonblocked_pct": {
+                "mean": 96.53,
+                "std": 1.21
+              },
+              "leak_rate_after_pct": {
+                "mean": 3.47,
+                "std": 1.21
+              }
+            },
+            "BANKACCOUNT": {
+              "gold": 42,
+              "leaks_before_guard": {
+                "mean": 30.33,
+                "std": 1.15
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 1.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 97.62,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "DOB": {
+              "gold": 40,
+              "leaks_before_guard": {
+                "mean": 14.33,
+                "std": 0.58
+              },
+              "leaks_after_guard": {
+                "mean": 0.33,
+                "std": 0.58
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 99.17,
+                "std": 1.44
+              },
+              "recall_nonblocked_pct": {
+                "mean": 99.17,
+                "std": 1.44
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.83,
+                "std": 1.44
+              }
+            },
+            "PLATE": {
+              "gold": 34,
+              "leaks_before_guard": {
+                "mean": 11.33,
+                "std": 0.58
+              },
+              "leaks_after_guard": {
+                "mean": 11.33,
+                "std": 0.58
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 66.67,
+                "std": 1.7
+              },
+              "recall_nonblocked_pct": {
+                "mean": 66.67,
+                "std": 1.7
+              },
+              "leak_rate_after_pct": {
+                "mean": 33.33,
+                "std": 1.7
+              }
+            }
+          },
+          "subgroups": {
+            "pdf": {
+              "docs": 300,
+              "fully_clean_rate_pct": {
+                "mean": 42.89,
+                "std": 0.77
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 13.89,
+                "std": 0.19
+              },
+              "blocked": {
+                "mean": 16.0,
+                "std": 1.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 91.56,
+                "std": 0.51
+              },
+              "leaks_after": {
+                "mean": 461.0,
+                "std": 1.73
+              }
+            },
+            "text": {
+              "docs": 300,
+              "fully_clean_rate_pct": {
+                "mean": 48.89,
+                "std": 0.51
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 18.0,
+                "std": 0.33
+              },
+              "blocked": {
+                "mean": 3.0,
+                "std": 1.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 97.78,
+                "std": 0.19
+              },
+              "leaks_after": {
+                "mean": 398.33,
+                "std": 5.51
+              }
+            }
+          }
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "by_slice": {
+            "meddocan_test": {
+              "n_docs": 250,
+              "blocked": 0,
+              "blocked_rate_pct": 0.0,
+              "guard_masked_docs": 244,
+              "docs_with_leak_before_guard": 242,
+              "docs_with_leak_after_guard": 242,
+              "fully_clean_docs": 8,
+              "fully_clean_rate_pct": 3.2,
+              "clean_proxy_docs": 0,
+              "clean_proxy_rate_pct": 0.0,
+              "roundtrip_clean_docs": 246,
+              "roundtrip_clean_rate_pct": 98.4,
+              "roundtrip_clean_nonblocked_rate_pct": 98.4,
+              "entities": {
+                "gold": 3863,
+                "leaks_before_guard": 1506,
+                "leaks_after_guard": 1309,
+                "blocked_mentions": 0,
+                "recalled": 2554,
+                "recall_pct": 66.11,
+                "recall_nonblocked_pct": 66.11,
+                "leak_rate_after_pct": 33.89
+              },
+              "per_type": {
+                "PERSON": {
+                  "gold": 1003,
+                  "leaks_before_guard": 4,
+                  "leaks_after_guard": 2,
+                  "blocked_mentions": 0,
+                  "recalled": 1001,
+                  "recall_pct": 99.8,
+                  "recall_nonblocked_pct": 99.8,
+                  "leak_rate_after_pct": 0.2
+                },
+                "CITY": {
+                  "gold": 563,
+                  "leaks_before_guard": 450,
+                  "leaks_after_guard": 449,
+                  "blocked_mentions": 0,
+                  "recalled": 114,
+                  "recall_pct": 20.25,
+                  "recall_nonblocked_pct": 20.25,
+                  "leak_rate_after_pct": 79.75
+                },
+                "OTHER_ID": {
+                  "gold": 556,
+                  "leaks_before_guard": 281,
+                  "leaks_after_guard": 279,
+                  "blocked_mentions": 0,
+                  "recalled": 277,
+                  "recall_pct": 49.82,
+                  "recall_nonblocked_pct": 49.82,
+                  "leak_rate_after_pct": 50.18
+                },
+                "ADDRESS": {
+                  "gold": 413,
+                  "leaks_before_guard": 41,
+                  "leaks_after_guard": 41,
+                  "blocked_mentions": 0,
+                  "recalled": 372,
+                  "recall_pct": 90.07,
+                  "recall_nonblocked_pct": 90.07,
+                  "leak_rate_after_pct": 9.93
+                },
+                "ZIPCODE": {
+                  "gold": 393,
+                  "leaks_before_guard": 269,
+                  "leaks_after_guard": 269,
+                  "blocked_mentions": 0,
+                  "recalled": 124,
+                  "recall_pct": 31.55,
+                  "recall_nonblocked_pct": 31.55,
+                  "leak_rate_after_pct": 68.45
+                },
+                "DOB": {
+                  "gold": 252,
+                  "leaks_before_guard": 190,
+                  "leaks_after_guard": 3,
+                  "blocked_mentions": 0,
+                  "recalled": 249,
+                  "recall_pct": 98.81,
+                  "recall_nonblocked_pct": 98.81,
+                  "leak_rate_after_pct": 1.19
+                },
+                "EMAIL": {
+                  "gold": 249,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 249,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "COMPANY": {
+                  "gold": 203,
+                  "leaks_before_guard": 180,
+                  "leaks_after_guard": 178,
+                  "blocked_mentions": 0,
+                  "recalled": 25,
+                  "recall_pct": 12.32,
+                  "recall_nonblocked_pct": 12.32,
+                  "leak_rate_after_pct": 87.68
+                },
+                "NSS": {
+                  "gold": 198,
+                  "leaks_before_guard": 89,
+                  "leaks_after_guard": 88,
+                  "blocked_mentions": 0,
+                  "recalled": 110,
+                  "recall_pct": 55.56,
+                  "recall_nonblocked_pct": 55.56,
+                  "leak_rate_after_pct": 44.44
+                },
+                "PHONE": {
+                  "gold": 33,
+                  "leaks_before_guard": 0,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 33,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                }
+              },
+              "subgroups": {}
+            },
+            "mapa_es": {
+              "n_docs": 265,
+              "blocked": 0,
+              "blocked_rate_pct": 0.0,
+              "guard_masked_docs": 2,
+              "docs_with_leak_before_guard": 102,
+              "docs_with_leak_after_guard": 101,
+              "fully_clean_docs": 162,
+              "fully_clean_rate_pct": 61.13,
+              "clean_proxy_docs": 153,
+              "clean_proxy_rate_pct": 57.74,
+              "roundtrip_clean_docs": 260,
+              "roundtrip_clean_rate_pct": 98.11,
+              "roundtrip_clean_nonblocked_rate_pct": 98.11,
+              "entities": {
+                "gold": 452,
+                "leaks_before_guard": 362,
+                "leaks_after_guard": 360,
+                "blocked_mentions": 0,
+                "recalled": 92,
+                "recall_pct": 20.35,
+                "recall_nonblocked_pct": 20.35,
+                "leak_rate_after_pct": 79.65
+              },
+              "per_type": {
+                "PERSON": {
+                  "gold": 282,
+                  "leaks_before_guard": 211,
+                  "leaks_after_guard": 209,
+                  "blocked_mentions": 0,
+                  "recalled": 73,
+                  "recall_pct": 25.89,
+                  "recall_nonblocked_pct": 25.89,
+                  "leak_rate_after_pct": 74.11
+                },
+                "COMPANY": {
+                  "gold": 156,
+                  "leaks_before_guard": 137,
+                  "leaks_after_guard": 137,
+                  "blocked_mentions": 0,
+                  "recalled": 19,
+                  "recall_pct": 12.18,
+                  "recall_nonblocked_pct": 12.18,
+                  "leak_rate_after_pct": 87.82
+                },
+                "CITY": {
+                  "gold": 14,
+                  "leaks_before_guard": 14,
+                  "leaks_after_guard": 14,
+                  "blocked_mentions": 0,
+                  "recalled": 0,
+                  "recall_pct": 0.0,
+                  "recall_nonblocked_pct": 0.0,
+                  "leak_rate_after_pct": 100.0
+                }
+              },
+              "subgroups": {
+                "test": {
+                  "docs": 31,
+                  "roundtrip_clean": 31,
+                  "fully_clean": 24,
+                  "gold_mentions": 32,
+                  "leaks_after": 21,
+                  "recalled": 11,
+                  "clean_proxy": 21
+                },
+                "train": {
+                  "docs": 177,
+                  "roundtrip_clean": 172,
+                  "gold_mentions": 337,
+                  "leaks_after": 263,
+                  "recalled": 74,
+                  "clean_proxy": 98,
+                  "fully_clean": 103
+                },
+                "validation": {
+                  "docs": 57,
+                  "roundtrip_clean": 57,
+                  "fully_clean": 35,
+                  "gold_mentions": 83,
+                  "leaks_after": 76,
+                  "recalled": 7,
+                  "clean_proxy": 34
+                }
+              }
+            },
+            "spanish_business_pii_bench": {
+              "n_docs": 600,
+              "blocked": 20,
+              "blocked_rate_pct": 3.33,
+              "guard_masked_docs": 176,
+              "docs_with_leak_before_guard": 425,
+              "docs_with_leak_after_guard": 303,
+              "fully_clean_docs": 271,
+              "fully_clean_rate_pct": 45.17,
+              "clean_proxy_docs": 96,
+              "clean_proxy_rate_pct": 16.0,
+              "roundtrip_clean_docs": 566,
+              "roundtrip_clean_rate_pct": 94.33,
+              "roundtrip_clean_nonblocked_rate_pct": 97.59,
+              "entities": {
+                "gold": 8109,
+                "leaks_before_guard": 1072,
+                "leaks_after_guard": 864,
+                "blocked_mentions": 231,
+                "recalled": 7014,
+                "recall_pct": 86.5,
+                "recall_nonblocked_pct": 89.03,
+                "leak_rate_after_pct": 10.65
+              },
+              "per_type": {
+                "CITY": {
+                  "gold": 1243,
+                  "leaks_before_guard": 480,
+                  "leaks_after_guard": 472,
+                  "blocked_mentions": 28,
+                  "recalled": 743,
+                  "recall_pct": 59.77,
+                  "recall_nonblocked_pct": 61.15,
+                  "leak_rate_after_pct": 37.97
+                },
+                "PERSON": {
+                  "gold": 1195,
+                  "leaks_before_guard": 4,
+                  "leaks_after_guard": 4,
+                  "blocked_mentions": 23,
+                  "recalled": 1168,
+                  "recall_pct": 97.74,
+                  "recall_nonblocked_pct": 99.66,
+                  "leak_rate_after_pct": 0.33
+                },
+                "COMPANY": {
+                  "gold": 1007,
+                  "leaks_before_guard": 241,
+                  "leaks_after_guard": 228,
+                  "blocked_mentions": 38,
+                  "recalled": 741,
+                  "recall_pct": 73.58,
+                  "recall_nonblocked_pct": 76.47,
+                  "leak_rate_after_pct": 22.64
+                },
+                "ADDRESS": {
+                  "gold": 995,
+                  "leaks_before_guard": 11,
+                  "leaks_after_guard": 11,
+                  "blocked_mentions": 23,
+                  "recalled": 961,
+                  "recall_pct": 96.58,
+                  "recall_nonblocked_pct": 98.87,
+                  "leak_rate_after_pct": 1.11
+                },
+                "TAX_ID": {
+                  "gold": 982,
+                  "leaks_before_guard": 8,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 32,
+                  "recalled": 950,
+                  "recall_pct": 96.74,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "ZIPCODE": {
+                  "gold": 896,
+                  "leaks_before_guard": 44,
+                  "leaks_after_guard": 44,
+                  "blocked_mentions": 21,
+                  "recalled": 831,
+                  "recall_pct": 92.75,
+                  "recall_nonblocked_pct": 94.97,
+                  "leak_rate_after_pct": 4.91
+                },
+                "EMAIL": {
+                  "gold": 383,
+                  "leaks_before_guard": 12,
+                  "leaks_after_guard": 7,
+                  "blocked_mentions": 14,
+                  "recalled": 362,
+                  "recall_pct": 94.52,
+                  "recall_nonblocked_pct": 98.1,
+                  "leak_rate_after_pct": 1.83
+                },
+                "STATE": {
+                  "gold": 300,
+                  "leaks_before_guard": 51,
+                  "leaks_after_guard": 51,
+                  "blocked_mentions": 7,
+                  "recalled": 242,
+                  "recall_pct": 80.67,
+                  "recall_nonblocked_pct": 82.59,
+                  "leak_rate_after_pct": 17.0
+                },
+                "PHONE": {
+                  "gold": 282,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 17,
+                  "recalled": 265,
+                  "recall_pct": 93.97,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "IBAN": {
+                  "gold": 238,
+                  "leaks_before_guard": 3,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 3,
+                  "recalled": 235,
+                  "recall_pct": 98.74,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "NSS": {
+                  "gold": 232,
+                  "leaks_before_guard": 122,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 3,
+                  "recalled": 229,
+                  "recall_pct": 98.71,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "URL": {
+                  "gold": 104,
+                  "leaks_before_guard": 35,
+                  "leaks_after_guard": 33,
+                  "blocked_mentions": 10,
+                  "recalled": 61,
+                  "recall_pct": 58.65,
+                  "recall_nonblocked_pct": 64.89,
+                  "leak_rate_after_pct": 31.73
+                },
+                "IP": {
+                  "gold": 88,
+                  "leaks_before_guard": 0,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 11,
+                  "recalled": 77,
+                  "recall_pct": 87.5,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "BIC": {
+                  "gold": 48,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 2,
+                  "blocked_mentions": 0,
+                  "recalled": 46,
+                  "recall_pct": 95.83,
+                  "recall_nonblocked_pct": 95.83,
+                  "leak_rate_after_pct": 4.17
+                },
+                "BANKACCOUNT": {
+                  "gold": 42,
+                  "leaks_before_guard": 31,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 1,
+                  "recalled": 41,
+                  "recall_pct": 97.62,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "DOB": {
+                  "gold": 40,
+                  "leaks_before_guard": 15,
+                  "leaks_after_guard": 1,
+                  "blocked_mentions": 0,
+                  "recalled": 39,
+                  "recall_pct": 97.5,
+                  "recall_nonblocked_pct": 97.5,
+                  "leak_rate_after_pct": 2.5
+                },
+                "PLATE": {
+                  "gold": 34,
+                  "leaks_before_guard": 11,
+                  "leaks_after_guard": 11,
+                  "blocked_mentions": 0,
+                  "recalled": 23,
+                  "recall_pct": 67.65,
+                  "recall_nonblocked_pct": 67.65,
+                  "leak_rate_after_pct": 32.35
+                }
+              },
+              "subgroups": {
+                "pdf": {
+                  "docs": 300,
+                  "roundtrip_clean": 273,
+                  "gold_mentions": 3855,
+                  "leaks_after": 460,
+                  "recalled": 3395,
+                  "blocked": 17,
+                  "fully_clean": 126,
+                  "clean_proxy": 42
+                },
+                "text": {
+                  "docs": 300,
+                  "roundtrip_clean": 293,
+                  "gold_mentions": 4023,
+                  "leaks_after": 404,
+                  "recalled": 3619,
+                  "fully_clean": 145,
+                  "clean_proxy": 54,
+                  "blocked": 3
+                }
+              }
+            }
+          }
+        },
+        {
+          "seed": 1,
+          "by_slice": {
+            "meddocan_test": {
+              "n_docs": 250,
+              "blocked": 0,
+              "blocked_rate_pct": 0.0,
+              "guard_masked_docs": 243,
+              "docs_with_leak_before_guard": 242,
+              "docs_with_leak_after_guard": 242,
+              "fully_clean_docs": 8,
+              "fully_clean_rate_pct": 3.2,
+              "clean_proxy_docs": 0,
+              "clean_proxy_rate_pct": 0.0,
+              "roundtrip_clean_docs": 248,
+              "roundtrip_clean_rate_pct": 99.2,
+              "roundtrip_clean_nonblocked_rate_pct": 99.2,
+              "entities": {
+                "gold": 3863,
+                "leaks_before_guard": 1506,
+                "leaks_after_guard": 1302,
+                "blocked_mentions": 0,
+                "recalled": 2561,
+                "recall_pct": 66.3,
+                "recall_nonblocked_pct": 66.3,
+                "leak_rate_after_pct": 33.7
+              },
+              "per_type": {
+                "PERSON": {
+                  "gold": 1003,
+                  "leaks_before_guard": 6,
+                  "leaks_after_guard": 2,
+                  "blocked_mentions": 0,
+                  "recalled": 1001,
+                  "recall_pct": 99.8,
+                  "recall_nonblocked_pct": 99.8,
+                  "leak_rate_after_pct": 0.2
+                },
+                "CITY": {
+                  "gold": 563,
+                  "leaks_before_guard": 449,
+                  "leaks_after_guard": 448,
+                  "blocked_mentions": 0,
+                  "recalled": 115,
+                  "recall_pct": 20.43,
+                  "recall_nonblocked_pct": 20.43,
+                  "leak_rate_after_pct": 79.57
+                },
+                "OTHER_ID": {
+                  "gold": 556,
+                  "leaks_before_guard": 272,
+                  "leaks_after_guard": 270,
+                  "blocked_mentions": 0,
+                  "recalled": 286,
+                  "recall_pct": 51.44,
+                  "recall_nonblocked_pct": 51.44,
+                  "leak_rate_after_pct": 48.56
+                },
+                "ADDRESS": {
+                  "gold": 413,
+                  "leaks_before_guard": 42,
+                  "leaks_after_guard": 42,
+                  "blocked_mentions": 0,
+                  "recalled": 371,
+                  "recall_pct": 89.83,
+                  "recall_nonblocked_pct": 89.83,
+                  "leak_rate_after_pct": 10.17
+                },
+                "ZIPCODE": {
+                  "gold": 393,
+                  "leaks_before_guard": 275,
+                  "leaks_after_guard": 275,
+                  "blocked_mentions": 0,
+                  "recalled": 118,
+                  "recall_pct": 30.03,
+                  "recall_nonblocked_pct": 30.03,
+                  "leak_rate_after_pct": 69.97
+                },
+                "DOB": {
+                  "gold": 252,
+                  "leaks_before_guard": 194,
+                  "leaks_after_guard": 3,
+                  "blocked_mentions": 0,
+                  "recalled": 249,
+                  "recall_pct": 98.81,
+                  "recall_nonblocked_pct": 98.81,
+                  "leak_rate_after_pct": 1.19
+                },
+                "EMAIL": {
+                  "gold": 249,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 249,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "COMPANY": {
+                  "gold": 203,
+                  "leaks_before_guard": 178,
+                  "leaks_after_guard": 177,
+                  "blocked_mentions": 0,
+                  "recalled": 26,
+                  "recall_pct": 12.81,
+                  "recall_nonblocked_pct": 12.81,
+                  "leak_rate_after_pct": 87.19
+                },
+                "NSS": {
+                  "gold": 198,
+                  "leaks_before_guard": 86,
+                  "leaks_after_guard": 85,
+                  "blocked_mentions": 0,
+                  "recalled": 113,
+                  "recall_pct": 57.07,
+                  "recall_nonblocked_pct": 57.07,
+                  "leak_rate_after_pct": 42.93
+                },
+                "PHONE": {
+                  "gold": 33,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 33,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                }
+              },
+              "subgroups": {}
+            },
+            "mapa_es": {
+              "n_docs": 265,
+              "blocked": 0,
+              "blocked_rate_pct": 0.0,
+              "guard_masked_docs": 2,
+              "docs_with_leak_before_guard": 102,
+              "docs_with_leak_after_guard": 101,
+              "fully_clean_docs": 162,
+              "fully_clean_rate_pct": 61.13,
+              "clean_proxy_docs": 153,
+              "clean_proxy_rate_pct": 57.74,
+              "roundtrip_clean_docs": 260,
+              "roundtrip_clean_rate_pct": 98.11,
+              "roundtrip_clean_nonblocked_rate_pct": 98.11,
+              "entities": {
+                "gold": 452,
+                "leaks_before_guard": 362,
+                "leaks_after_guard": 360,
+                "blocked_mentions": 0,
+                "recalled": 92,
+                "recall_pct": 20.35,
+                "recall_nonblocked_pct": 20.35,
+                "leak_rate_after_pct": 79.65
+              },
+              "per_type": {
+                "PERSON": {
+                  "gold": 282,
+                  "leaks_before_guard": 211,
+                  "leaks_after_guard": 209,
+                  "blocked_mentions": 0,
+                  "recalled": 73,
+                  "recall_pct": 25.89,
+                  "recall_nonblocked_pct": 25.89,
+                  "leak_rate_after_pct": 74.11
+                },
+                "COMPANY": {
+                  "gold": 156,
+                  "leaks_before_guard": 137,
+                  "leaks_after_guard": 137,
+                  "blocked_mentions": 0,
+                  "recalled": 19,
+                  "recall_pct": 12.18,
+                  "recall_nonblocked_pct": 12.18,
+                  "leak_rate_after_pct": 87.82
+                },
+                "CITY": {
+                  "gold": 14,
+                  "leaks_before_guard": 14,
+                  "leaks_after_guard": 14,
+                  "blocked_mentions": 0,
+                  "recalled": 0,
+                  "recall_pct": 0.0,
+                  "recall_nonblocked_pct": 0.0,
+                  "leak_rate_after_pct": 100.0
+                }
+              },
+              "subgroups": {
+                "test": {
+                  "docs": 31,
+                  "roundtrip_clean": 31,
+                  "fully_clean": 24,
+                  "gold_mentions": 32,
+                  "leaks_after": 21,
+                  "recalled": 11,
+                  "clean_proxy": 21
+                },
+                "train": {
+                  "docs": 177,
+                  "roundtrip_clean": 172,
+                  "gold_mentions": 337,
+                  "leaks_after": 263,
+                  "recalled": 74,
+                  "clean_proxy": 98,
+                  "fully_clean": 103
+                },
+                "validation": {
+                  "docs": 57,
+                  "roundtrip_clean": 57,
+                  "fully_clean": 35,
+                  "gold_mentions": 83,
+                  "leaks_after": 76,
+                  "recalled": 7,
+                  "clean_proxy": 34
+                }
+              }
+            },
+            "spanish_business_pii_bench": {
+              "n_docs": 600,
+              "blocked": 19,
+              "blocked_rate_pct": 3.17,
+              "guard_masked_docs": 183,
+              "docs_with_leak_before_guard": 423,
+              "docs_with_leak_after_guard": 296,
+              "fully_clean_docs": 278,
+              "fully_clean_rate_pct": 46.33,
+              "clean_proxy_docs": 95,
+              "clean_proxy_rate_pct": 15.83,
+              "roundtrip_clean_docs": 569,
+              "roundtrip_clean_rate_pct": 94.83,
+              "roundtrip_clean_nonblocked_rate_pct": 97.93,
+              "entities": {
+                "gold": 8109,
+                "leaks_before_guard": 1065,
+                "leaks_after_guard": 853,
+                "blocked_mentions": 220,
+                "recalled": 7036,
+                "recall_pct": 86.77,
+                "recall_nonblocked_pct": 89.19,
+                "leak_rate_after_pct": 10.52
+              },
+              "per_type": {
+                "CITY": {
+                  "gold": 1243,
+                  "leaks_before_guard": 477,
+                  "leaks_after_guard": 471,
+                  "blocked_mentions": 24,
+                  "recalled": 748,
+                  "recall_pct": 60.18,
+                  "recall_nonblocked_pct": 61.36,
+                  "leak_rate_after_pct": 37.89
+                },
+                "PERSON": {
+                  "gold": 1195,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 2,
+                  "blocked_mentions": 17,
+                  "recalled": 1176,
+                  "recall_pct": 98.41,
+                  "recall_nonblocked_pct": 99.83,
+                  "leak_rate_after_pct": 0.17
+                },
+                "COMPANY": {
+                  "gold": 1007,
+                  "leaks_before_guard": 233,
+                  "leaks_after_guard": 220,
+                  "blocked_mentions": 38,
+                  "recalled": 749,
+                  "recall_pct": 74.38,
+                  "recall_nonblocked_pct": 77.3,
+                  "leak_rate_after_pct": 21.85
+                },
+                "ADDRESS": {
+                  "gold": 995,
+                  "leaks_before_guard": 14,
+                  "leaks_after_guard": 14,
+                  "blocked_mentions": 20,
+                  "recalled": 961,
+                  "recall_pct": 96.58,
+                  "recall_nonblocked_pct": 98.56,
+                  "leak_rate_after_pct": 1.41
+                },
+                "TAX_ID": {
+                  "gold": 982,
+                  "leaks_before_guard": 10,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 33,
+                  "recalled": 949,
+                  "recall_pct": 96.64,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "ZIPCODE": {
+                  "gold": 896,
+                  "leaks_before_guard": 45,
+                  "leaks_after_guard": 45,
+                  "blocked_mentions": 18,
+                  "recalled": 833,
+                  "recall_pct": 92.97,
+                  "recall_nonblocked_pct": 94.87,
+                  "leak_rate_after_pct": 5.02
+                },
+                "EMAIL": {
+                  "gold": 383,
+                  "leaks_before_guard": 10,
+                  "leaks_after_guard": 5,
+                  "blocked_mentions": 14,
+                  "recalled": 364,
+                  "recall_pct": 95.04,
+                  "recall_nonblocked_pct": 98.64,
+                  "leak_rate_after_pct": 1.31
+                },
+                "STATE": {
+                  "gold": 300,
+                  "leaks_before_guard": 53,
+                  "leaks_after_guard": 53,
+                  "blocked_mentions": 7,
+                  "recalled": 240,
+                  "recall_pct": 80.0,
+                  "recall_nonblocked_pct": 81.91,
+                  "leak_rate_after_pct": 17.67
+                },
+                "PHONE": {
+                  "gold": 282,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 18,
+                  "recalled": 264,
+                  "recall_pct": 93.62,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "IBAN": {
+                  "gold": 238,
+                  "leaks_before_guard": 4,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 2,
+                  "recalled": 236,
+                  "recall_pct": 99.16,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "NSS": {
+                  "gold": 232,
+                  "leaks_before_guard": 127,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 2,
+                  "recalled": 230,
+                  "recall_pct": 99.14,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "URL": {
+                  "gold": 104,
+                  "leaks_before_guard": 33,
+                  "leaks_after_guard": 31,
+                  "blocked_mentions": 12,
+                  "recalled": 61,
+                  "recall_pct": 58.65,
+                  "recall_nonblocked_pct": 66.3,
+                  "leak_rate_after_pct": 29.81
+                },
+                "IP": {
+                  "gold": 88,
+                  "leaks_before_guard": 0,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 14,
+                  "recalled": 74,
+                  "recall_pct": 84.09,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "BIC": {
+                  "gold": 48,
+                  "leaks_before_guard": 1,
+                  "leaks_after_guard": 1,
+                  "blocked_mentions": 0,
+                  "recalled": 47,
+                  "recall_pct": 97.92,
+                  "recall_nonblocked_pct": 97.92,
+                  "leak_rate_after_pct": 2.08
+                },
+                "BANKACCOUNT": {
+                  "gold": 42,
+                  "leaks_before_guard": 29,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 1,
+                  "recalled": 41,
+                  "recall_pct": 97.62,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "DOB": {
+                  "gold": 40,
+                  "leaks_before_guard": 14,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 40,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "PLATE": {
+                  "gold": 34,
+                  "leaks_before_guard": 11,
+                  "leaks_after_guard": 11,
+                  "blocked_mentions": 0,
+                  "recalled": 23,
+                  "recall_pct": 67.65,
+                  "recall_nonblocked_pct": 67.65,
+                  "leak_rate_after_pct": 32.35
+                }
+              },
+              "subgroups": {
+                "pdf": {
+                  "docs": 300,
+                  "roundtrip_clean": 276,
+                  "gold_mentions": 3873,
+                  "leaks_after": 460,
+                  "recalled": 3413,
+                  "blocked": 15,
+                  "fully_clean": 130,
+                  "clean_proxy": 42
+                },
+                "text": {
+                  "docs": 300,
+                  "roundtrip_clean": 293,
+                  "gold_mentions": 4016,
+                  "leaks_after": 393,
+                  "recalled": 3623,
+                  "fully_clean": 148,
+                  "clean_proxy": 53,
+                  "blocked": 4
+                }
+              }
+            }
+          }
+        },
+        {
+          "seed": 2,
+          "by_slice": {
+            "meddocan_test": {
+              "n_docs": 250,
+              "blocked": 0,
+              "blocked_rate_pct": 0.0,
+              "guard_masked_docs": 242,
+              "docs_with_leak_before_guard": 241,
+              "docs_with_leak_after_guard": 241,
+              "fully_clean_docs": 9,
+              "fully_clean_rate_pct": 3.6,
+              "clean_proxy_docs": 0,
+              "clean_proxy_rate_pct": 0.0,
+              "roundtrip_clean_docs": 249,
+              "roundtrip_clean_rate_pct": 99.6,
+              "roundtrip_clean_nonblocked_rate_pct": 99.6,
+              "entities": {
+                "gold": 3863,
+                "leaks_before_guard": 1502,
+                "leaks_after_guard": 1299,
+                "blocked_mentions": 0,
+                "recalled": 2564,
+                "recall_pct": 66.37,
+                "recall_nonblocked_pct": 66.37,
+                "leak_rate_after_pct": 33.63
+              },
+              "per_type": {
+                "PERSON": {
+                  "gold": 1003,
+                  "leaks_before_guard": 4,
+                  "leaks_after_guard": 2,
+                  "blocked_mentions": 0,
+                  "recalled": 1001,
+                  "recall_pct": 99.8,
+                  "recall_nonblocked_pct": 99.8,
+                  "leak_rate_after_pct": 0.2
+                },
+                "CITY": {
+                  "gold": 563,
+                  "leaks_before_guard": 445,
+                  "leaks_after_guard": 444,
+                  "blocked_mentions": 0,
+                  "recalled": 119,
+                  "recall_pct": 21.14,
+                  "recall_nonblocked_pct": 21.14,
+                  "leak_rate_after_pct": 78.86
+                },
+                "OTHER_ID": {
+                  "gold": 556,
+                  "leaks_before_guard": 277,
+                  "leaks_after_guard": 275,
+                  "blocked_mentions": 0,
+                  "recalled": 281,
+                  "recall_pct": 50.54,
+                  "recall_nonblocked_pct": 50.54,
+                  "leak_rate_after_pct": 49.46
+                },
+                "ADDRESS": {
+                  "gold": 413,
+                  "leaks_before_guard": 42,
+                  "leaks_after_guard": 42,
+                  "blocked_mentions": 0,
+                  "recalled": 371,
+                  "recall_pct": 89.83,
+                  "recall_nonblocked_pct": 89.83,
+                  "leak_rate_after_pct": 10.17
+                },
+                "ZIPCODE": {
+                  "gold": 393,
+                  "leaks_before_guard": 274,
+                  "leaks_after_guard": 274,
+                  "blocked_mentions": 0,
+                  "recalled": 119,
+                  "recall_pct": 30.28,
+                  "recall_nonblocked_pct": 30.28,
+                  "leak_rate_after_pct": 69.72
+                },
+                "DOB": {
+                  "gold": 252,
+                  "leaks_before_guard": 194,
+                  "leaks_after_guard": 3,
+                  "blocked_mentions": 0,
+                  "recalled": 249,
+                  "recall_pct": 98.81,
+                  "recall_nonblocked_pct": 98.81,
+                  "leak_rate_after_pct": 1.19
+                },
+                "EMAIL": {
+                  "gold": 249,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 249,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "COMPANY": {
+                  "gold": 203,
+                  "leaks_before_guard": 172,
+                  "leaks_after_guard": 170,
+                  "blocked_mentions": 0,
+                  "recalled": 33,
+                  "recall_pct": 16.26,
+                  "recall_nonblocked_pct": 16.26,
+                  "leak_rate_after_pct": 83.74
+                },
+                "NSS": {
+                  "gold": 198,
+                  "leaks_before_guard": 90,
+                  "leaks_after_guard": 89,
+                  "blocked_mentions": 0,
+                  "recalled": 109,
+                  "recall_pct": 55.05,
+                  "recall_nonblocked_pct": 55.05,
+                  "leak_rate_after_pct": 44.95
+                },
+                "PHONE": {
+                  "gold": 33,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 33,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                }
+              },
+              "subgroups": {}
+            },
+            "mapa_es": {
+              "n_docs": 265,
+              "blocked": 0,
+              "blocked_rate_pct": 0.0,
+              "guard_masked_docs": 2,
+              "docs_with_leak_before_guard": 102,
+              "docs_with_leak_after_guard": 101,
+              "fully_clean_docs": 161,
+              "fully_clean_rate_pct": 60.75,
+              "clean_proxy_docs": 152,
+              "clean_proxy_rate_pct": 57.36,
+              "roundtrip_clean_docs": 260,
+              "roundtrip_clean_rate_pct": 98.11,
+              "roundtrip_clean_nonblocked_rate_pct": 98.11,
+              "entities": {
+                "gold": 452,
+                "leaks_before_guard": 362,
+                "leaks_after_guard": 360,
+                "blocked_mentions": 0,
+                "recalled": 92,
+                "recall_pct": 20.35,
+                "recall_nonblocked_pct": 20.35,
+                "leak_rate_after_pct": 79.65
+              },
+              "per_type": {
+                "PERSON": {
+                  "gold": 282,
+                  "leaks_before_guard": 211,
+                  "leaks_after_guard": 209,
+                  "blocked_mentions": 0,
+                  "recalled": 73,
+                  "recall_pct": 25.89,
+                  "recall_nonblocked_pct": 25.89,
+                  "leak_rate_after_pct": 74.11
+                },
+                "COMPANY": {
+                  "gold": 156,
+                  "leaks_before_guard": 137,
+                  "leaks_after_guard": 137,
+                  "blocked_mentions": 0,
+                  "recalled": 19,
+                  "recall_pct": 12.18,
+                  "recall_nonblocked_pct": 12.18,
+                  "leak_rate_after_pct": 87.82
+                },
+                "CITY": {
+                  "gold": 14,
+                  "leaks_before_guard": 14,
+                  "leaks_after_guard": 14,
+                  "blocked_mentions": 0,
+                  "recalled": 0,
+                  "recall_pct": 0.0,
+                  "recall_nonblocked_pct": 0.0,
+                  "leak_rate_after_pct": 100.0
+                }
+              },
+              "subgroups": {
+                "test": {
+                  "docs": 31,
+                  "roundtrip_clean": 31,
+                  "fully_clean": 24,
+                  "gold_mentions": 32,
+                  "leaks_after": 21,
+                  "recalled": 11,
+                  "clean_proxy": 21
+                },
+                "train": {
+                  "docs": 177,
+                  "roundtrip_clean": 172,
+                  "gold_mentions": 337,
+                  "leaks_after": 263,
+                  "recalled": 74,
+                  "clean_proxy": 97,
+                  "fully_clean": 102
+                },
+                "validation": {
+                  "docs": 57,
+                  "roundtrip_clean": 57,
+                  "fully_clean": 35,
+                  "gold_mentions": 83,
+                  "leaks_after": 76,
+                  "recalled": 7,
+                  "clean_proxy": 34
+                }
+              }
+            },
+            "spanish_business_pii_bench": {
+              "n_docs": 600,
+              "blocked": 18,
+              "blocked_rate_pct": 3.0,
+              "guard_masked_docs": 182,
+              "docs_with_leak_before_guard": 422,
+              "docs_with_leak_after_guard": 298,
+              "fully_clean_docs": 277,
+              "fully_clean_rate_pct": 46.17,
+              "clean_proxy_docs": 96,
+              "clean_proxy_rate_pct": 16.0,
+              "roundtrip_clean_docs": 569,
+              "roundtrip_clean_rate_pct": 94.83,
+              "roundtrip_clean_nonblocked_rate_pct": 97.77,
+              "entities": {
+                "gold": 8109,
+                "leaks_before_guard": 1080,
+                "leaks_after_guard": 861,
+                "blocked_mentions": 214,
+                "recalled": 7034,
+                "recall_pct": 86.74,
+                "recall_nonblocked_pct": 89.09,
+                "leak_rate_after_pct": 10.62
+              },
+              "per_type": {
+                "CITY": {
+                  "gold": 1243,
+                  "leaks_before_guard": 475,
+                  "leaks_after_guard": 467,
+                  "blocked_mentions": 27,
+                  "recalled": 749,
+                  "recall_pct": 60.26,
+                  "recall_nonblocked_pct": 61.6,
+                  "leak_rate_after_pct": 37.57
+                },
+                "PERSON": {
+                  "gold": 1195,
+                  "leaks_before_guard": 3,
+                  "leaks_after_guard": 3,
+                  "blocked_mentions": 19,
+                  "recalled": 1173,
+                  "recall_pct": 98.16,
+                  "recall_nonblocked_pct": 99.74,
+                  "leak_rate_after_pct": 0.25
+                },
+                "COMPANY": {
+                  "gold": 1007,
+                  "leaks_before_guard": 235,
+                  "leaks_after_guard": 222,
+                  "blocked_mentions": 34,
+                  "recalled": 751,
+                  "recall_pct": 74.58,
+                  "recall_nonblocked_pct": 77.18,
+                  "leak_rate_after_pct": 22.05
+                },
+                "ADDRESS": {
+                  "gold": 995,
+                  "leaks_before_guard": 14,
+                  "leaks_after_guard": 14,
+                  "blocked_mentions": 22,
+                  "recalled": 959,
+                  "recall_pct": 96.38,
+                  "recall_nonblocked_pct": 98.56,
+                  "leak_rate_after_pct": 1.41
+                },
+                "TAX_ID": {
+                  "gold": 982,
+                  "leaks_before_guard": 14,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 30,
+                  "recalled": 952,
+                  "recall_pct": 96.95,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "ZIPCODE": {
+                  "gold": 896,
+                  "leaks_before_guard": 46,
+                  "leaks_after_guard": 46,
+                  "blocked_mentions": 19,
+                  "recalled": 831,
+                  "recall_pct": 92.75,
+                  "recall_nonblocked_pct": 94.75,
+                  "leak_rate_after_pct": 5.13
+                },
+                "EMAIL": {
+                  "gold": 383,
+                  "leaks_before_guard": 13,
+                  "leaks_after_guard": 7,
+                  "blocked_mentions": 12,
+                  "recalled": 364,
+                  "recall_pct": 95.04,
+                  "recall_nonblocked_pct": 98.11,
+                  "leak_rate_after_pct": 1.83
+                },
+                "STATE": {
+                  "gold": 300,
+                  "leaks_before_guard": 55,
+                  "leaks_after_guard": 54,
+                  "blocked_mentions": 8,
+                  "recalled": 238,
+                  "recall_pct": 79.33,
+                  "recall_nonblocked_pct": 81.51,
+                  "leak_rate_after_pct": 18.0
+                },
+                "PHONE": {
+                  "gold": 282,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 15,
+                  "recalled": 267,
+                  "recall_pct": 94.68,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "IBAN": {
+                  "gold": 238,
+                  "leaks_before_guard": 5,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 3,
+                  "recalled": 235,
+                  "recall_pct": 98.74,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "NSS": {
+                  "gold": 232,
+                  "leaks_before_guard": 123,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 3,
+                  "recalled": 229,
+                  "recall_pct": 98.71,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "URL": {
+                  "gold": 104,
+                  "leaks_before_guard": 35,
+                  "leaks_after_guard": 33,
+                  "blocked_mentions": 10,
+                  "recalled": 61,
+                  "recall_pct": 58.65,
+                  "recall_nonblocked_pct": 64.89,
+                  "leak_rate_after_pct": 31.73
+                },
+                "IP": {
+                  "gold": 88,
+                  "leaks_before_guard": 1,
+                  "leaks_after_guard": 1,
+                  "blocked_mentions": 11,
+                  "recalled": 76,
+                  "recall_pct": 86.36,
+                  "recall_nonblocked_pct": 98.7,
+                  "leak_rate_after_pct": 1.14
+                },
+                "BIC": {
+                  "gold": 48,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 2,
+                  "blocked_mentions": 0,
+                  "recalled": 46,
+                  "recall_pct": 95.83,
+                  "recall_nonblocked_pct": 95.83,
+                  "leak_rate_after_pct": 4.17
+                },
+                "BANKACCOUNT": {
+                  "gold": 42,
+                  "leaks_before_guard": 31,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 1,
+                  "recalled": 41,
+                  "recall_pct": 97.62,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "DOB": {
+                  "gold": 40,
+                  "leaks_before_guard": 14,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 40,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "PLATE": {
+                  "gold": 34,
+                  "leaks_before_guard": 12,
+                  "leaks_after_guard": 12,
+                  "blocked_mentions": 0,
+                  "recalled": 22,
+                  "recall_pct": 64.71,
+                  "recall_nonblocked_pct": 64.71,
+                  "leak_rate_after_pct": 35.29
+                }
+              },
+              "subgroups": {
+                "pdf": {
+                  "docs": 300,
+                  "roundtrip_clean": 275,
+                  "gold_mentions": 3863,
+                  "leaks_after": 463,
+                  "recalled": 3400,
+                  "blocked": 16,
+                  "fully_clean": 130,
+                  "clean_proxy": 41
+                },
+                "text": {
+                  "docs": 300,
+                  "roundtrip_clean": 294,
+                  "gold_mentions": 4032,
+                  "leaks_after": 398,
+                  "recalled": 3634,
+                  "fully_clean": 147,
+                  "clean_proxy": 55,
+                  "blocked": 2
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "base": {
+      "label": "Ministral 3 8B (base)",
+      "seeds": [
+        0
+      ],
+      "aggregate": {
+        "meddocan_test": {
+          "n_docs": 250,
+          "gold_mentions": 3863,
+          "fully_clean_rate_pct": {
+            "mean": 4.4,
+            "std": 0.0
+          },
+          "clean_proxy_rate_pct": {
+            "mean": 0.0,
+            "std": 0.0
+          },
+          "blocked": {
+            "mean": 6.0,
+            "std": 0.0
+          },
+          "blocked_rate_pct": {
+            "mean": 2.4,
+            "std": 0.0
+          },
+          "roundtrip_clean_rate_pct": {
+            "mean": 87.6,
+            "std": 0.0
+          },
+          "roundtrip_clean_nonblocked_rate_pct": {
+            "mean": 89.75,
+            "std": 0.0
+          },
+          "docs_with_leak_before_guard": {
+            "mean": 236.0,
+            "std": 0.0
+          },
+          "docs_with_leak_after_guard": {
+            "mean": 230.0,
+            "std": 0.0
+          },
+          "entities": {
+            "gold": 3863,
+            "leaks_before_guard": {
+              "mean": 1353.0,
+              "std": 0.0
+            },
+            "leaks_after_guard": {
+              "mean": 1306.0,
+              "std": 0.0
+            },
+            "recall_pct": {
+              "mean": 64.02,
+              "std": 0.0
+            },
+            "recall_nonblocked_pct": {
+              "mean": 65.44,
+              "std": 0.0
+            },
+            "leak_rate_after_pct": {
+              "mean": 33.81,
+              "std": 0.0
+            }
+          },
+          "per_type": {
+            "PERSON": {
+              "gold": 1003,
+              "leaks_before_guard": {
+                "mean": 11.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 8.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 24.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 96.81,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 99.18,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.8,
+                "std": 0.0
+              }
+            },
+            "CITY": {
+              "gold": 563,
+              "leaks_before_guard": {
+                "mean": 482.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 468.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 14.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 14.39,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 14.75,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 83.13,
+                "std": 0.0
+              }
+            },
+            "OTHER_ID": {
+              "gold": 556,
+              "leaks_before_guard": {
+                "mean": 37.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 34.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 9.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 92.27,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 93.78,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 6.12,
+                "std": 0.0
+              }
+            },
+            "ADDRESS": {
+              "gold": 413,
+              "leaks_before_guard": {
+                "mean": 331.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 321.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 11.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 19.61,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 20.15,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 77.72,
+                "std": 0.0
+              }
+            },
+            "ZIPCODE": {
+              "gold": 393,
+              "leaks_before_guard": {
+                "mean": 311.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 306.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 5.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 20.87,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 21.13,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 77.86,
+                "std": 0.0
+              }
+            },
+            "DOB": {
+              "gold": 252,
+              "leaks_before_guard": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 6.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 97.62,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "EMAIL": {
+              "gold": 249,
+              "leaks_before_guard": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 5.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 97.19,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 99.18,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.8,
+                "std": 0.0
+              }
+            },
+            "COMPANY": {
+              "gold": 203,
+              "leaks_before_guard": {
+                "mean": 177.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 167.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 7.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 14.29,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 14.8,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 82.27,
+                "std": 0.0
+              }
+            },
+            "NSS": {
+              "gold": 198,
+              "leaks_before_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 3.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 98.48,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "PHONE": {
+              "gold": 33,
+              "leaks_before_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            }
+          },
+          "subgroups": {}
+        },
+        "mapa_es": {
+          "n_docs": 265,
+          "gold_mentions": 452,
+          "fully_clean_rate_pct": {
+            "mean": 61.89,
+            "std": 0.0
+          },
+          "clean_proxy_rate_pct": {
+            "mean": 25.28,
+            "std": 0.0
+          },
+          "blocked": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "blocked_rate_pct": {
+            "mean": 0.38,
+            "std": 0.0
+          },
+          "roundtrip_clean_rate_pct": {
+            "mean": 78.11,
+            "std": 0.0
+          },
+          "roundtrip_clean_nonblocked_rate_pct": {
+            "mean": 78.41,
+            "std": 0.0
+          },
+          "docs_with_leak_before_guard": {
+            "mean": 58.0,
+            "std": 0.0
+          },
+          "docs_with_leak_after_guard": {
+            "mean": 56.0,
+            "std": 0.0
+          },
+          "entities": {
+            "gold": 452,
+            "leaks_before_guard": {
+              "mean": 156.0,
+              "std": 0.0
+            },
+            "leaks_after_guard": {
+              "mean": 149.0,
+              "std": 0.0
+            },
+            "recall_pct": {
+              "mean": 66.15,
+              "std": 0.0
+            },
+            "recall_nonblocked_pct": {
+              "mean": 66.74,
+              "std": 0.0
+            },
+            "leak_rate_after_pct": {
+              "mean": 32.96,
+              "std": 0.0
+            }
+          },
+          "per_type": {
+            "PERSON": {
+              "gold": 282,
+              "leaks_before_guard": {
+                "mean": 73.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 69.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 74.82,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 75.36,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 24.47,
+                "std": 0.0
+              }
+            },
+            "COMPANY": {
+              "gold": 156,
+              "leaks_before_guard": {
+                "mean": 71.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 68.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 55.13,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 55.84,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 43.59,
+                "std": 0.0
+              }
+            },
+            "CITY": {
+              "gold": 14,
+              "leaks_before_guard": {
+                "mean": 12.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 12.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 14.29,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 14.29,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 85.71,
+                "std": 0.0
+              }
+            }
+          },
+          "subgroups": {
+            "test": {
+              "docs": 31,
+              "fully_clean_rate_pct": {
+                "mean": 70.97,
+                "std": 0.0
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 32.26,
+                "std": 0.0
+              },
+              "blocked": {
+                "mean": 1.0,
+                "std": 0.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 74.19,
+                "std": 0.0
+              },
+              "leaks_after": {
+                "mean": 2.0,
+                "std": 0.0
+              }
+            },
+            "train": {
+              "docs": 177,
+              "fully_clean_rate_pct": {
+                "mean": 59.32,
+                "std": 0.0
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 25.99,
+                "std": 0.0
+              },
+              "blocked": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 77.4,
+                "std": 0.0
+              },
+              "leaks_after": {
+                "mean": 114.0,
+                "std": 0.0
+              }
+            },
+            "validation": {
+              "docs": 57,
+              "fully_clean_rate_pct": {
+                "mean": 64.91,
+                "std": 0.0
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 19.3,
+                "std": 0.0
+              },
+              "blocked": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 82.46,
+                "std": 0.0
+              },
+              "leaks_after": {
+                "mean": 33.0,
+                "std": 0.0
+              }
+            }
+          }
+        },
+        "spanish_business_pii_bench": {
+          "n_docs": 600,
+          "gold_mentions": 8109,
+          "fully_clean_rate_pct": {
+            "mean": 5.0,
+            "std": 0.0
+          },
+          "clean_proxy_rate_pct": {
+            "mean": 0.17,
+            "std": 0.0
+          },
+          "blocked": {
+            "mean": 4.0,
+            "std": 0.0
+          },
+          "blocked_rate_pct": {
+            "mean": 0.67,
+            "std": 0.0
+          },
+          "roundtrip_clean_rate_pct": {
+            "mean": 89.67,
+            "std": 0.0
+          },
+          "roundtrip_clean_nonblocked_rate_pct": {
+            "mean": 90.27,
+            "std": 0.0
+          },
+          "docs_with_leak_before_guard": {
+            "mean": 563.0,
+            "std": 0.0
+          },
+          "docs_with_leak_after_guard": {
+            "mean": 558.0,
+            "std": 0.0
+          },
+          "entities": {
+            "gold": 8109,
+            "leaks_before_guard": {
+              "mean": 3912.0,
+              "std": 0.0
+            },
+            "leaks_after_guard": {
+              "mean": 3348.0,
+              "std": 0.0
+            },
+            "recall_pct": {
+              "mean": 58.12,
+              "std": 0.0
+            },
+            "recall_nonblocked_pct": {
+              "mean": 58.47,
+              "std": 0.0
+            },
+            "leak_rate_after_pct": {
+              "mean": 41.29,
+              "std": 0.0
+            }
+          },
+          "per_type": {
+            "CITY": {
+              "gold": 1243,
+              "leaks_before_guard": {
+                "mean": 1058.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 1052.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 8.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 14.72,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 14.82,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 84.63,
+                "std": 0.0
+              }
+            },
+            "PERSON": {
+              "gold": 1195,
+              "leaks_before_guard": {
+                "mean": 26.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 13.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 11.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 97.99,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 98.9,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 1.09,
+                "std": 0.0
+              }
+            },
+            "COMPANY": {
+              "gold": 1007,
+              "leaks_before_guard": {
+                "mean": 299.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 111.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 4.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 88.58,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 88.93,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 11.02,
+                "std": 0.0
+              }
+            },
+            "ADDRESS": {
+              "gold": 995,
+              "leaks_before_guard": {
+                "mean": 915.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 913.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 6.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 7.64,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 7.68,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 91.76,
+                "std": 0.0
+              }
+            },
+            "TAX_ID": {
+              "gold": 982,
+              "leaks_before_guard": {
+                "mean": 52.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 4.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 99.59,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "ZIPCODE": {
+              "gold": 896,
+              "leaks_before_guard": {
+                "mean": 782.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 781.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 6.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 12.17,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 12.25,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 87.17,
+                "std": 0.0
+              }
+            },
+            "EMAIL": {
+              "gold": 383,
+              "leaks_before_guard": {
+                "mean": 58.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 12.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 4.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 95.82,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 96.83,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 3.13,
+                "std": 0.0
+              }
+            },
+            "STATE": {
+              "gold": 300,
+              "leaks_before_guard": {
+                "mean": 275.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 274.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 1.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 8.33,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 8.36,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 91.33,
+                "std": 0.0
+              }
+            },
+            "PHONE": {
+              "gold": 282,
+              "leaks_before_guard": {
+                "mean": 120.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "IBAN": {
+              "gold": 238,
+              "leaks_before_guard": {
+                "mean": 20.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 99.16,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "NSS": {
+              "gold": 232,
+              "leaks_before_guard": {
+                "mean": 91.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 99.14,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "URL": {
+              "gold": 104,
+              "leaks_before_guard": {
+                "mean": 59.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 59.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 43.27,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 43.27,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 56.73,
+                "std": 0.0
+              }
+            },
+            "IP": {
+              "gold": 88,
+              "leaks_before_guard": {
+                "mean": 82.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 82.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 6.82,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 6.82,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 93.18,
+                "std": 0.0
+              }
+            },
+            "BIC": {
+              "gold": 48,
+              "leaks_before_guard": {
+                "mean": 38.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 38.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 20.83,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 20.83,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 79.17,
+                "std": 0.0
+              }
+            },
+            "BANKACCOUNT": {
+              "gold": 42,
+              "leaks_before_guard": {
+                "mean": 23.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "DOB": {
+              "gold": 40,
+              "leaks_before_guard": {
+                "mean": 1.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 100.0,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              }
+            },
+            "PLATE": {
+              "gold": 34,
+              "leaks_before_guard": {
+                "mean": 13.0,
+                "std": 0.0
+              },
+              "leaks_after_guard": {
+                "mean": 13.0,
+                "std": 0.0
+              },
+              "blocked_mentions": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "recall_pct": {
+                "mean": 61.76,
+                "std": 0.0
+              },
+              "recall_nonblocked_pct": {
+                "mean": 61.76,
+                "std": 0.0
+              },
+              "leak_rate_after_pct": {
+                "mean": 38.24,
+                "std": 0.0
+              }
+            }
+          },
+          "subgroups": {
+            "pdf": {
+              "docs": 300,
+              "fully_clean_rate_pct": {
+                "mean": 3.0,
+                "std": 0.0
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 0.0,
+                "std": 0.0
+              },
+              "blocked": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 89.33,
+                "std": 0.0
+              },
+              "leaks_after": {
+                "mean": 1729.0,
+                "std": 0.0
+              }
+            },
+            "text": {
+              "docs": 300,
+              "fully_clean_rate_pct": {
+                "mean": 7.0,
+                "std": 0.0
+              },
+              "clean_proxy_rate_pct": {
+                "mean": 0.33,
+                "std": 0.0
+              },
+              "blocked": {
+                "mean": 2.0,
+                "std": 0.0
+              },
+              "roundtrip_clean_rate_pct": {
+                "mean": 90.0,
+                "std": 0.0
+              },
+              "leaks_after": {
+                "mean": 1619.0,
+                "std": 0.0
+              }
+            }
+          }
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 0,
+          "by_slice": {
+            "meddocan_test": {
+              "n_docs": 250,
+              "blocked": 6,
+              "blocked_rate_pct": 2.4,
+              "guard_masked_docs": 243,
+              "docs_with_leak_before_guard": 236,
+              "docs_with_leak_after_guard": 230,
+              "fully_clean_docs": 11,
+              "fully_clean_rate_pct": 4.4,
+              "clean_proxy_docs": 0,
+              "clean_proxy_rate_pct": 0.0,
+              "roundtrip_clean_docs": 219,
+              "roundtrip_clean_rate_pct": 87.6,
+              "roundtrip_clean_nonblocked_rate_pct": 89.75,
+              "entities": {
+                "gold": 3863,
+                "leaks_before_guard": 1353,
+                "leaks_after_guard": 1306,
+                "blocked_mentions": 84,
+                "recalled": 2473,
+                "recall_pct": 64.02,
+                "recall_nonblocked_pct": 65.44,
+                "leak_rate_after_pct": 33.81
+              },
+              "per_type": {
+                "PERSON": {
+                  "gold": 1003,
+                  "leaks_before_guard": 11,
+                  "leaks_after_guard": 8,
+                  "blocked_mentions": 24,
+                  "recalled": 971,
+                  "recall_pct": 96.81,
+                  "recall_nonblocked_pct": 99.18,
+                  "leak_rate_after_pct": 0.8
+                },
+                "CITY": {
+                  "gold": 563,
+                  "leaks_before_guard": 482,
+                  "leaks_after_guard": 468,
+                  "blocked_mentions": 14,
+                  "recalled": 81,
+                  "recall_pct": 14.39,
+                  "recall_nonblocked_pct": 14.75,
+                  "leak_rate_after_pct": 83.13
+                },
+                "OTHER_ID": {
+                  "gold": 556,
+                  "leaks_before_guard": 37,
+                  "leaks_after_guard": 34,
+                  "blocked_mentions": 9,
+                  "recalled": 513,
+                  "recall_pct": 92.27,
+                  "recall_nonblocked_pct": 93.78,
+                  "leak_rate_after_pct": 6.12
+                },
+                "ADDRESS": {
+                  "gold": 413,
+                  "leaks_before_guard": 331,
+                  "leaks_after_guard": 321,
+                  "blocked_mentions": 11,
+                  "recalled": 81,
+                  "recall_pct": 19.61,
+                  "recall_nonblocked_pct": 20.15,
+                  "leak_rate_after_pct": 77.72
+                },
+                "ZIPCODE": {
+                  "gold": 393,
+                  "leaks_before_guard": 311,
+                  "leaks_after_guard": 306,
+                  "blocked_mentions": 5,
+                  "recalled": 82,
+                  "recall_pct": 20.87,
+                  "recall_nonblocked_pct": 21.13,
+                  "leak_rate_after_pct": 77.86
+                },
+                "DOB": {
+                  "gold": 252,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 6,
+                  "recalled": 246,
+                  "recall_pct": 97.62,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "EMAIL": {
+                  "gold": 249,
+                  "leaks_before_guard": 2,
+                  "leaks_after_guard": 2,
+                  "blocked_mentions": 5,
+                  "recalled": 242,
+                  "recall_pct": 97.19,
+                  "recall_nonblocked_pct": 99.18,
+                  "leak_rate_after_pct": 0.8
+                },
+                "COMPANY": {
+                  "gold": 203,
+                  "leaks_before_guard": 177,
+                  "leaks_after_guard": 167,
+                  "blocked_mentions": 7,
+                  "recalled": 29,
+                  "recall_pct": 14.29,
+                  "recall_nonblocked_pct": 14.8,
+                  "leak_rate_after_pct": 82.27
+                },
+                "NSS": {
+                  "gold": 198,
+                  "leaks_before_guard": 0,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 3,
+                  "recalled": 195,
+                  "recall_pct": 98.48,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "PHONE": {
+                  "gold": 33,
+                  "leaks_before_guard": 0,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 33,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                }
+              },
+              "subgroups": {}
+            },
+            "mapa_es": {
+              "n_docs": 265,
+              "blocked": 1,
+              "blocked_rate_pct": 0.38,
+              "guard_masked_docs": 15,
+              "docs_with_leak_before_guard": 58,
+              "docs_with_leak_after_guard": 56,
+              "fully_clean_docs": 164,
+              "fully_clean_rate_pct": 61.89,
+              "clean_proxy_docs": 67,
+              "clean_proxy_rate_pct": 25.28,
+              "roundtrip_clean_docs": 207,
+              "roundtrip_clean_rate_pct": 78.11,
+              "roundtrip_clean_nonblocked_rate_pct": 78.41,
+              "entities": {
+                "gold": 452,
+                "leaks_before_guard": 156,
+                "leaks_after_guard": 149,
+                "blocked_mentions": 4,
+                "recalled": 299,
+                "recall_pct": 66.15,
+                "recall_nonblocked_pct": 66.74,
+                "leak_rate_after_pct": 32.96
+              },
+              "per_type": {
+                "PERSON": {
+                  "gold": 282,
+                  "leaks_before_guard": 73,
+                  "leaks_after_guard": 69,
+                  "blocked_mentions": 2,
+                  "recalled": 211,
+                  "recall_pct": 74.82,
+                  "recall_nonblocked_pct": 75.36,
+                  "leak_rate_after_pct": 24.47
+                },
+                "COMPANY": {
+                  "gold": 156,
+                  "leaks_before_guard": 71,
+                  "leaks_after_guard": 68,
+                  "blocked_mentions": 2,
+                  "recalled": 86,
+                  "recall_pct": 55.13,
+                  "recall_nonblocked_pct": 55.84,
+                  "leak_rate_after_pct": 43.59
+                },
+                "CITY": {
+                  "gold": 14,
+                  "leaks_before_guard": 12,
+                  "leaks_after_guard": 12,
+                  "blocked_mentions": 0,
+                  "recalled": 2,
+                  "recall_pct": 14.29,
+                  "recall_nonblocked_pct": 14.29,
+                  "leak_rate_after_pct": 85.71
+                }
+              },
+              "subgroups": {
+                "test": {
+                  "docs": 31,
+                  "roundtrip_clean": 23,
+                  "fully_clean": 22,
+                  "gold_mentions": 28,
+                  "leaks_after": 2,
+                  "recalled": 26,
+                  "clean_proxy": 10,
+                  "blocked": 1
+                },
+                "train": {
+                  "docs": 177,
+                  "roundtrip_clean": 137,
+                  "gold_mentions": 337,
+                  "leaks_after": 114,
+                  "recalled": 223,
+                  "fully_clean": 105,
+                  "clean_proxy": 46
+                },
+                "validation": {
+                  "docs": 57,
+                  "roundtrip_clean": 47,
+                  "fully_clean": 37,
+                  "gold_mentions": 83,
+                  "leaks_after": 33,
+                  "recalled": 50,
+                  "clean_proxy": 11
+                }
+              }
+            },
+            "spanish_business_pii_bench": {
+              "n_docs": 600,
+              "blocked": 4,
+              "blocked_rate_pct": 0.67,
+              "guard_masked_docs": 327,
+              "docs_with_leak_before_guard": 563,
+              "docs_with_leak_after_guard": 558,
+              "fully_clean_docs": 30,
+              "fully_clean_rate_pct": 5.0,
+              "clean_proxy_docs": 1,
+              "clean_proxy_rate_pct": 0.17,
+              "roundtrip_clean_docs": 538,
+              "roundtrip_clean_rate_pct": 89.67,
+              "roundtrip_clean_nonblocked_rate_pct": 90.27,
+              "entities": {
+                "gold": 8109,
+                "leaks_before_guard": 3912,
+                "leaks_after_guard": 3348,
+                "blocked_mentions": 48,
+                "recalled": 4713,
+                "recall_pct": 58.12,
+                "recall_nonblocked_pct": 58.47,
+                "leak_rate_after_pct": 41.29
+              },
+              "per_type": {
+                "CITY": {
+                  "gold": 1243,
+                  "leaks_before_guard": 1058,
+                  "leaks_after_guard": 1052,
+                  "blocked_mentions": 8,
+                  "recalled": 183,
+                  "recall_pct": 14.72,
+                  "recall_nonblocked_pct": 14.82,
+                  "leak_rate_after_pct": 84.63
+                },
+                "PERSON": {
+                  "gold": 1195,
+                  "leaks_before_guard": 26,
+                  "leaks_after_guard": 13,
+                  "blocked_mentions": 11,
+                  "recalled": 1171,
+                  "recall_pct": 97.99,
+                  "recall_nonblocked_pct": 98.9,
+                  "leak_rate_after_pct": 1.09
+                },
+                "COMPANY": {
+                  "gold": 1007,
+                  "leaks_before_guard": 299,
+                  "leaks_after_guard": 111,
+                  "blocked_mentions": 4,
+                  "recalled": 892,
+                  "recall_pct": 88.58,
+                  "recall_nonblocked_pct": 88.93,
+                  "leak_rate_after_pct": 11.02
+                },
+                "ADDRESS": {
+                  "gold": 995,
+                  "leaks_before_guard": 915,
+                  "leaks_after_guard": 913,
+                  "blocked_mentions": 6,
+                  "recalled": 76,
+                  "recall_pct": 7.64,
+                  "recall_nonblocked_pct": 7.68,
+                  "leak_rate_after_pct": 91.76
+                },
+                "TAX_ID": {
+                  "gold": 982,
+                  "leaks_before_guard": 52,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 4,
+                  "recalled": 978,
+                  "recall_pct": 99.59,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "ZIPCODE": {
+                  "gold": 896,
+                  "leaks_before_guard": 782,
+                  "leaks_after_guard": 781,
+                  "blocked_mentions": 6,
+                  "recalled": 109,
+                  "recall_pct": 12.17,
+                  "recall_nonblocked_pct": 12.25,
+                  "leak_rate_after_pct": 87.17
+                },
+                "EMAIL": {
+                  "gold": 383,
+                  "leaks_before_guard": 58,
+                  "leaks_after_guard": 12,
+                  "blocked_mentions": 4,
+                  "recalled": 367,
+                  "recall_pct": 95.82,
+                  "recall_nonblocked_pct": 96.83,
+                  "leak_rate_after_pct": 3.13
+                },
+                "STATE": {
+                  "gold": 300,
+                  "leaks_before_guard": 275,
+                  "leaks_after_guard": 274,
+                  "blocked_mentions": 1,
+                  "recalled": 25,
+                  "recall_pct": 8.33,
+                  "recall_nonblocked_pct": 8.36,
+                  "leak_rate_after_pct": 91.33
+                },
+                "PHONE": {
+                  "gold": 282,
+                  "leaks_before_guard": 120,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 282,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "IBAN": {
+                  "gold": 238,
+                  "leaks_before_guard": 20,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 2,
+                  "recalled": 236,
+                  "recall_pct": 99.16,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "NSS": {
+                  "gold": 232,
+                  "leaks_before_guard": 91,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 2,
+                  "recalled": 230,
+                  "recall_pct": 99.14,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "URL": {
+                  "gold": 104,
+                  "leaks_before_guard": 59,
+                  "leaks_after_guard": 59,
+                  "blocked_mentions": 0,
+                  "recalled": 45,
+                  "recall_pct": 43.27,
+                  "recall_nonblocked_pct": 43.27,
+                  "leak_rate_after_pct": 56.73
+                },
+                "IP": {
+                  "gold": 88,
+                  "leaks_before_guard": 82,
+                  "leaks_after_guard": 82,
+                  "blocked_mentions": 0,
+                  "recalled": 6,
+                  "recall_pct": 6.82,
+                  "recall_nonblocked_pct": 6.82,
+                  "leak_rate_after_pct": 93.18
+                },
+                "BIC": {
+                  "gold": 48,
+                  "leaks_before_guard": 38,
+                  "leaks_after_guard": 38,
+                  "blocked_mentions": 0,
+                  "recalled": 10,
+                  "recall_pct": 20.83,
+                  "recall_nonblocked_pct": 20.83,
+                  "leak_rate_after_pct": 79.17
+                },
+                "BANKACCOUNT": {
+                  "gold": 42,
+                  "leaks_before_guard": 23,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 42,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "DOB": {
+                  "gold": 40,
+                  "leaks_before_guard": 1,
+                  "leaks_after_guard": 0,
+                  "blocked_mentions": 0,
+                  "recalled": 40,
+                  "recall_pct": 100.0,
+                  "recall_nonblocked_pct": 100.0,
+                  "leak_rate_after_pct": 0.0
+                },
+                "PLATE": {
+                  "gold": 34,
+                  "leaks_before_guard": 13,
+                  "leaks_after_guard": 13,
+                  "blocked_mentions": 0,
+                  "recalled": 21,
+                  "recall_pct": 61.76,
+                  "recall_nonblocked_pct": 61.76,
+                  "leak_rate_after_pct": 38.24
+                }
+              },
+              "subgroups": {
+                "pdf": {
+                  "docs": 300,
+                  "roundtrip_clean": 268,
+                  "gold_mentions": 4040,
+                  "leaks_after": 1729,
+                  "recalled": 2311,
+                  "fully_clean": 9,
+                  "blocked": 2
+                },
+                "text": {
+                  "docs": 300,
+                  "roundtrip_clean": 270,
+                  "gold_mentions": 4021,
+                  "leaks_after": 1619,
+                  "recalled": 2402,
+                  "fully_clean": 21,
+                  "clean_proxy": 1,
+                  "blocked": 2
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "proxy_config": {
+    "enable_name_variants": true,
+    "enable_anti_merge": true,
+    "enable_gliner_guard": false
+  },
+  "before_proxy_update": {
+    "note": "Headline numbers from the same saved predictions replayed before enable_name_variants=True and enable_anti_merge=True became defaults in guard_outbound.",
+    "spanish_business_pii_bench": {
+      "final": {
+        "entity_recall_pct": 86.67,
+        "leaks_after_guard": 859.33,
+        "fully_clean_rate_pct": 44.61,
+        "clean_proxy_rate_pct": 15.28,
+        "blocked": 19.0,
+        "roundtrip_clean_rate_pct": 88.0
+      },
+      "base": {
+        "entity_recall_pct": 58.12,
+        "leaks_after_guard": 3348.0,
+        "fully_clean_rate_pct": 5.0,
+        "clean_proxy_rate_pct": 0.17,
+        "blocked": 4.0,
+        "roundtrip_clean_rate_pct": 84.67
+      }
+    },
+    "meddocan_test": {
+      "final": {
+        "entity_recall_pct": 66.21,
+        "leaks_after_guard": 1305.33,
+        "fully_clean_rate_pct": 0.53,
+        "clean_proxy_rate_pct": 0.0,
+        "blocked": 0.0,
+        "roundtrip_clean_rate_pct": 6.67
+      },
+      "base": {
+        "entity_recall_pct": 63.99,
+        "leaks_after_guard": 1307.0,
+        "fully_clean_rate_pct": 0.0,
+        "clean_proxy_rate_pct": 0.0,
+        "blocked": 6.0,
+        "roundtrip_clean_rate_pct": 0.8
+      }
+    },
+    "mapa_es": {
+      "final": {
+        "entity_recall_pct": 20.35,
+        "leaks_after_guard": 360.0,
+        "fully_clean_rate_pct": 61.0,
+        "clean_proxy_rate_pct": 57.61,
+        "blocked": 0.0,
+        "roundtrip_clean_rate_pct": 98.11
+      },
+      "base": {
+        "entity_recall_pct": 66.15,
+        "leaks_after_guard": 149.0,
+        "fully_clean_rate_pct": 61.51,
+        "clean_proxy_rate_pct": 25.28,
+        "blocked": 1.0,
+        "roundtrip_clean_rate_pct": 77.74
+      }
+    }
+  }
+}

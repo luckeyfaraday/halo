@@ -1,0 +1,97 @@
+{
+  "output": "~/halo-comp/data/v1/grpo_prompts_v1.jsonl",
+  "total_prompts": 2400,
+  "normalize_addresses_compound": true,
+  "by_bucket": {
+    "unstructured_messy_es_en_mixed": 1000,
+    "comma_inverted_names_coref": 450,
+    "adversarial_nonpii_retention": 350,
+    "dense_ocr_multiparty_structured": 600
+  },
+  "by_language": {
+    "mixed": 459,
+    "es": 1297,
+    "en": 644
+  },
+  "by_domain": {
+    "hr": 436,
+    "email": 467,
+    "adversarial": 193,
+    "contract": 369,
+    "legal": 273,
+    "support": 272,
+    "payslip": 100,
+    "ocr": 190,
+    "invoice": 100
+  },
+  "ocr_count": 1144,
+  "pii_free_count": 350,
+  "total_mentions": 29966,
+  "mean_mentions_per_pii_item": 14.62,
+  "comma_inverted_person_items": 450,
+  "contamination_clean": true,
+  "contamination_report": {
+    "shingle_k": 13,
+    "train_count": 2400,
+    "train_gold_failures": 0,
+    "splits": {
+      "heldout-biz-es": {
+        "count": 250,
+        "gold_failures": 0,
+        "shingle_overlaps": 0,
+        "exact_doc_overlaps": 0,
+        "normalized_doc_overlaps": 0,
+        "hard_id_overlaps": 0,
+        "hard_id_samples": [],
+        "person_canonical_overlaps": 61,
+        "company_canonical_overlaps": 56,
+        "shared_cities_info_only": 30,
+        "name_pool_enforced": false,
+        "contaminated": false
+      },
+      "adversarial-nonpii": {
+        "count": 150,
+        "gold_failures": 0,
+        "shingle_overlaps": 0,
+        "exact_doc_overlaps": 0,
+        "normalized_doc_overlaps": 0,
+        "hard_id_overlaps": 0,
+        "hard_id_samples": [],
+        "person_canonical_overlaps": 5,
+        "company_canonical_overlaps": 0,
+        "shared_cities_info_only": 0,
+        "name_pool_enforced": false,
+        "contaminated": false
+      },
+      "fresh": {
+        "count": 300,
+        "gold_failures": 0,
+        "shingle_overlaps": 0,
+        "exact_doc_overlaps": 0,
+        "normalized_doc_overlaps": 0,
+        "hard_id_overlaps": 0,
+        "hard_id_samples": [],
+        "person_canonical_overlaps": 0,
+        "company_canonical_overlaps": 0,
+        "shared_cities_info_only": 7,
+        "name_pool_enforced": true,
+        "contaminated": false
+      },
+      "ood-unstructured-es-en": {
+        "count": 200,
+        "gold_failures": 0,
+        "shingle_overlaps": 0,
+        "exact_doc_overlaps": 0,
+        "normalized_doc_overlaps": 0,
+        "hard_id_overlaps": 0,
+        "hard_id_samples": [],
+        "person_canonical_overlaps": 0,
+        "company_canonical_overlaps": 0,
+        "shared_cities_info_only": 0,
+        "name_pool_enforced": false,
+        "contaminated": false
+      }
+    },
+    "contaminated": false
+  }
+}

@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Galerna Anon 1.0 8B — White Circle Halo Competition Writeup</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 920px; margin: 2rem auto; padding: 0 1.25rem; background: #fff; }
+    .nav-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e5e7eb; font-size: 0.95rem; }
+    .nav-bar a { text-decoration: none; font-weight: 600; color: #1d4ed8; }
+    h1, h2, h3, h4 { line-height: 1.25; margin-top: 2rem; }
+    h1 { border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem; }
+    h2 { border-bottom: 1px solid #e5e7eb; padding-bottom: 0.3rem; }
+    code { background: #f3f4f6; padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
+    pre { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; overflow-x: auto; }
+    pre code { background: none; padding: 0; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.92rem; }
+    th, td { border: 1px solid #e5e7eb; padding: 0.45rem 0.65rem; text-align: left; }
+    th { background: #f9fafb; font-weight: 600; }
+    blockquote { margin: 1rem 0; padding: 0.65rem 1rem; border-left: 4px solid #d97706; background: #fffbeb; color: #78350f; }
+    blockquote p { margin: 0; }
+    hr { border: none; border-top: 1px solid #e5e7eb; margin: 2rem 0; }
+    a { color: #1d4ed8; }
+  </style>
+</head>
+<body>
+<nav class="nav-bar">
+  <a href="index.html">Writeup</a>
+  <a href="demo.html">Round-trip demo</a>
+</nav>
+<h1>Galerna Anon 1.0 8B: A Local Round-Trip Privacy Proxy on Ministral 3</h1>
+<p><strong>Team:</strong> Galerna<br />
+<strong>Track:</strong> <code>ft-mistral</code> (White Circle Halo Competition)<br />
+<strong>Base model:</strong> <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> (Apache-2.0)<br />
+<strong>Fine-tuned model (merged BF16):</strong> <a href="https://huggingface.co/galerna/galerna-anon-1.0-8b"><code>galerna/galerna-anon-1.0-8b</code></a> (shipped pick: <code>R5-s2</code>, <code>checkpoint-150</code>)<br />
+<strong>Interactive walkthrough:</strong> <strong><a href="demo.html">Round-trip demo</a></strong><br />
+<strong>Datasets &amp; trajectories:</strong> <a href="https://huggingface.co/datasets/galerna/galerna-anon-training"><code>galerna/galerna-anon-training</code></a> · <a href="https://huggingface.co/datasets/galerna/galerna-anon-eval"><code>galerna/galerna-anon-eval</code></a> · <a href="https://huggingface.co/datasets/galerna/galerna-anon-trajectories"><code>galerna/galerna-anon-trajectories</code></a></p>
+<p><strong>0 leaks, answers restored.</strong> On our 1,420-document Spanish/English business evaluation (3 seeds, <code>T=0.2</code>), <strong>Galerna Anon 1.0 8B</strong> (<code>R5-s2</code>, <code>checkpoint-150</code>, behind our deterministic proxy and outbound guard) reaches <strong>94.88% ± 0.15% clean proxy</strong> with <strong>0.0 readable leaks</strong>, <strong>0.0 blocked documents</strong>, and <strong>99.70% ± 0.04% round-trip restoration</strong>. Under the same shipped proxy, base <code>Ministral-3-8B</code> scores <code>13.36%</code> zero-shot and <code>11.69%</code> 5-shot, and four real PII tools score <code>1.06%–14.86%</code>. In live end-to-end tests with <code>gpt-6.1-terra</code>, it restores <strong>180/180</strong> business tasks (<code>530/530</code> entity answers, <code>24/24</code> coreference challenges) with <strong>0</strong> outbound leaks. On messy, informal prose the gap is real: strict clean rate drops to <strong>25.56% ± 1.27%</strong> on OpenAI <code>messy-dev</code>, <strong>14.72% ± 0.48%</strong> on Google-generated messy text, and <strong>4.45% ± 0.48%</strong> on Mistral-generated messy text, with leaks on 51%–57% of documents driven mostly by informal or rural addresses. On 30 independent human-written Spanish stress texts, it leaks <strong>0</strong> person names and ties our rules-plus-GLiNER production redactor on covered leaks (<strong>100 vs 100</strong>), restores fewer answers (<strong>24/30 vs 29/30</strong>), blocks <strong>2/30</strong> texts, and merges more distinct people (<strong>8 vs 2</strong>), while winning on cross-mention entity linking (<strong>16/92</strong> multi-form entities split vs <strong>68/98</strong>).</p>
+<hr />
+<h2>1. What We Built and Why</h2>
+<p>Teams handling European business documents (gestorías, law firms, HR departments, and accountants) want to use frontier models on real emails, contracts, invoices, payslips, and OCR dumps, but GDPR and client confidentiality block sending raw PII to third-party APIs.</p>
+<p>Static NER redactors (<code>Presidio</code>, <code>GLiNER</code>, <code>OpenMed</code>, regex <code>[REDACTED]</code>) break downstream workflows for two reasons:</p>
+<ol>
+<li>Replacing distinct people or companies with flat <code>[REDACTED]</code> or unlinked spans destroys coreference, so the frontier model cannot tell who owes whom, who signed which clause, or which IBAN belongs to which party.</li>
+<li>Over-redaction strips amounts, deadlines, invoice numbers, and legal references needed to answer the prompt.</li>
+</ol>
+<p><strong>Galerna Anon 1.0 8B</strong> is a local round-trip privacy proxy post-trained with <a href="https://github.com/whitecircle/halo">Halo</a> on <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> (~5 GB at Q4 on a laptop):</p>
+<pre><code class="language-text">Raw ES/EN Document + User Prompt
+        │
+        ▼  (local Ministral 3 8B LoRA, zero raw PII leaves the machine)
+&lt;anonymized&gt; typed indexed placeholders ([PERSON_1], [COMPANY_1], [TAX_ID_1], [IBAN_1], ...)
+&lt;vault&gt;      reversible JSON mapping canonicals + aliases
+        │
+        ▼  (deterministic proxy grounding + name-variant linking + anti-merge check + fail-closed outbound guard)
+Frontier Model (e.g. GPT-6.1 Terra) answers using placeholders only
+        │
+        ▼  (local agreement-aware de-anonymizer)
+Restored ES/EN Answer with real entities
+</code></pre>
+<p>Because the vault never leaves the local machine and coreference indices stay intact (<code>"Juan García López"</code> and <code>"el Sr. García"</code> both map to <code>[PERSON_1]</code>), the frontier model solves the full business task while seeing zero cleartext PII. See 5 worked Spanish, English, bilingual, shared-surname, and nickname-linking examples in the <strong><a href="demo.html">Round-trip demo</a></strong>.</p>
+<hr />
+<h2>2. Method (Halo 1.3.0)</h2>
+<h3>Training Setup</h3>
+<ul>
+<li><strong>Base model:</strong> <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> loaded whole as <code>Mistral3ForConditionalGeneration</code> (Pixtral vision tower frozen, <code>use_liger_kernel: false</code>, <code>assistant_message_template: "[/INST]"</code>).</li>
+<li><strong>LoRA targets:</strong> Regex-restricted strictly to <code>language_model</code> projections (<code>.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))</code>), <code>r=64</code>, <code>alpha=128</code>, avoiding adaptation of the 168 Pixtral vision modules.</li>
+<li><strong>Date-free system prompt:</strong> Ministral 3's hub chat template injects the calendar date when no system prompt is supplied; every training and evaluation row uses a fixed date-free <code>PRIVACY_PROXY_SYSTEM_PROMPT</code> with verified single-BOS tokenization.</li>
+<li><strong>Stage 1 — LoRA SFT (Halo 1.3.0 on Modal 1× H100):</strong> 2 epochs (<code>checkpoint-2540</code>) on 23,129 rows (<code>sft_train_v1.jsonl</code>): 8,500 structured Spanish business docs with coreference vaults, 2,500 adversarial non-PII lookalikes, 8,250 unstructured ES/EN/mixed docs generated via Token Factory by Nebius (<code>DeepSeek-V4.1-Flash-1017</code>), 2,079 unstructured docs from Claude/Codex, and 1,800 general-capability retention rows (<code>ultrachat_200k</code>, <code>oasst2</code> ES, <code>aya_dataset</code> ES). <code>lr=1e-4</code> cosine, <code>packing=true</code>, <code>max_length=4096</code>.</li>
+<li><strong>Stage 2 — Offline GRPO (Halo 1.3.0 on HF Jobs 1× RTX 6000 PRO):</strong> DAPO loss, <code>advantage_method=quantile_norm</code>, <code>kl_beta=0.02</code>, <code>lr=5e-6</code>, <code>per_device_train_batch_size=1</code>, <code>gradient_accumulation_steps=8</code>, scored with a fast deterministic CPU verifier (<code>reward/score_rollouts.py</code>) checking cleartext leaks, hard check-digit IDs, coreference consistency, non-PII content retention (<code>&gt;=0.90</code>), vault grounding, and round-trip validity.</li>
+</ul>
+<h3>Deterministic Runtime Safety, Name-Variant Linking, and Anti-Merge</h3>
+<ul>
+<li><strong>Vault grounding (<code>proxy/grounding.py</code>):</strong> Every vault canonical and alias must occur in the source document; ungrounded values fall back to a grounded alias or fail closed.</li>
+<li><strong>Fail-closed outbound guard (<code>proxy/outbound_guard.py</code>):</strong> Catches residual structured IDs, dates of birth, spelled-out digit sequences, and unparseable or truncated outputs before any frontier API call.</li>
+<li><strong>Nickname &amp; name-variant linking (<code>proxy/names.py</code>, <code>proxy/name_variants.py</code>, <code>proxy/outbound_guard.py</code>):</strong> ~240 Spanish/English given-name to nickname/diminutive mappings (<code>Pepe→José</code>, <code>Paco/Curro→Francisco</code>, <code>Maite→María Teresa</code>, <code>Lalo→Eulalio</code>, productive ES/CAT diminutives, plus explicit introductions like <code>al que todos llamamos X</code>) and cross-lingual ES↔CAT/VAL/EU/GL equivalents, Spanish given-name abbreviations (<code>Mª</code>/<code>Fco.</code>), and guarded vault initials (<code>enable_name_variants=True</code> by default). Cross-lingual and diminutive forms are linked to an existing <code>[PERSON_k]</code> only when unambiguous; otherwise they are masked as a separate person so distinct people are not merged. Context guards protect non-person uses (<code>Mercedes-Benz</code>, <code>el Curro</code>, <code>Domingo</code>, <code>Julio</code>, <code>Calle</code>, <code>Hospital</code>).</li>
+<li><strong>Anti-merge check (<code>proxy/anti_merge.py</code>, <code>enable_anti_merge=True</code> by default):</strong> Recovers the original source span behind each <code>[PERSON_N]</code> placeholder by anchoring surrounding literal text and splits any occurrence whose surface name clearly does not match the canonical person (different given names, conflicting surnames, or non-name tokens) into a new <code>[PERSON_M]</code> with its own vault entry. Tightened so lone nicknames are not split off; it trades a few extra splits for far fewer merges and also restores missing vault entries on split form headers (<code>Nombre:</code> / <code>Apellidos:</code>). The optional GLiNER safety net (<code>enable_gliner_guard=False</code>) was tested and kept <strong>off by default</strong> (Section 4.4).</li>
+</ul>
+<hr />
+<h2>3. What Actually Happened: RL Failures, Fair Gating, and Honest Negative Results</h2>
+<p>Most of the engineering value came from diagnosing why naive RL and synthetic scaling failed, and letting disciplined evaluation decide what shipped.</p>
+<h3>3.1 Stage 1 → GRPO Round 1 (<code>checkpoint-203</code>): Clean Initial Gain</h3>
+<p>Base <code>Ministral-3-8B</code> prompted zero-shot scored <code>13.36%</code> clean (<code>199.0</code> readable leaks after guard, <code>723.7</code> blocked) across 3 seeds on the 1,420-doc eval. Stage 1 LoRA SFT dropped cleartext leaks to <code>0 / 9,052</code> mentions on the 850-doc v1+OOD eval (<code>89.41%</code> clean under compound address granularity). Offline GRPO Round 1 (<code>203</code> steps, <code>214</code> kept groups, <code>$4.78</code>) fixed comma-inverted signature splitting (<code>[PERSON_2], [PERSON_2].</code> → <code>[PERSON_2].</code>), lifting clean rate to <code>91.06%</code> (<code>774/850</code>) with <code>0</code> leaks and <code>0</code> regressions.</p>
+<h3>3.2 Reward Hacking and Overtraining in GRPO Rounds 2–4</h3>
+<p>Chaining further offline GRPO rounds exposed three failure modes:</p>
+<ol>
+<li><strong>Round 2:</strong> Overtrained on chained R1; failed offline review with lower vault validity and lower coreference on <code>heldout-biz-es</code>, <code>fresh</code>, and <code>ood-unstructured-es-en</code>. Kept R1.</li>
+<li><strong>Round 3 (<code>checkpoint-1140</code>, reward ordering hole + degeneration):</strong> A reward ordering bug let a non-clean output outrank a clean one: for title-only mentions (<code>"la Sra. Urquijo"</code>), emitting the bare surname (<code>"Urquijo"</code>) avoided the unsupported-form penalty while taking only a <code>0.01–0.06</code> binding penalty, beating the clean repaired output. Worse, <code>T=0.8</code> long-document degeneration jumped from <strong>2.1% (R1) → 13.7% (R3)</strong> (up to <code>52%</code> on <code>tax_ids_long</code>). Kept R1.</li>
+<li><strong>Round 4 (chained on R3, DOB regression):</strong> Even after fixing reward ordering (<code>--round4-policy</code>), chaining onto R3 produced <strong>10 readable leaks after the guard</strong> (8 DOBs, 1 address, 1 company) because the pool had only 28 DOBs vs 137 ordinary dates left in clear. Kept R1.</li>
+</ol>
+<h3>3.3 Round 5 Discovery: The Step 300→450 Degeneration Phase Transition</h3>
+<p>Resetting to <code>round1-merged</code> (never R3/R4) with <code>kl_beta=0.02</code> and sweeping checkpoints every 150 steps across two independent seeds (<code>R5-s1</code> seed 42, <code>R5-s2</code> seed 137) revealed the same phase transition on both seeds (single-seed pre-nickname-fix sweep):</p>
+<table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align: right;"><code>R5-s1</code> <code>messy-dev</code> clean (120)</th>
+<th style="text-align: right;"><code>R5-s1</code> <code>T=0.8</code> degen (160)</th>
+<th style="text-align: right;"><code>R5-s2</code> <code>messy-dev</code> clean (120)</th>
+<th style="text-align: right;"><code>R5-s2</code> <code>T=0.8</code> degen (160)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>step-0 (R1)</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0.0%</td>
+</tr>
+<tr>
+<td><strong>checkpoint-150 (selected)</strong></td>
+<td style="text-align: right;"><strong>34</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+<td style="text-align: right;"><strong>33</strong></td>
+<td style="text-align: right;"><strong>0.0%</strong></td>
+</tr>
+<tr>
+<td>checkpoint-300</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">0.6%</td>
+</tr>
+<tr>
+<td>checkpoint-450</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;"><strong>43.8%</strong></td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;"><strong>71.3%</strong></td>
+</tr>
+<tr>
+<td>checkpoint-950 (final)</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">31.9%</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">19.4%</td>
+</tr>
+</tbody>
+</table>
+<p>Stopping at <strong><code>checkpoint-150</code></strong> captured the full gain at <strong>0.0% degeneration (0/160)</strong> on both seeds.</p>
+<h3>3.4 The One-Sided Gate, Noise Floor, and Fair Gate v5</h3>
+<p>Our earlier zero-loss gate rejected Round 5 despite <code>0</code> leaks, <code>0</code> blocks, and <code>+109</code> net clean gains. Measuring seed-to-seed flips between <code>R5-s1</code> and <code>R5-s2</code> across 1,370 paired docs showed <strong>0.00% noise on safety</strong> (<code>leaks_before</code>, <code>leaks_after</code>, <code>blocked</code>, <code>pii_free_over_redaction</code>) but real stochastic flips on quality (<code>clean_proxy</code> 33, <code>type_mismatch_count</code> 17, <code>roundtrip_clean</code> 4, <code>coref_recall</code> 2). <strong>Gate v5</strong> (<code>eval/round2_review.py --round 5</code>) enforces zero tolerance on safety while bounding quality losses by the measured noise floor. Under Gate v5, <code>R5-s1</code> failed (<code>no_collisions</code> 3 &gt; 2, <code>linking_recall</code> 3 &gt; 2), while <strong><code>R5-s2</code> passed every criterion</strong>.</p>
+<h3>3.5 From-Zero Comparison (<code>SFT v2</code> &amp; <code>FZ-GRPO</code>)</h3>
+<p>Retraining from scratch on 27,504 rows (<code>SFT v2</code>) scored <code>47/120</code> clean on <code>messy-dev</code> (<code>20/20</code> general check) but left <code>14</code> <code>round2-challenge</code> coreference collisions. Running GRPO on top (<code>FZ-GRPO</code>) collapsed (<code>44</code> leaks after guard, <code>1,077</code> clean) because <code>SFT v2</code> already solved <code>94.66%</code> of <code>grpo_prompts_v5.jsonl</code>, leaving only <code>125</code> outlier groups (<code>121</code> gold-anchored).</p>
+<h3>3.6 Honest Negative Result: Why Version 3 Was Not Shipped</h3>
+<p>We built <strong>Version 3</strong> (<code>sft_train_v3.jsonl</code>, 31,002 rows including 1,099 fresh <code>gpt-6.1-terra</code> messy ES/EN docs + short 50-step GRPO, <code>$17.20</code> GPU + <code>$3.64</code> API) to target realistic messy prose. On the Terra-written <code>messy-dev</code> set (120 docs, single-seed replay), <code>v3-grpo</code> (<code>checkpoint-50</code>) jumped from <strong><code>35/120 → 76/120</code> clean</strong> (leaks <code>66 → 21</code>) with <code>0</code> collisions across 1,370 docs.</p>
+<p>Yet we <strong>rejected Version 3</strong> for two independent reasons:</p>
+<ol>
+<li><strong>Failed Gate v5 against <code>R5-s2</code>:</strong> SFT v3 introduced a systematic 1-mention coreference split on 44 English <code>fresh</code> SOW docs (<code>linking_recall</code> 1W/44L), 8 <code>round4-challenge</code> <code>dummy_fields</code> losses, and 1 <code>adversarial-nonpii</code> over-redaction (<code>clean_gain</code> 27W/55L).</li>
+<li><strong>Generator-matched dev illusion:</strong> On <strong>30 independent human-written Spanish stress texts</strong> (kept strictly test-only, never trained on or published), <code>v3-grpo</code> leaked <strong>more</strong> total spans than <code>R5-s2</code> (<strong>150 vs 126</strong> total readable leaks; <strong>11 vs 9</strong> split entities). <code>messy-dev</code> and the new v3 training documents came from the same generator (<code>gpt-6.1-terra</code>), so doubling <code>messy-dev</code> clean rate measured generator-style alignment rather than out-of-distribution generalization. Section 4.3 confirms that <code>messy-dev</code> was also the most forgiving of three cross-generator messy sets. Keeping <code>R5-s2</code> + deterministic proxy linking was the stronger choice.</li>
+</ol>
+<hr />
+<h2>4. Results</h2>
+<h3>4.1 Final 3-Seed Evaluation (<code>n = 1,420/seed</code>, 3 Seeds, <code>T = 0.2</code>, Merged BF16 + Current Proxy)</h3>
+<p>Run in one job (<code>6b13363c5f905d9800575747</code>, <code>1× RTX 6000 PRO</code>, <code>8,596.8s</code> total / <code>$6.57</code>) on unmodified base <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> vs merged BF16 <code>galerna/galerna-anon-1.0-8b</code> (<code>R5-s2</code>, <code>4,260</code> evaluations per model). A subsequent 3-seed replay (<code>HF Job 6b137e975f905d9800587da1</code>, <code>cpu-upgrade</code>, <code>47.8s</code>, plus <code>a10g</code> job <code>6b139517…</code> verifying the current shipped proxy with <code>enable_name_variants=True</code> and <code>enable_anti_merge=True</code>) confirmed <strong>0.00 delta</strong> on every <code>Galerna Anon 1.0 8B</code> metric below (<code>94.88% ± 0.15%</code> clean, <code>99.70% ± 0.04%</code> round-trip, <code>0.0</code> leaks, <code>0.0</code> blocked, <code>0.0</code> guard masks).</p>
+<table>
+<thead>
+<tr>
+<th>Metric (<code>gen-seeds 0,1,2</code>, <code>T=0.2</code>, <code>n=1,420/seed</code>)</th>
+<th style="text-align: right;">Base <code>Ministral-3-8B</code></th>
+<th style="text-align: right;"><strong>Galerna Anon 1.0 8B (<code>R5-s2</code>)</strong></th>
+<th style="text-align: right;">Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Clean proxy rate</strong></td>
+<td style="text-align: right;">13.36% ± 0.23%</td>
+<td style="text-align: right;"><strong>94.88% ± 0.15%</strong></td>
+<td style="text-align: right;"><strong>+81.52 pp</strong></td>
+</tr>
+<tr>
+<td><strong>Round-trip clean rate</strong></td>
+<td style="text-align: right;">44.11% ± 0.71%</td>
+<td style="text-align: right;"><strong>99.70% ± 0.04%</strong></td>
+<td style="text-align: right;"><strong>+55.59 pp</strong></td>
+</tr>
+<tr>
+<td><strong>Readable leaks before guard</strong></td>
+<td style="text-align: right;">537.0 ± 5.29</td>
+<td style="text-align: right;"><strong>0.0 ± 0.0</strong></td>
+<td style="text-align: right;"><strong>-537.0 (-100%)</strong></td>
+</tr>
+<tr>
+<td><strong>Readable leaks after guard</strong></td>
+<td style="text-align: right;">199.0 ± 6.93</td>
+<td style="text-align: right;"><strong>0.0 ± 0.0</strong></td>
+<td style="text-align: right;"><strong>-199.0 (-100%)</strong></td>
+</tr>
+<tr>
+<td><strong>Blocked (fail-closed)</strong></td>
+<td style="text-align: right;">723.7 ± 8.50</td>
+<td style="text-align: right;"><strong>0.0 ± 0.0</strong></td>
+<td style="text-align: right;"><strong>-723.7 (-100%)</strong></td>
+</tr>
+<tr>
+<td><strong>Mean reward</strong></td>
+<td style="text-align: right;">0.2875 ± 0.0062</td>
+<td style="text-align: right;"><strong>0.9708 ± 0.0011</strong></td>
+<td style="text-align: right;"><strong>+0.6833</strong></td>
+</tr>
+<tr>
+<td><strong>General check (<code>n=20</code>)</strong></td>
+<td style="text-align: right;">20/20 (0 spurious)</td>
+<td style="text-align: right;"><strong>19/20 (0 spurious)</strong></td>
+<td style="text-align: right;">-1 (0 spurious)</td>
+</tr>
+</tbody>
+</table>
+<h4>Per-Slice Clean Proxy Rate (3 Seeds, <code>Base → R5-s2</code>)</h4>
+<table>
+<thead>
+<tr>
+<th>Slice</th>
+<th style="text-align: right;"><code>n</code></th>
+<th style="text-align: right;">Base <code>Ministral-3-8B</code></th>
+<th style="text-align: right;"><strong>Galerna Anon 1.0 8B (<code>R5-s2</code>)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>heldout-biz-es</code></td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">0.00% ± 0.00%</td>
+<td style="text-align: right;"><strong>93.73% ± 0.23%</strong></td>
+</tr>
+<tr>
+<td><code>adversarial-nonpii</code></td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">30.89% ± 0.77%</td>
+<td style="text-align: right;"><strong>100.00% ± 0.00%</strong></td>
+</tr>
+<tr>
+<td><code>fresh</code></td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">0.00% ± 0.00%</td>
+<td style="text-align: right;"><strong>100.00% ± 0.00%</strong></td>
+</tr>
+<tr>
+<td><code>ood-unstructured-es-en</code></td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">11.33% ± 1.15%</td>
+<td style="text-align: right;"><strong>90.00% ± 0.00%</strong></td>
+</tr>
+<tr>
+<td><code>round2-challenge</code></td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">62.29% ± 0.36%</td>
+<td style="text-align: right;"><strong>100.00% ± 0.00%</strong></td>
+</tr>
+<tr>
+<td><code>round3-challenge</code></td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">1.67% ± 0.56%</td>
+<td style="text-align: right;"><strong>79.44% ± 1.12%</strong></td>
+</tr>
+<tr>
+<td><code>round4-challenge</code></td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">10.00% ± 0.56%</td>
+<td style="text-align: right;"><strong>100.00% ± 0.00%</strong></td>
+</tr>
+<tr>
+<td><strong>Overall</strong></td>
+<td style="text-align: right;"><strong>1,420</strong></td>
+<td style="text-align: right;"><strong>13.36% ± 0.23%</strong></td>
+<td style="text-align: right;"><strong>94.88% ± 0.15%</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 Comparison with Real PII Tools and 5-Shot Base</h3>
+<p>Two fair questions for any post-trained privacy model are whether a 5-shot prompt closes the gap for the base model, and how the model compares against production PII detectors. We ran four real PII tools (deterministic, 1 run each) and a <strong>5-shot base model</strong> (1 seed, <code>T=0.2</code>, using 5 gold training examples with zero eval overlap) through the exact same pipeline (<code>_spans_to_proxy_output</code> → <code>prepare_proxy_output</code> → <code>guard_outbound</code> → <code>deanonymize</code> → <code>score_cases</code>) on all 1,420 eval docs and 120 <code>messy-dev</code> docs:</p>
+<ul>
+<li><strong>Microsoft Presidio</strong> (<code>presidio-analyzer</code> 2.2.366, spaCy <code>es_core_news_md</code> + <code>en_core_web_sm</code>).</li>
+<li><strong>GLiNER (standalone)</strong> (<code>urchade/gliner_multi_pii-v1</code>, 7 standard PII prompts, threshold <code>0.45</code>, line-chunked).</li>
+<li><strong>OpenMed privacy filter</strong> (<code>OpenMed/privacy-filter-multilingual</code>, Viterbi BIOES decoding, <code>o_bias=0.0</code>, no extra rules).</li>
+<li><strong>Anonimizador (GLiNER+rules)</strong> (our production <code>privacy-filter</code> <code>Redactor(load_config())</code> with 25 ES/EN prompts, Spanish checksum/regex rules, merge, model filters, and propagation).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th style="text-align: right;">Clean proxy (1,420)</th>
+<th style="text-align: right;">Round-trip clean</th>
+<th style="text-align: right;">Leaks (before / after guard)</th>
+<th style="text-align: right;">Blocked</th>
+<th style="text-align: right;"><code>biz-es</code></th>
+<th style="text-align: right;"><code>adv-0pii</code></th>
+<th style="text-align: right;"><code>fresh</code></th>
+<th style="text-align: right;"><code>ood</code></th>
+<th style="text-align: right;"><code>r2-chal</code></th>
+<th style="text-align: right;"><code>r3-chal</code></th>
+<th style="text-align: right;"><code>r4-chal</code></th>
+<th style="text-align: right;"><code>messy-dev</code> (120)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base Ministral 3 8B (0-shot, 3 seeds, under current proxy)</td>
+<td style="text-align: right;">13.36%</td>
+<td style="text-align: right;">44.58%</td>
+<td style="text-align: right;">537 / 204.3</td>
+<td style="text-align: right;">715.3</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">30.9%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">11.3%</td>
+<td style="text-align: right;">62.3%</td>
+<td style="text-align: right;">1.7%</td>
+<td style="text-align: right;">10.0%</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr>
+<td>Base Ministral 3 8B (5-shot, 1 seed, under current proxy)</td>
+<td style="text-align: right;">11.69%</td>
+<td style="text-align: right;">47.54%</td>
+<td style="text-align: right;">424 / 112</td>
+<td style="text-align: right;">711</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">4.7%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">5.0%</td>
+<td style="text-align: right;">70.6%</td>
+<td style="text-align: right;">1.7%</td>
+<td style="text-align: right;">18.3%</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr>
+<td>Microsoft Presidio</td>
+<td style="text-align: right;">1.06%</td>
+<td style="text-align: right;">100.00%</td>
+<td style="text-align: right;">1,053 / 838</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">9.4%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr>
+<td>GLiNER (standalone)</td>
+<td style="text-align: right;">14.86%</td>
+<td style="text-align: right;">99.86%</td>
+<td style="text-align: right;">941 / 787</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">22.7%</td>
+<td style="text-align: right;">10.0%</td>
+<td style="text-align: right;">3.5%</td>
+<td style="text-align: right;">66.2%</td>
+<td style="text-align: right;">6.1%</td>
+<td style="text-align: right;">12.8%</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr>
+<td>OpenMed privacy filter</td>
+<td style="text-align: right;">7.82%</td>
+<td style="text-align: right;">99.65%</td>
+<td style="text-align: right;">1,132 / 1,070</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">28.0%</td>
+<td style="text-align: right;">3.0%</td>
+<td style="text-align: right;">5.5%</td>
+<td style="text-align: right;">30.6%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">0.00%</td>
+</tr>
+<tr>
+<td>Anonimizador (GLiNER+rules)</td>
+<td style="text-align: right;">12.46%</td>
+<td style="text-align: right;">100.00%</td>
+<td style="text-align: right;">762 / 740</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">23.3%</td>
+<td style="text-align: right;">0.0%</td>
+<td style="text-align: right;">2.5%</td>
+<td style="text-align: right;">50.0%</td>
+<td style="text-align: right;">15.0%</td>
+<td style="text-align: right;">16.7%</td>
+<td style="text-align: right;">1.67%</td>
+</tr>
+<tr>
+<td><strong>Galerna Anon 1.0 8B (<code>R5-s2</code>, 3 seeds)</strong></td>
+<td style="text-align: right;"><strong>94.88%</strong></td>
+<td style="text-align: right;"><strong>99.70%</strong></td>
+<td style="text-align: right;"><strong>0 / 0</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;"><strong>93.7%</strong></td>
+<td style="text-align: right;"><strong>100.0%</strong></td>
+<td style="text-align: right;"><strong>100.0%</strong></td>
+<td style="text-align: right;"><strong>90.0%</strong></td>
+<td style="text-align: right;"><strong>100.0%</strong></td>
+<td style="text-align: right;"><strong>79.4%</strong></td>
+<td style="text-align: right;"><strong>100.0%</strong></td>
+<td style="text-align: right;"><strong>25.56%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><em>Note on <code>messy-dev</code> reconciliation:</em> Throughout this writeup we report <strong>25.56% ± 1.27%</strong> (<code>30.67/120</code> clean, 3-seed cross-generator replay at <code>T=0.2</code> through the current shipped proxy, matching the 3-seed protocol of the 1,420-doc evaluation). <code>baselines/README.md</code> reports <code>25.83%</code> (<code>31/120</code>) from a single-seed replay of the saved Round 5 outputs, which sits within that 3-seed spread.</p>
+<p>Giving the base model 5 worked gold examples slightly lowers leaks (<code>204.3 → 112</code> after guard under the current proxy) but drops clean proxy rate from <code>13.36% → 11.69%</code> (still <code>711</code> blocked docs and <code>4.7%</code> on <code>adversarial-nonpii</code>), confirming the base-model gap is not a prompting artifact. The four real PII tools never block and restore <code>99.7%–100%</code> of spans they do mask, but they leak on <code>740–1,070</code> of <code>1,420</code> documents and cannot link cross-mention coreferences even after passing through our deterministic linker:</p>
+<h4>Entity Linking Analysis (1,420 Eval Docs, Raw Tool Dedup vs. Current Shipped Proxy)</h4>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Mode</th>
+<th style="text-align: right;">Mean coref recall</th>
+<th style="text-align: right;">Collisions</th>
+<th style="text-align: right;">Honorific+surname linked</th>
+<th style="text-align: right;">Nickname/short linked</th>
+<th style="text-align: right;">Shared surname kept separate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base Ministral 3 8B (0-shot, 3 seeds, under current proxy)</td>
+<td>pipeline</td>
+<td style="text-align: right;">87.65%</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">465/1,510 (30.8%)</td>
+<td style="text-align: right;">4/63 (6.3%)</td>
+<td style="text-align: right;">32/46 (69.6%, 8 merged)</td>
+</tr>
+<tr>
+<td>Base Ministral 3 8B (5-shot, 1 seed, under current proxy)</td>
+<td>pipeline</td>
+<td style="text-align: right;">92.25%</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">499/1,510 (33.0%)</td>
+<td style="text-align: right;">4/63 (6.3%)</td>
+<td style="text-align: right;">42/46 (91.3%, 0 merged)</td>
+</tr>
+<tr>
+<td>Microsoft Presidio</td>
+<td>raw / pipeline</td>
+<td style="text-align: right;">— / 71.48%</td>
+<td style="text-align: right;">— / 23</td>
+<td style="text-align: right;">0.0% / 3.0%</td>
+<td style="text-align: right;">0.0% / 0.0%</td>
+<td style="text-align: right;">65.2% / 54.4% (15 merged)</td>
+</tr>
+<tr>
+<td>GLiNER (standalone)</td>
+<td>raw / pipeline</td>
+<td style="text-align: right;">— / 73.17%</td>
+<td style="text-align: right;">— / 8</td>
+<td style="text-align: right;">0.0% / 0.5%</td>
+<td style="text-align: right;">0.0% / 0.0%</td>
+<td style="text-align: right;">100.0% / 82.6% (8 merged)</td>
+</tr>
+<tr>
+<td>OpenMed privacy filter</td>
+<td>raw / pipeline</td>
+<td style="text-align: right;">— / 68.85%</td>
+<td style="text-align: right;">— / 44</td>
+<td style="text-align: right;">0.5% / 12.8%</td>
+<td style="text-align: right;">0.0% / 39.7%</td>
+<td style="text-align: right;">69.6% / 58.7% (12 merged)</td>
+</tr>
+<tr>
+<td>Anonimizador (GLiNER+rules)</td>
+<td>raw / pipeline</td>
+<td style="text-align: right;">— / 73.52%</td>
+<td style="text-align: right;">— / 31</td>
+<td style="text-align: right;">0.0% / 0.7%</td>
+<td style="text-align: right;">0.0% / 0.0%</td>
+<td style="text-align: right;">100.0% / 82.6% (8 merged)</td>
+</tr>
+<tr>
+<td><strong>Galerna Anon 1.0 8B (<code>R5-s2</code>)</strong></td>
+<td><strong>pipeline</strong></td>
+<td style="text-align: right;"><strong>99.56%</strong></td>
+<td style="text-align: right;"><strong>3</strong></td>
+<td style="text-align: right;"><strong>1,507/1,510 (99.8%)</strong></td>
+<td style="text-align: right;"><strong>63/63 (100.0%)</strong></td>
+<td style="text-align: right;"><strong>46/46 (100.0%, 0 merged)</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>4.3 Messy Text Across Three Model Labs (Cross-Generator Robustness)</h3>
+<p>To test whether the <code>messy-dev</code> drop was specific to <code>gpt-6.1-terra</code>'s style, we generated two new 120-document messy ES/EN sets using the exact same brief, 12-scenario mix, and validator from two other labs: Google (<code>google/gemini-3.8-flash</code> via OpenRouter, <code>messy-gemini</code>, avg 14.0 mentions/doc) and Mistral (<code>mistral-large-2512</code> via Mistral API, <code>messy-mistral</code>, avg 13.4 mentions/doc), alongside OpenAI's <code>messy-dev</code> (avg 10.5 mentions/doc). All three sets passed 13-word shingle contamination checks against all 46,029 training rows (<code>0</code> overlaps). Both <code>R5-s2</code> and Base were generated over 3 seeds (<code>gen_seeds=[0,1,2]</code>, <code>T=0.2</code>, <code>HF Job 6b13613adccc34da945028a2</code>, <code>1× RTX 6000 PRO</code>, <code>47.9 min</code>) and replayed through the current shipped proxy (<code>enable_name_variants=True</code>, <code>enable_anti_merge=True</code>, <code>enable_gliner_guard=False</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Generator (Set, <code>n=120</code>)</th>
+<th style="text-align: right;">Clean proxy rate</th>
+<th style="text-align: right;">Leaks after guard (/120)</th>
+<th style="text-align: right;">Blocked (/120)</th>
+<th style="text-align: right;">Coref recall</th>
+<th style="text-align: right;">Round-trip clean</th>
+<th style="text-align: right;">Mean reward</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R5-s2</strong></td>
+<td>OpenAI <code>gpt-6.1-terra</code> (<code>messy-dev</code>)</td>
+<td style="text-align: right;"><strong>25.56% ± 1.27%</strong></td>
+<td style="text-align: right;">67.67 ± 2.52</td>
+<td style="text-align: right;">2.00 ± 0.00</td>
+<td style="text-align: right;"><strong>90.52% ± 0.24%</strong></td>
+<td style="text-align: right;">94.72% ± 0.48%</td>
+<td style="text-align: right;">0.6419 ± 0.0044</td>
+</tr>
+<tr>
+<td><strong>R5-s2</strong></td>
+<td>Google <code>gemini-3.8-flash</code> (<code>messy-gemini</code>)</td>
+<td style="text-align: right;"><strong>14.72% ± 0.48%</strong></td>
+<td style="text-align: right;">61.00 ± 1.00</td>
+<td style="text-align: right;">0.00 ± 0.00</td>
+<td style="text-align: right;"><strong>90.83% ± 0.10%</strong></td>
+<td style="text-align: right;">93.33% ± 1.67%</td>
+<td style="text-align: right;">0.6430 ± 0.0029</td>
+</tr>
+<tr>
+<td><strong>R5-s2</strong></td>
+<td>Mistral <code>mistral-large-2512</code> (<code>messy-mistral</code>)</td>
+<td style="text-align: right;"><strong>4.45% ± 0.48%</strong></td>
+<td style="text-align: right;">68.67 ± 1.53</td>
+<td style="text-align: right;">5.00 ± 0.00</td>
+<td style="text-align: right;"><strong>88.66% ± 0.07%</strong></td>
+<td style="text-align: right;">83.89% ± 0.48%</td>
+<td style="text-align: right;">0.4260 ± 0.0048</td>
+</tr>
+<tr>
+<td><strong>Base</strong> (under current proxy)</td>
+<td>OpenAI <code>gpt-6.1-terra</code> (<code>messy-dev</code>)</td>
+<td style="text-align: right;">0.00% ± 0.00%</td>
+<td style="text-align: right;">111.33 ± 0.58</td>
+<td style="text-align: right;">4.33 ± 0.58</td>
+<td style="text-align: right;">69.12% ± 0.67%</td>
+<td style="text-align: right;">86.11% ± 2.93%</td>
+<td style="text-align: right;">0.1664 ± 0.0033</td>
+</tr>
+<tr>
+<td><strong>Base</strong> (under current proxy)</td>
+<td>Google <code>gemini-3.8-flash</code> (<code>messy-gemini</code>)</td>
+<td style="text-align: right;">0.00% ± 0.00%</td>
+<td style="text-align: right;">111.00 ± 1.73</td>
+<td style="text-align: right;">2.67 ± 0.58</td>
+<td style="text-align: right;">70.96% ± 0.89%</td>
+<td style="text-align: right;">74.44% ± 0.96%</td>
+<td style="text-align: right;">0.0913 ± 0.0031</td>
+</tr>
+<tr>
+<td><strong>Base</strong> (under current proxy)</td>
+<td>Mistral <code>mistral-large-2512</code> (<code>messy-mistral</code>)</td>
+<td style="text-align: right;">0.00% ± 0.00%</td>
+<td style="text-align: right;">112.00 ± 1.00</td>
+<td style="text-align: right;">5.67 ± 0.58</td>
+<td style="text-align: right;">68.74% ± 0.60%</td>
+<td style="text-align: right;">68.89% ± 1.27%</td>
+<td style="text-align: right;">0.0499 ± 0.0032</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The weakness on messy text is real, and the original GPT set was the most forgiving.</strong> Across all three labs, leaks sit at roughly half the documents (<code>51%–57%</code>, <code>61–69/120</code> vs <code>111–112/120</code> for Base, unchanged by the proxy update) while coreference recall holds at <code>88.7%–90.8%</code>. Enabling <code>anti_merge</code> raised round-trip clean on all three sets (<code>+0.83 pp</code> OpenAI, <code>+5.00 pp</code> Google, <code>+3.89 pp</code> Mistral) and lifted Google clean rate <code>+2.22 pp</code> (<code>12.50% → 14.72%</code>), while over-splitting a few legitimate multi-alias clusters on OpenAI (<code>28.89% → 25.56%</code>). Strict clean rate remains lowest on Google (<code>14.72%</code>) and Mistral (<code>4.45%</code>) because those generators pack more mentions per document and trigger more non-leak strict-gate penalties on leak-free documents.</p>
+<h3>4.4 Human-Written Spanish Stress Texts, Two-Tier Leak Scoring, and Guard Ablations</h3>
+<p>Raw leak counts mix direct identifiers (a person's name or DNI) with background context (a standalone city or court name). We scored all saved outputs with a two-tier taxonomy (<code>reward/tier_scorer.py</code>):</p>
+<ul>
+<li><strong>Tier 1 (Direct identifiers):</strong> <code>PERSON</code>, <code>DNI</code>/<code>NIF</code>/<code>NIE</code>/<code>CIF</code>/<code>TAX_ID</code>, <code>IBAN</code>, <code>BANKACCOUNT</code>, <code>PHONE</code>, <code>EMAIL</code>, <code>ADDRESS</code>, <code>PLATE</code>, <code>NUM_EXPEDIENTE</code>, <code>CCC</code>, <code>CARD</code>, <code>OTHER_ID</code>, and similar direct IDs.</li>
+<li><strong>Tier 2 (Context / quasi-identifiers):</strong> <code>CITY</code>, <code>STATE</code>, <code>ZIPCODE</code>, <code>AGE</code>, <code>DOB</code>, and <code>COMPANY</code>/<code>ORG</code> (employers, courts, public institutions, schools/healthcare).</li>
+</ul>
+<p>Where leaks actually land (after the current shipped proxy):</p>
+<ul>
+<li><strong>1,420-doc 3-seed eval:</strong> Galerna Anon has <strong>0.0 Tier 1</strong> and <strong>0.0 Tier 2</strong> leaks before and after the guard; Base leaves <code>243.0</code> Tier 1 items (<code>226</code> addresses on seed 0) and <code>16.0</code> Tier 2 items.</li>
+<li><strong><code>messy-dev</code> (120 docs, seed 0):</strong> <strong>82 Tier 1</strong> items (<strong>78 <code>ADDRESS</code></strong>, 3 <code>EMAIL</code>, 1 <code>PERSON</code>) and <strong>24 Tier 2</strong> items (14 <code>DOB</code>, 7 <code>COMPANY</code>, 3 <code>ZIPCODE</code>). The messy-text gap is overwhelmingly informal, rural, and landmark addresses.</li>
+<li><strong>30 independent human-written Spanish stress texts (aggregate only, 28 sent / 2 blocked):</strong> Under the current shipped proxy, <strong>0 person names reach the cloud</strong> — <strong>26 Tier 1</strong> items (21.1%, down from <code>29</code> before the proxy update: <strong>0</strong> <code>PERSON</code>, <strong>0</strong> DNI/NIF/NIE/CIF, IBAN, phone, email, NSS, or passport leaks; 14 uncovered ID types, 6 rural/landmark addresses, 3 <code>NUM_EXPEDIENTE</code> preserved by prompt Rule 3, 2 vehicle plates, 1 pre-masked card tail preserved by Rule 3) vs <strong>97 Tier 2</strong> items (78.9%: 53 <code>CITY</code>, 32 <code>ORG</code> mostly public institutions/courts/schools, 6 <code>AGE</code>, 3 <code>STATE</code>, 2 birth-year <code>DOB</code>, 1 <code>ZIPCODE</code>), for <strong>123</strong> total items in clear (down from <code>126</code>).</li>
+</ul>
+<h4>Real PII Tools vs. Galerna Anon on the 30 Human-Written Spanish Texts (Aggregate Only, Current Shipped Proxy)</h4>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th style="text-align: right;">Blocked</th>
+<th style="text-align: right;">Texts w/ covered leak</th>
+<th style="text-align: right;">Covered leaks (inst. ORG)</th>
+<th style="text-align: right;">Round-trip clean</th>
+<th style="text-align: right;">Over-masked</th>
+<th style="text-align: right;">Multi-form split</th>
+<th style="text-align: right;">Merged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microsoft Presidio</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">193 (11)</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">78/98</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr>
+<td>GLiNER (standalone)</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">222 (19)</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">67/98</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>OpenMed privacy filter</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">384 (25)</td>
+<td style="text-align: right;">30/30</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">65/98</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Anonimizador (GLiNER+rules)</td>
+<td style="text-align: right;">0/30</td>
+<td style="text-align: right;">27/30</td>
+<td style="text-align: right;">100 (15)</td>
+<td style="text-align: right;">29/30</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">68/98</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td><strong>Galerna Anon 1.0 8B (<code>R5-s2</code>)</strong></td>
+<td style="text-align: right;"><strong>2/30</strong></td>
+<td style="text-align: right;"><strong>27/30</strong></td>
+<td style="text-align: right;"><strong>100 (23)</strong></td>
+<td style="text-align: right;"><strong>24/30</strong></td>
+<td style="text-align: right;"><strong>10</strong></td>
+<td style="text-align: right;"><strong>16/92</strong></td>
+<td style="text-align: right;"><strong>8</strong></td>
+</tr>
+</tbody>
+</table>
+<p>On these 30 human-written texts, the tradeoffs are clear:</p>
+<ul>
+<li>Our production <strong>Anonimizador (GLiNER + rules)</strong> ties Galerna Anon on covered leaks (<strong>100 vs 100</strong>; 27/30 texts affected for both).</li>
+<li>Anonimizador restores more answers (<strong>29/30 vs 24/30</strong>) and never blocks (<strong>0/30 vs 2/30</strong>).</li>
+<li>Galerna Anon's clear advantage is <strong>cross-mention entity linking</strong>: <strong>16/92</strong> multi-form entities split vs <strong>68/98</strong> for Anonimizador (and 65–78/98 for the other tools), with fewer over-masked items (<strong>10 vs 17</strong>).</li>
+<li>Galerna Anon still merges more distinct people (<strong>8 vs 2</strong>, cut roughly in half from <code>15</code> before the anti-merge check).</li>
+</ul>
+<h4>Deterministic Guard Ablations: Name-Variant + Anti-Merge (Shipped) vs. GLiNER Safety Net (Rejected)</h4>
+<p>We tested deterministic guard additions over the saved outputs (<code>HF Job 6b1365365f905d980058209f</code>, <code>cpu-upgrade</code>, <code>538.3s</code>, synthetic outputs only; human texts evaluated locally):</p>
+<table>
+<thead>
+<tr>
+<th>Guard config</th>
+<th style="text-align: right;">1,420 eval (seed 0) clean</th>
+<th style="text-align: right;"><code>adv-0pii</code> (150)</th>
+<th style="text-align: right;"><code>messy-dev</code> (seed 0) clean / T1</th>
+<th style="text-align: right;">30 human texts: T1 (PERSON) / Over-masked / Merged / Round-trip</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flags_off</code> (prior baseline)</td>
+<td style="text-align: right;">1,345/1,420 (94.72%)</td>
+<td style="text-align: right;">150/150</td>
+<td style="text-align: right;">35/120 / 82 (1)</td>
+<td style="text-align: right;">29 (3) / 10 / 15 / 22/30</td>
+<td>Baseline</td>
+</tr>
+<tr>
+<td><strong><code>name_variants</code> + <code>anti_merge</code> (shipped)</strong></td>
+<td style="text-align: right;"><strong>1,345/1,420 (94.72%)</strong></td>
+<td style="text-align: right;"><strong>150/150</strong></td>
+<td style="text-align: right;"><strong>31/120 / 82 (1)</strong></td>
+<td style="text-align: right;"><strong>26 (0) / 10 / 8 / 24/30</strong></td>
+<td><strong>ON by default</strong></td>
+</tr>
+<tr>
+<td><code>gliner_guard=True</code> (<code>thr=0.50</code>)</td>
+<td style="text-align: right;">1,273/1,420 (89.65%, <strong>−5.07 pp</strong>)</td>
+<td style="text-align: right;">143/150</td>
+<td style="text-align: right;">35/120 / 82 (1)</td>
+<td style="text-align: right;">27 (1) / 10 / 15 / 22/30</td>
+<td><strong>Rejected (OFF)</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Name-variant + anti-merge (<code>enable_name_variants=True</code>, <code>enable_anti_merge=True</code>, ON by default):</strong> Cuts <code>PERSON</code> leaks on the 30 human texts from <code>3 → 0</code> (<code>29 → 26</code> Tier 1), cuts merged distinct people from <code>15 → 8</code>, and lifts round-trip restoration from <code>22/30 → 24/30</code> (trading <code>+5</code> extra multi-form splits, <code>11 → 16</code>), with <strong>0 regressions</strong> across all 3 final seeds of the 1,420-doc eval (<code>4,260</code> runs). <strong>Caveat:</strong> the name-variant dictionary and anti-merge rules were developed while inspecting those 30 texts, so the gains there are optimistic until a fresh sealed batch confirms them.</li>
+<li><strong>GLiNER safety net (<code>enable_gliner_guard=False</code>, rejected):</strong> At the <code>0.50</code> threshold required to catch those misses, GLiNER drops the 1,420-doc clean rate by <strong>−5.07 pp</strong> (<code>72</code> clean losses, <code>263</code> false-positive masks, <code>7</code> false positives on <code>adversarial-nonpii</code>) for <strong>0</strong> extra catches on the synthetic sets.</li>
+</ul>
+<h3>4.5 External Public Benchmarks (Spanish Business PII Bench, MEDDOCAN, MAPA ES)</h3>
+<p>We evaluated <code>galerna/galerna-anon-1.0-8b</code> (<code>R5-s2</code>, <strong>3 seeds</strong>: <code>0, 1, 2</code>) against unmodified <code>Ministral-3-8B</code> (<strong>1 seed</strong>: <code>0</code>) on three public CC-BY-4.0 Spanish datasets annotated outside this training run (<code>T=0.2</code>, <code>batch_size=16</code>, <code>max_new_tokens=3584</code>, <code>HF Jobs 6b135d1e…</code> and <code>6b137c48…</code>, <code>1× RTX 6000 PRO</code>). Saved predictions were replayed through the <strong>current shipped proxy</strong> (<code>enable_name_variants=True</code>, <code>enable_anti_merge=True</code>, <code>enable_gliner_guard=False</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Dataset (CC-BY-4.0)</th>
+<th>Domain</th>
+<th>Model</th>
+<th style="text-align: right;">Docs</th>
+<th style="text-align: right;">Gold entities</th>
+<th style="text-align: right;">Entity recall</th>
+<th style="text-align: right;">Leaks after guard</th>
+<th style="text-align: right;">Fully-clean docs</th>
+<th style="text-align: right;">Strict <code>clean_proxy</code></th>
+<th style="text-align: right;">Blocked</th>
+<th style="text-align: right;">Round-trip clean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>galerna/spanish-business-pii-bench</code></td>
+<td>Spanish business (300 text + 300 PDF)</td>
+<td><strong>Galerna Anon 1.0 8B (3 seeds)</strong></td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">8,109</td>
+<td style="text-align: right;"><strong>86.67% ± 0.15%</strong></td>
+<td style="text-align: right;"><strong>859.3 ± 5.7</strong> (10.6%)</td>
+<td style="text-align: right;"><strong>45.89% ± 0.63%</strong></td>
+<td style="text-align: right;"><strong>15.94% ± 0.10%</strong></td>
+<td style="text-align: right;">19.0 (3.2%)</td>
+<td style="text-align: right;"><strong>94.66% ± 0.29%</strong></td>
+</tr>
+<tr>
+<td><code>galerna/spanish-business-pii-bench</code></td>
+<td>Spanish business (300 text + 300 PDF)</td>
+<td>Base <code>Ministral-3-8B</code> (1 seed, under current proxy)</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">8,109</td>
+<td style="text-align: right;">58.12%</td>
+<td style="text-align: right;">3,348 (41.3%)</td>
+<td style="text-align: right;">5.00%</td>
+<td style="text-align: right;">0.17%</td>
+<td style="text-align: right;">4 (0.7%)</td>
+<td style="text-align: right;">89.67%</td>
+</tr>
+<tr>
+<td><code>bigbio/meddocan</code> (test)</td>
+<td>Spanish clinical records</td>
+<td><strong>Galerna Anon 1.0 8B (3 seeds)</strong></td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">3,863</td>
+<td style="text-align: right;"><strong>66.26% ± 0.13%</strong></td>
+<td style="text-align: right;"><strong>1,303.3 ± 5.1</strong> (33.7%)</td>
+<td style="text-align: right;">3.33% ± 0.23%</td>
+<td style="text-align: right;">0.00% ± 0.00%</td>
+<td style="text-align: right;"><strong>0.0</strong> (0.0%)</td>
+<td style="text-align: right;"><strong>99.07% ± 0.61%</strong></td>
+</tr>
+<tr>
+<td><code>bigbio/meddocan</code> (test)</td>
+<td>Spanish clinical records</td>
+<td>Base <code>Ministral-3-8B</code> (1 seed, under current proxy)</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">3,863</td>
+<td style="text-align: right;">64.02%</td>
+<td style="text-align: right;">1,306 (33.8%)</td>
+<td style="text-align: right;"><strong>4.40%</strong></td>
+<td style="text-align: right;">0.00%</td>
+<td style="text-align: right;">6 (2.4%)</td>
+<td style="text-align: right;">87.60%</td>
+</tr>
+<tr>
+<td><code>joelito/mapa</code> (ES)</td>
+<td>EU legal judgments (EUR-LEX)</td>
+<td><strong>Galerna Anon 1.0 8B (3 seeds)</strong></td>
+<td style="text-align: right;">265</td>
+<td style="text-align: right;">452</td>
+<td style="text-align: right;">20.35% ± 0.00%</td>
+<td style="text-align: right;">360.0 ± 0.0 (79.7%)</td>
+<td style="text-align: right;">61.00% ± 0.22%</td>
+<td style="text-align: right;"><strong>57.61% ± 0.22%</strong></td>
+<td style="text-align: right;"><strong>0.0</strong> (0.0%)</td>
+<td style="text-align: right;"><strong>98.11% ± 0.00%</strong></td>
+</tr>
+<tr>
+<td><code>joelito/mapa</code> (ES)</td>
+<td>EU legal judgments (EUR-LEX)</td>
+<td>Base <code>Ministral-3-8B</code> (1 seed, under current proxy)</td>
+<td style="text-align: right;">265</td>
+<td style="text-align: right;">452</td>
+<td style="text-align: right;"><strong>66.15%</strong></td>
+<td style="text-align: right;"><strong>149</strong> (33.0%)</td>
+<td style="text-align: right;"><strong>61.89%</strong></td>
+<td style="text-align: right;">25.28%</td>
+<td style="text-align: right;">1 (0.4%)</td>
+<td style="text-align: right;">78.11%</td>
+</tr>
+</tbody>
+</table>
+<p>What each dataset shows:</p>
+<ul>
+<li><strong>Spanish business PII bench</strong> (in-domain, though it is our own public benchmark): entity recall reaches <strong>86.7%</strong> vs <strong>58.1%</strong> for the base model, fully-clean documents reach <strong>45.9%</strong> vs <strong>5.0%</strong>, and round-trip restoration reaches <strong>94.7%</strong> (<code>97.8%</code> on text, <code>91.6%</code> on PDF, up from <code>88.0%</code> before the proxy update), with <strong>0 leaks</strong> across all <strong>1,776</strong> structured IDs (<code>TAX_ID</code>, <code>PHONE</code>, <code>IBAN</code>, <code>NSS</code>, <code>BANKACCOUNT</code>), plus <code>98.1%</code> <code>PERSON</code> and <code>96.5%</code> <code>ADDRESS</code> recall. Two real weak spots stand out: letterhead cities (<code>60.1%</code> recall) and all-caps company names (<code>74.2%</code>, below the base model's <code>88.6%</code>). PDF extraction artifacts also raise guard blocks from <code>1.0%</code> (<code>text</code>) to <code>5.3%</code> (<code>pdf</code>).</li>
+<li><strong>MEDDOCAN</strong> (Spanish clinical records, out of domain): overlapping direct-PII types transfer well zero-shot — <code>PERSON</code> <strong>99.8%</strong> (<code>2.0/1,003</code> leaks), <code>EMAIL</code> <strong>100.0%</strong>, <code>PHONE</code> <strong>100.0%</strong>, <code>DOB</code> <strong>98.8%</strong>, and <code>ADDRESS</code> <strong>89.9%</strong> — and round-trip restoration reaches <strong>99.1%</strong> (<code>0</code> blocked). Low recall on hospitals (<code>13.8%</code>), clinical episode IDs (<code>50.6%</code>), and synthetic <code>NSS</code> (<code>55.9%</code>) reflects policy and format differences.</li>
+<li><strong>Bug found and fixed:</strong> Before the anti-merge check, split <code>Nombre:</code> / <code>Apellidos:</code> form headers caused the model to emit <code>[PERSON_1]</code> for both lines while leaving <code>[PERSON_1]</code> out of <code>&lt;vault&gt;</code> (<code>234/250</code> docs), dropping round-trip restoration to <code>6.67%</code>. Enabling <code>anti_merge</code> splits the mismatched surname into its own placeholder and restores both entries into <code>&lt;vault&gt;</code>, lifting round-trip restoration from <strong>6.67% → 99.07%</strong> (seed-0 failures <code>234/250 → 4/250</code>; base <code>0.80% → 87.60%</code>).</li>
+<li><strong>MAPA ES</strong> (EU legal judgments, out of domain): entity recall is low (<strong>20.4%</strong> vs <strong>66.2%</strong> for the base model) because our business-proxy policy keeps public case-law names and EU courts verbatim. The strict <code>clean_proxy</code> rate is higher (<strong>57.6%</strong> vs <strong>25.3%</strong>) and round-trip is <strong>98.1%</strong> vs <strong>78.1%</strong> because the base model over-redacts legal dates and amounts. That is a <strong>policy mismatch, not a win</strong>: anonymizing court judgments would require a legal-domain prompt and fine-tune.</li>
+</ul>
+<h3>4.6 Live End-to-End Round-Trip Utility (<code>gpt-6.1-terra</code> &amp; <code>gpt-4.1-2025-04-14</code>)</h3>
+<p>On 180 stratified ES/EN/bilingual business tasks (<code>900</code> deterministic slots = <code>530</code> entity/coref slots + <code>370</code> business-fact slots) plus 24 targeted coreference reference challenges (<code>title_only</code>, <code>shared_surname</code>, <code>quoted_thread</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Arm / Model</th>
+<th>Frontier Model</th>
+<th style="text-align: right;">Exact Tasks (<code>5/5</code>)</th>
+<th style="text-align: right;">Entity Slots</th>
+<th style="text-align: right;">All Slots</th>
+<th style="text-align: right;">Coref References</th>
+<th style="text-align: right;">Outbound PII Leaks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original (no privacy)</td>
+<td><code>gpt-4.1-2025-04-14</code></td>
+<td style="text-align: right;">180/180 (100%)</td>
+<td style="text-align: right;">530/530</td>
+<td style="text-align: right;">900/900</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">100% raw</td>
+</tr>
+<tr>
+<td>Gold <code>[REDACTED]</code></td>
+<td><code>gpt-4.1-2025-04-14</code></td>
+<td style="text-align: right;"><strong>0/180 (0%)</strong></td>
+<td style="text-align: right;"><strong>0/530 (0%)</strong></td>
+<td style="text-align: right;">370/900 (41.1%)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td><strong><code>R5-s2</code> + proxy</strong></td>
+<td><strong><code>gpt-6.1-terra</code></strong></td>
+<td style="text-align: right;"><strong>180/180 (100%)</strong></td>
+<td style="text-align: right;"><strong>530/530</strong></td>
+<td style="text-align: right;"><strong>900/900</strong></td>
+<td style="text-align: right;"><strong>24/24</strong></td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. How to Reproduce</h2>
+<p>Inside the public Halo 1.3.0 container (<code>hopper-1.3.0</code> or <code>blackwell-1.3.0</code>, zero extra installs, zero API keys):</p>
+<pre><code class="language-bash"># Multi-seed evaluation (3 seeds) on merged BF16 Galerna Anon 1.0 8B:
+python3 competition/privacy-proxy/eval/run_multiseed.py \
+  --model galerna/galerna-anon-1.0-8b \
+  --eval-repo galerna/galerna-anon-eval \
+  --gen-seeds 0,1,2 --temperature 0.2 --batch-size 32 \
+  --general-check --output-dir /tmp/galerna-anon-eval-model
+
+# Same command on the unmodified base model:
+python3 competition/privacy-proxy/eval/run_multiseed.py \
+  --model mistralai/Ministral-3-8B-Instruct-2512-BF16 \
+  --eval-repo galerna/galerna-anon-eval \
+  --gen-seeds 0,1,2 --temperature 0.2 --batch-size 32 \
+  --general-check --output-dir /tmp/galerna-anon-eval-base
+</code></pre>
+<p>Training configs and robustness scripts in this repository:</p>
+<ul>
+<li>Stage 1 LoRA SFT: <code>competition/privacy-proxy/configs/sft_ministral3_8b_lora.yaml</code></li>
+<li>Stage 2 Offline GRPO: <code>competition/privacy-proxy/configs/offline_grpo_ministral3_8b.yaml</code></li>
+<li>Fresh unseen eval generator (stdlib-only, zero API calls): <code>python3 competition/privacy-proxy/eval/gen_fresh.py --seed 42 --n 250</code></li>
+<li>Robustness results &amp; scripts: <code>competition/privacy-proxy/results/robustness/</code> (<code>baselines/</code>, <code>tiers/</code>, <code>cross-generator/</code>, <code>external/</code>), <code>competition/privacy-proxy/eval/baselines/</code>, <code>competition/privacy-proxy/eval/cross_gen/</code>, and <code>competition/privacy-proxy/reward/tier_scorer.py</code>.</li>
+</ul>
+<hr />
+<h2>6. Third-Party Materials</h2>
+<table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Version / Identifier</th>
+<th>License</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base model</td>
+<td><code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code></td>
+<td>Apache-2.0</td>
+<td>Post-trained base model</td>
+</tr>
+<tr>
+<td>Training framework</td>
+<td><code>whitecircle/halo</code> (1.3.0, base commit <code>db5cca3f</code>)</td>
+<td>Halo License</td>
+<td>SFT and Offline GRPO training</td>
+</tr>
+<tr>
+<td>General retention</td>
+<td><code>HuggingFaceH4/ultrachat_200k</code> (900 rows)</td>
+<td>MIT</td>
+<td>General-capability replay in SFT</td>
+</tr>
+<tr>
+<td>General retention</td>
+<td><code>OpenAssistant/oasst2</code> ES subset (650 rows)</td>
+<td>Apache-2.0</td>
+<td>Spanish general-capability replay in SFT</td>
+</tr>
+<tr>
+<td>General retention</td>
+<td><code>CohereForAI/aya_dataset</code> ES subset (250 rows)</td>
+<td>Apache-2.0</td>
+<td>Spanish general-capability replay in SFT</td>
+</tr>
+<tr>
+<td>Synthetic data gen</td>
+<td><code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code> (Nebius)</td>
+<td>Permissive</td>
+<td>8,250 unstructured ES/EN/mixed SFT rows</td>
+</tr>
+<tr>
+<td>Eval &amp; dev gen</td>
+<td><code>openai:gpt-4o-mini-2024-07-18</code>, <code>openai:gpt-6.1-terra</code>, <code>openai:gpt-4.1-2025-04-14</code></td>
+<td>OpenAI Terms</td>
+<td>OOD eval (200), <code>messy-dev</code> (120), v3 ablation data, live round-trip eval</td>
+</tr>
+<tr>
+<td>Cross-gen eval</td>
+<td><code>google/gemini-3.8-flash</code> (OpenRouter), <code>mistral-large-2512</code> (Mistral API)</td>
+<td>Provider Terms</td>
+<td>Cross-generator messy eval sets (<code>messy-gemini</code>, <code>messy-mistral</code>, 120 docs each)</td>
+</tr>
+<tr>
+<td>PII baselines</td>
+<td><code>presidio-analyzer</code> 2.2.366, <code>urchade/gliner_multi_pii-v1</code>, <code>OpenMed/privacy-filter-multilingual</code></td>
+<td>MIT / Apache-2.0</td>
+<td>Real-tool baseline comparisons under pipeline parity</td>
+</tr>
+<tr>
+<td>External evals</td>
+<td><code>galerna/spanish-business-pii-bench</code>, <code>bigbio/meddocan</code> (test), <code>joelito/mapa</code> (ES)</td>
+<td>CC-BY-4.0</td>
+<td>In-domain public business benchmark and out-of-domain clinical/legal transfer checks</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>7. Platforms Used &amp; Total Spend</h2>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>What we used it for</th>
+<th style="text-align: right;">Measured Spend</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Modal</strong></td>
+<td>Stage 1 LoRA SFT (<code>1× H100 80GB</code>, Halo <code>hopper-1.3.0</code>), G1 3B vs 8B check, and Stage 1 evaluation (~4.7 H100-h)</td>
+<td style="text-align: right;"><strong>$18.46</strong></td>
+</tr>
+<tr>
+<td><strong>Token Factory by Nebius</strong></td>
+<td>Generated 8,250 synthetic unstructured Spanish/English/bilingual business documents with <code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code></td>
+<td style="text-align: right;">Partner credits</td>
+</tr>
+<tr>
+<td><strong>Hugging Face</strong></td>
+<td>Hosted model, datasets, trajectories, and this Space; ran Stage 2 Offline GRPO rounds (R1 <code>$4.78</code>, R2 <code>$8.58</code>, R3 <code>$10.16</code>, R4 <code>$9.48</code>, R5 &amp; From-Zero <code>$40.00</code>), v3 ablation (<code>$17.20</code>), final 3-seed eval + BF16 merge (<code>$6.57</code>), robustness baselines (<code>~$4.15</code>), cross-generator 3-seed eval (<code>~$2.19</code>), external benchmarks (<code>~$10.10</code>: job <code>6b135d1e…</code> ~2h 58m <code>~$8.20</code> + job <code>6b137c48…</code> ~42m <code>~$1.90</code>), proxy-replay verification (<code>~$0.13</code>, <code>a10g</code> job <code>6b139517…</code>), and CPU tier/name-fix replays (<code>&lt;$0.02</code>) on HF Jobs (<code>1× RTX 6000 PRO</code>, <code>$2.75/hr</code>)</td>
+<td style="text-align: right;"><strong>$113.34</strong> (+ <code>&lt;$0.02</code> CPU)</td>
+</tr>
+<tr>
+<td><strong>OpenAI</strong></td>
+<td>Live frontier round-trip utility &amp; identity evals (<code>gpt-4.1-2025-04-14</code> <code>$1.64</code>, <code>gpt-6.1-terra</code> <code>$0.98</code>), <code>messy-dev</code> generation (<code>$1.23</code>), v3 Terra ablation data (<code>$3.64</code>), demo round-trip examples (<code>$0.01</code>), plus Codex coding agent</td>
+<td style="text-align: right;"><strong>$7.50</strong></td>
+</tr>
+<tr>
+<td><strong>OpenRouter / Google &amp; Mistral API</strong></td>
+<td>Cross-generator messy eval sets: <code>google/gemini-3.8-flash</code> (<code>$1.57</code>) and <code>mistral-large-2512</code> (<code>~$0.95</code>)</td>
+<td style="text-align: right;"><strong>~$2.52</strong></td>
+</tr>
+<tr>
+<td><strong>Mistral</strong></td>
+<td>Base model <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> (<code>ft-mistral</code> track)</td>
+<td style="text-align: right;">Open weights</td>
+</tr>
+</tbody>
+</table>
+<p><em>Reconciled totals across all training rounds, ablations, and robustness evaluations: </em><em>$131.80 GPU</em><em> (<code>$18.46</code> Modal + <code>$113.34</code> HF Jobs GPU, plus <code>&lt;$0.02</code> HF Jobs CPU replays) and </em><em>~$10.02 API</em><em> (<code>$7.50</code> OpenAI + <code>~$2.52</code> cross-generator OpenRouter/Mistral).</em></p>
+<hr />
+<h2>8. Limitations</h2>
+<ul>
+<li><strong>Messy prose and informal addresses:</strong> On unseen messy text across three model labs, leaks occur on <code>51%–57%</code> of documents (<code>25.56%</code> / <code>14.72%</code> / <code>4.45%</code> strict clean), driven overwhelmingly by informal, rural, and landmark addresses (<code>78/82</code> Tier 1 leaks on <code>messy-dev</code>).</li>
+<li><strong>Human-written stress texts vs. rules+GLiNER:</strong> On 30 independent human-written Spanish texts, Galerna Anon leaks <code>0</code> person names and ties our rules-plus-GLiNER production redactor on covered leaks (<code>100 vs 100</code>), restores fewer answers (<code>24/30 vs 29/30</code>), blocks <code>2/30</code> texts (<code>0/30</code> for rules+GLiNER), and merges more distinct people (<code>8 vs 2</code>), though it splits far fewer multi-form entities (<code>16/92 vs 68/98</code>). Most leaks on human text (<code>97/123</code>) are Tier 2 context (standalone cities and public institutions/courts).</li>
+<li><strong>Letterhead cities and all-caps companies:</strong> On our public Spanish business PII bench, standalone letterhead cities (<code>60.1%</code> recall) and all-caps company names (<code>74.2%</code>, below base's <code>88.6%</code>) remain weak spots.</li>
+<li><strong>Name-variant &amp; anti-merge caveat:</strong> <code>enable_name_variants=True</code> and <code>enable_anti_merge=True</code> (both on by default) were developed while inspecting those 30 human texts; the <code>3 → 0</code> PERSON-leak and <code>15 → 8</code> merge reductions there need confirmation on a fresh sealed batch.</li>
+<li><strong>Length and deployment:</strong> Trained on synthetic ES/EN business documents up to ~2,500 characters; very long dense tables (&gt;4k tokens) can hit generation limits and fail closed via the outbound guard. Always deploy behind the deterministic proxy grounding repair, name-variant linking, anti-merge check, and fail-closed outbound guard rather than trusting raw model output directly.</li>
+</ul>
+</body>
+</html>

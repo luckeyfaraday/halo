@@ -1,0 +1,65 @@
+{
+  "shingle_k": 13,
+  "train_count": 46029,
+  "train_gold_failures": null,
+  "splits": {
+    "messy-dev": {
+      "count": 120,
+      "gold_failures": null,
+      "shingle_overlaps": 0,
+      "exact_doc_overlaps": 0,
+      "normalized_doc_overlaps": 0,
+      "hard_id_overlaps": 0,
+      "hard_id_samples": [],
+      "person_canonical_overlaps": 0,
+      "company_canonical_overlaps": 0,
+      "shared_cities_info_only": 0,
+      "name_pool_enforced": false,
+      "contaminated": false
+    },
+    "messy-gemini": {
+      "count": 120,
+      "gold_failures": null,
+      "shingle_overlaps": 0,
+      "exact_doc_overlaps": 0,
+      "normalized_doc_overlaps": 0,
+      "hard_id_overlaps": 0,
+      "hard_id_samples": [],
+      "person_canonical_overlaps": 5,
+      "company_canonical_overlaps": 0,
+      "shared_cities_info_only": 0,
+      "name_pool_enforced": false,
+      "contaminated": false
+    },
+    "messy-mistral": {
+      "count": 120,
+      "gold_failures": null,
+      "shingle_overlaps": 0,
+      "exact_doc_overlaps": 0,
+      "normalized_doc_overlaps": 0,
+      "hard_id_overlaps": 0,
+      "hard_id_samples": [],
+      "person_canonical_overlaps": 3,
+      "company_canonical_overlaps": 0,
+      "shared_cities_info_only": 0,
+      "name_pool_enforced": false,
+      "contaminated": false
+    }
+  },
+  "contaminated": false,
+  "train_files": [
+    "~/halo-comp/data/v1/train.jsonl",
+    "~/halo-comp/data/v1/train-adversarial.jsonl",
+    "~/halo-comp/data/v1/sft_train_merged.jsonl",
+    "~/halo-comp/data/v1/grpo_prompts_v1.jsonl",
+    "~/halo-comp/data/round2/grpo_prompts_v2.jsonl",
+    "~/halo-comp/data/round3/grpo_prompts_v3.jsonl",
+    "~/halo-comp/data/round4/grpo_prompts_v4.jsonl",
+    "~/halo-comp/data/round5/grpo_prompts_v5.jsonl"
+  ],
+  "eval_files": [
+    "~/halo-comp/data/round5/messy-dev.jsonl",
+    "~/halo-comp/data/cross-gen/messy-gemini.jsonl",
+    "~/halo-comp/data/cross-gen/messy-mistral.jsonl"
+  ]
+}

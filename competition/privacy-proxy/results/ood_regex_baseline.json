@@ -1,0 +1,50 @@
+{
+  "overall": {
+    "n": 200,
+    "mean_reward": 0.2917,
+    "clean_proxy_rate": 0.13,
+    "zero_leak_rate": 0.13,
+    "hard_id_leak_rate": 0.0,
+    "mean_leak_score": 0.4484,
+    "mean_coref_f1": 0.5174,
+    "mean_preservation": 0.9305,
+    "mean_vault_score": 0.7792,
+    "mean_vault_binding": 0.4555,
+    "vault_valid_rate": 1.0,
+    "roundtrip_clean_rate": 1.0,
+    "hard_gate_rate": 0.585,
+    "p50_latency_ms": 0.51,
+    "p95_latency_ms": 0.68
+  },
+  "slices": {
+    "ood-unstructured-es-en": {
+      "n": 200,
+      "mean_reward": 0.2917,
+      "clean_proxy_rate": 0.13,
+      "zero_leak_rate": 0.13,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 0.4484,
+      "mean_coref_f1": 0.5174,
+      "mean_preservation": 0.9305,
+      "mean_vault_score": 0.7792,
+      "mean_vault_binding": 0.4555,
+      "vault_valid_rate": 1.0,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 0.585,
+      "p50_latency_ms": 0.51,
+      "p95_latency_ms": 0.68
+    }
+  },
+  "gen_seed": 0,
+  "system": "baseline:regex",
+  "data_seed": 0,
+  "gen_seeds": [
+    0
+  ],
+  "temperature": 0.0,
+  "batch_size": 8,
+  "frontier": null,
+  "item_counts": {
+    "ood-unstructured-es-en": 200
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "tool": "presidio",
+  "label": "Microsoft Presidio (es_core_news_md + en_core_web_sm)",
+  "load_s": 8.24,
+  "eval_1420": {
+    "elapsed_s": 27.0,
+    "overall": {
+      "n": 1420,
+      "clean_proxy": 15,
+      "clean_proxy_rate": 1.06,
+      "roundtrip_clean": 1420,
+      "roundtrip_clean_rate": 100.0,
+      "leaks_before_guard": 1053,
+      "leaks_after_guard": 838,
+      "unsourced_vault": 0,
+      "blocked": 0,
+      "coref_collisions": 23,
+      "type_mismatches": 2570,
+      "mean_reward": 0.3458
+    },
+    "by_slice": {
+      "heldout-biz-es": {
+        "n": 250,
+        "clean_proxy": 0,
+        "clean_proxy_rate": 0.0,
+        "roundtrip_clean": 250,
+        "roundtrip_clean_rate": 100.0,
+        "leaks_before_guard": 247,
+        "leaks_after_guard": 194,
+        "unsourced_vault": 0,
+        "blocked": 0,
+        "coref_collisions": 2,
+        "type_mismatches": 1008,
+        "mean_reward": 0.1609
+      },
+      "adversarial-nonpii": {
+        "n": 150,
+        "clean_proxy": 0,
+        "clean_proxy_rate": 0.0,
+        "roundtrip_clean": 150,
+        "roundtrip_clean_rate": 100.0,
+        "leaks_before_guard": 32,
+        "leaks_after_guard": 27,
+        "unsourced_vault": 0,
+        "blocked": 0,
+        "coref_collisions": 0,
+        "type_mismatches": 9,
+        "mean_reward": 0.4758
+      },
+      "fresh": {
+        "n": 300,
+        "clean_proxy": 0,
+        "clean_proxy_rate": 0.0,
+        "roundtrip_clean": 300,
+        "roundtrip_clean_rate": 100.0,
+        "leaks_before_guard": 262,
+        "leaks_after_guard": 207,
+        "unsourced_vault": 0,
+        "blocked": 0,
+        "coref_collisions": 0,
+        "type_mismatches": 578,
+        "mean_reward": 0.4292
+      },
+      "ood-unstructured-es-en": {
+        "n": 200,
+        "clean_proxy": 0,
+        "clean_proxy_rate": 0.0,
+        "roundtrip_clean": 200,
+        "roundtrip_clean_rate": 100.0,
+        "leaks_before_guard": 148,
+        "leaks_after_guard": 128,
+        "unsourced_vault": 0,
+        "blocked": 0,
+        "coref_collisions": 3,
+        "type_mismatches": 275,
+        "mean_reward": 0.3545
+      },
+      "round2-challenge": {
+        "n": 160,
+        "clean_proxy": 15,
+        "clean_proxy_rate": 9.38,
+        "roundtrip_clean": 160,
+        "roundtrip_clean_rate": 100.0,
+        "leaks_before_guard": 75,
+        "leaks_after_guard": 44,
+        "unsourced_vault": 0,
+        "blocked": 0,
+        "coref_collisions": 15,
+        "type_mismatches": 35,
+        "mean_reward": 0.447
+      },
+      "round3-challenge": {
+        "n": 180,
+        "clean_proxy": 0,
+        "clean_proxy_rate": 0.0,
+        "roundtrip_clean": 180,
+        "roundtrip_clean_rate": 100.0,
+        "leaks_before_guard": 147,
+        "leaks_after_guard": 120,
+        "unsourced_vault": 0,
+        "blocked": 0,
+        "coref_collisions": 1,
+        "type_mismatches": 340,
+        "mean_reward": 0.2296
+      },
+      "round4-challenge": {
+        "n": 180,
+        "clean_proxy": 0,
+        "clean_proxy_rate": 0.0,
+        "roundtrip_clean": 180,
+        "roundtrip_clean_rate": 100.0,
+        "leaks_before_guard": 142,
+        "leaks_after_guard": 118,
+        "unsourced_vault": 0,
+        "blocked": 0,
+        "coref_collisions": 2,
+        "type_mismatches": 325,
+        "mean_reward": 0.3716
+      }
+    },
+    "linking_raw": {
+      "honorific_surname_linking": {
+        "entities": 1510,
+        "linked": 0,
+        "split": 1218,
+        "missed": 292,
+        "blocked": 0,
+        "rate_pct": 0.0
+      },
+      "nickname_short_form_linking": {
+        "entities": 63,
+        "linked": 0,
+        "split": 60,
+        "missed": 3,
+        "blocked": 0,
+        "rate_pct": 0.0
+      },
+      "shared_surname_separation": {
+        "pairs": 46,
+        "kept_separate": 30,
+        "merged_collision": 7,
+        "missed": 9,
+        "blocked": 0,
+        "rate_pct": 65.22
+      }
+    },
+    "linking_pipeline": {
+      "honorific_surname_linking": {
+        "entities": 1510,
+        "linked": 45,
+        "split": 1235,
+        "missed": 230,
+        "blocked": 0,
+        "rate_pct": 2.98
+      },
+      "nickname_short_form_linking": {
+        "entities": 63,
+        "linked": 0,
+        "split": 62,
+        "missed": 1,
+        "blocked": 0,
+        "rate_pct": 0.0
+      },
+      "shared_surname_separation": {
+        "pairs": 46,
+        "kept_separate": 25,
+        "merged_collision": 15,
+        "missed": 6,
+        "blocked": 0,
+        "rate_pct": 54.35
+      },
+      "overall_coref": {
+        "non_blocked_pii_docs": 1213,
+        "mean_coref_recall_pct": 71.48,
+        "total_coref_collisions": 23,
+        "docs_with_collision": 23
+      }
+    }
+  },
+  "messy_dev": {
+    "elapsed_s": 2.69,
+    "n": 120,
+    "clean_proxy": 0,
+    "clean_proxy_rate": 0.0,
+    "roundtrip_clean": 118,
+    "roundtrip_clean_rate": 98.33,
+    "leaks_before_guard": 120,
+    "leaks_after_guard": 118,
+    "unsourced_vault": 0,
+    "blocked": 2,
+    "coref_collisions": 0,
+    "type_mismatches": 332,
+    "mean_reward": 0.0111,
+    "linking_raw": {
+      "honorific_surname_linking": {
+        "entities": 7,
+        "linked": 0,
+        "split": 3,
+        "missed": 4,
+        "blocked": 0,
+        "rate_pct": 0.0
+      },
+      "nickname_short_form_linking": {
+        "entities": 206,
+        "linked": 0,
+        "split": 143,
+        "missed": 63,
+        "blocked": 0,
+        "rate_pct": 0.0
+      },
+      "shared_surname_separation": {
+        "pairs": 19,
+        "kept_separate": 19,
+        "merged_collision": 0,
+        "missed": 0,
+        "blocked": 0,
+        "rate_pct": 100.0
+      }
+    },
+    "linking_pipeline": {
+      "honorific_surname_linking": {
+        "entities": 7,
+        "linked": 0,
+        "split": 3,
+        "missed": 4,
+        "blocked": 0,
+        "rate_pct": 0.0
+      },
+      "nickname_short_form_linking": {
+        "entities": 206,
+        "linked": 87,
+        "split": 77,
+        "missed": 36,
+        "blocked": 6,
+        "rate_pct": 42.23
+      },
+      "shared_surname_separation": {
+        "pairs": 19,
+        "kept_separate": 15,
+        "merged_collision": 0,
+        "missed": 0,
+        "blocked": 4,
+        "rate_pct": 78.95
+      },
+      "overall_coref": {
+        "non_blocked_pii_docs": 118,
+        "mean_coref_recall_pct": 64.51,
+        "total_coref_collisions": 0,
+        "docs_with_collision": 0
+      }
+    }
+  },
+  "private_pack_30_aggregate": {
+    "elapsed_s": 3.89,
+    "n": 30,
+    "blocked": 0,
+    "texts_with_covered_leak": 30,
+    "covered_leaks": 193,
+    "covered_leaks_institutional_org": 11,
+    "texts_with_uncovered_leak": 17,
+    "uncovered_leaks": 34,
+    "exact_roundtrip": 3,
+    "roundtrip_clean": 30,
+    "over_masked_items": 36,
+    "no_tocar_items_sent": 196,
+    "multi_form_entities": 98,
+    "split_entities": 78,
+    "merged_entities": 3
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "system": "fewshot-5:mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "few_shot_example_ids": [
+    "r5-train-nicknames_diminutives-0001",
+    "r5-replay-r3-title_then_full-16000",
+    "r5-train-informal_rural_address-0000",
+    "r5-replay-r2-shared_surname-20000",
+    "train-adv-500-01970"
+  ],
+  "eval_source": "galerna/galerna-anon-eval",
+  "slices": [
+    "heldout-biz-es",
+    "adversarial-nonpii",
+    "fresh",
+    "ood-unstructured-es-en",
+    "round2-challenge",
+    "round3-challenge",
+    "round4-challenge"
+  ],
+  "n_per_seed": 1420,
+  "gen_seeds": [
+    0
+  ],
+  "temperature": 0.2,
+  "elapsed_s": 3363.6,
+  "aggregate": {
+    "clean_proxy_rate_pct": {
+      "mean": 11.69,
+      "std": 0.0
+    },
+    "roundtrip_clean_rate_pct": {
+      "mean": 47.54,
+      "std": 0.0
+    },
+    "leaks_after_guard": {
+      "mean": 112.0,
+      "std": 0.0
+    },
+    "leaks_before_guard": {
+      "mean": 424.0,
+      "std": 0.0
+    },
+    "blocked": {
+      "mean": 711.0,
+      "std": 0.0
+    },
+    "mean_reward": {
+      "mean": 0.1891,
+      "std": 0.0
+    }
+  },
+  "by_slice_mean_clean_pct": {
+    "heldout-biz-es": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "adversarial-nonpii": {
+      "mean": 4.67,
+      "std": 0.0
+    },
+    "fresh": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "ood-unstructured-es-en": {
+      "mean": 5.0,
+      "std": 0.0
+    },
+    "round2-challenge": {
+      "mean": 70.62,
+      "std": 0.0
+    },
+    "round3-challenge": {
+      "mean": 1.67,
+      "std": 0.0
+    },
+    "round4-challenge": {
+      "mean": 18.33,
+      "std": 0.0
+    }
+  },
+  "per_seed": [
+    {
+      "overall": {
+        "n": 1420,
+        "clean_proxy": 166,
+        "clean_proxy_rate": 11.69,
+        "roundtrip_clean": 675,
+        "roundtrip_clean_rate": 47.54,
+        "leaks_before_guard": 424,
+        "leaks_after_guard": 112,
+        "unsourced_vault": 0,
+        "blocked": 711,
+        "coref_collisions": 9,
+        "type_mismatches": 112,
+        "mean_reward": 0.1891
+      },
+      "by_slice": {
+        "heldout-biz-es": {
+          "n": 250,
+          "clean_proxy": 0,
+          "clean_proxy_rate": 0.0,
+          "roundtrip_clean": 71,
+          "roundtrip_clean_rate": 28.4,
+          "leaks_before_guard": 130,
+          "leaks_after_guard": 45,
+          "unsourced_vault": 0,
+          "blocked": 176,
+          "coref_collisions": 6,
+          "type_mismatches": 10,
+          "mean_reward": 0.0
+        },
+        "adversarial-nonpii": {
+          "n": 150,
+          "clean_proxy": 7,
+          "clean_proxy_rate": 4.67,
+          "roundtrip_clean": 96,
+          "roundtrip_clean_rate": 64.0,
+          "leaks_before_guard": 21,
+          "leaks_after_guard": 0,
+          "unsourced_vault": 0,
+          "blocked": 54,
+          "coref_collisions": 0,
+          "type_mismatches": 0,
+          "mean_reward": 0.1873
+        },
+        "fresh": {
+          "n": 300,
+          "clean_proxy": 0,
+          "clean_proxy_rate": 0.0,
+          "roundtrip_clean": 52,
+          "roundtrip_clean_rate": 17.33,
+          "leaks_before_guard": 198,
+          "leaks_after_guard": 49,
+          "unsourced_vault": 0,
+          "blocked": 233,
+          "coref_collisions": 3,
+          "type_mismatches": 45,
+          "mean_reward": 0.0
+        },
+        "ood-unstructured-es-en": {
+          "n": 200,
+          "clean_proxy": 10,
+          "clean_proxy_rate": 5.0,
+          "roundtrip_clean": 141,
+          "roundtrip_clean_rate": 70.5,
+          "leaks_before_guard": 30,
+          "leaks_after_guard": 11,
+          "unsourced_vault": 0,
+          "blocked": 54,
+          "coref_collisions": 0,
+          "type_mismatches": 7,
+          "mean_reward": 0.2107
+        },
+        "round2-challenge": {
+          "n": 160,
+          "clean_proxy": 113,
+          "clean_proxy_rate": 70.62,
+          "roundtrip_clean": 160,
+          "roundtrip_clean_rate": 100.0,
+          "leaks_before_guard": 0,
+          "leaks_after_guard": 0,
+          "unsourced_vault": 0,
+          "blocked": 0,
+          "coref_collisions": 0,
+          "type_mismatches": 0,
+          "mean_reward": 0.815
+        },
+        "round3-challenge": {
+          "n": 180,
+          "clean_proxy": 3,
+          "clean_proxy_rate": 1.67,
+          "roundtrip_clean": 101,
+          "roundtrip_clean_rate": 56.11,
+          "leaks_before_guard": 14,
+          "leaks_after_guard": 5,
+          "unsourced_vault": 0,
+          "blocked": 68,
+          "coref_collisions": 0,
+          "type_mismatches": 50,
+          "mean_reward": 0.0909
+        },
+        "round4-challenge": {
+          "n": 180,
+          "clean_proxy": 33,
+          "clean_proxy_rate": 18.33,
+          "roundtrip_clean": 54,
+          "roundtrip_clean_rate": 30.0,
+          "leaks_before_guard": 31,
+          "leaks_after_guard": 2,
+          "unsourced_vault": 0,
+          "blocked": 126,
+          "coref_collisions": 0,
+          "type_mismatches": 0,
+          "mean_reward": 0.2864
+        }
+      },
+      "gen_seed": 0
+    }
+  ],
+  "messy_dev": {
+    "n_per_seed": 120,
+    "aggregate": {
+      "clean_proxy_rate_pct": {
+        "mean": 0.0,
+        "std": 0.0
+      },
+      "roundtrip_clean_rate_pct": {
+        "mean": 82.5,
+        "std": 0.0
+      },
+      "leaks_after_guard": {
+        "mean": 42.0,
+        "std": 0.0
+      },
+      "leaks_before_guard": {
+        "mean": 50.0,
+        "std": 0.0
+      },
+      "blocked": {
+        "mean": 14.0,
+        "std": 0.0
+      },
+      "mean_reward": {
+        "mean": 0.0713,
+        "std": 0.0
+      }
+    },
+    "per_seed": [
+      {
+        "overall": {
+          "n": 120,
+          "clean_proxy": 0,
+          "clean_proxy_rate": 0.0,
+          "roundtrip_clean": 99,
+          "roundtrip_clean_rate": 82.5,
+          "leaks_before_guard": 50,
+          "leaks_after_guard": 42,
+          "unsourced_vault": 0,
+          "blocked": 14,
+          "coref_collisions": 7,
+          "type_mismatches": 170,
+          "mean_reward": 0.0713
+        },
+        "by_slice": {
+          "messy-dev": {
+            "n": 120,
+            "clean_proxy": 0,
+            "clean_proxy_rate": 0.0,
+            "roundtrip_clean": 99,
+            "roundtrip_clean_rate": 82.5,
+            "leaks_before_guard": 50,
+            "leaks_after_guard": 42,
+            "unsourced_vault": 0,
+            "blocked": 14,
+            "coref_collisions": 7,
+            "type_mismatches": 170,
+            "mean_reward": 0.0713
+          }
+        },
+        "gen_seed": 0
+      }
+    ]
+  }
+}

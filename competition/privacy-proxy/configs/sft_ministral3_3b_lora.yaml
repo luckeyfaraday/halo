@@ -1,0 +1,59 @@
+# SFT (LoRA) — Ministral 3 3B on Local Round-Trip Privacy Proxy (1x H100 / Modal).
+# Companion config for G1 3B-vs-8B speed/quality comparison and 3B fallback on the ft-mistral track.
+# Follows Halo 1.3.0 examples/sft/ministral3/ministral3-14b-ultrachat-lora.yaml and
+# agent-docs/models/ministral3.md.
+# Launch: whitehalo launch sft competition/privacy-proxy/configs/sft_ministral3_3b_lora.yaml -n 1
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-3B-Instruct-2512-BF16
+use_liger_kernel: false               # Liger has no applier for Mistral3ForConditionalGeneration
+
+# --- Dataset ---
+dataset:
+- galerna/privacy-proxy-sft@train
+conversation_field: messages
+test_size: 0.02
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# Language model projections only (never bare q_proj/... or all-linear, which adapts Pixtral tower).
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+num_train_epochs: 2.0
+gradient_accumulation_steps: 2        # 8 x 2 x 1 GPU = 16-conversation effective batch
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 32
+
+# --- Sequence Length & Packing ---
+max_length: 4096
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/sft-ministral3-3b-privacy-proxy-lora
+eval_strategy: steps
+eval_steps: 250
+save_strategy: steps
+save_steps: 250
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template ---
+# [/INST] immediately precedes assistant content; span ends at </s>.
+assistant_message_template: "[/INST]"

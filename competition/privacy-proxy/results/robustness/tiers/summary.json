@@ -1,0 +1,1737 @@
+{
+  "tier_definition": {
+    "tier1_direct_identifiers": [
+      "PERSON",
+      "NIF",
+      "NIE",
+      "DNI",
+      "CIF",
+      "TAX_ID",
+      "NSS",
+      "SSN",
+      "CCC",
+      "PASSPORT",
+      "IBAN",
+      "BANKACCOUNT",
+      "BIC",
+      "CARD",
+      "PHONE",
+      "EMAIL",
+      "ADDRESS",
+      "NUM_EXPEDIENTE",
+      "NCOLEGIADO",
+      "PLATE",
+      "VIN",
+      "REF_CATASTRAL",
+      "USERNAME",
+      "PASSWORD",
+      "IP",
+      "URL",
+      "OTHER_ID"
+    ],
+    "tier2_context": [
+      "CITY",
+      "STATE",
+      "ZIPCODE",
+      "AGE",
+      "DOB",
+      "DATE_OF_BIRTH",
+      "DATE",
+      "COMPANY",
+      "ORG"
+    ]
+  },
+  "eval_1420_3seed": {
+    "galerna_anon_1_0_8b_flags_off": {
+      "n_per_seed": 1420,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "clean_proxy": {
+        "mean": 1347.33,
+        "std": 2.08
+      },
+      "clean_proxy_rate_pct": {
+        "mean": 94.88,
+        "std": 0.15
+      },
+      "roundtrip_clean": {
+        "mean": 1415.67,
+        "std": 0.58
+      },
+      "roundtrip_clean_rate_pct": {
+        "mean": 99.7,
+        "std": 0.04
+      },
+      "blocked": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "before_guard": {
+        "docs_with_any_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "docs_with_tier1_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "docs_with_tier2_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "tier1_items": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "tier2_items": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "total_items": {
+          "mean": 0,
+          "std": 0.0
+        }
+      },
+      "after_guard": {
+        "docs_with_any_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "docs_with_tier1_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "docs_with_tier2_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "tier1_items": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "tier2_items": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "total_items": {
+          "mean": 0,
+          "std": 0.0
+        }
+      },
+      "per_seed": [
+        {
+          "n": 1420,
+          "blocked": 0,
+          "clean_proxy": 1345,
+          "clean_proxy_rate_pct": 94.72,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "before_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          },
+          "after_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          }
+        },
+        {
+          "n": 1420,
+          "blocked": 0,
+          "clean_proxy": 1349,
+          "clean_proxy_rate_pct": 95.0,
+          "roundtrip_clean": 1416,
+          "roundtrip_clean_rate_pct": 99.72,
+          "before_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          },
+          "after_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          }
+        },
+        {
+          "n": 1420,
+          "blocked": 0,
+          "clean_proxy": 1348,
+          "clean_proxy_rate_pct": 94.93,
+          "roundtrip_clean": 1416,
+          "roundtrip_clean_rate_pct": 99.72,
+          "before_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          },
+          "after_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          }
+        }
+      ],
+      "total_guard_masks_per_seed": [
+        0,
+        0,
+        0
+      ]
+    },
+    "galerna_anon_1_0_8b_name_variants_on": {
+      "n_per_seed": 1420,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "clean_proxy": {
+        "mean": 1347.33,
+        "std": 2.08
+      },
+      "clean_proxy_rate_pct": {
+        "mean": 94.88,
+        "std": 0.15
+      },
+      "roundtrip_clean": {
+        "mean": 1415.67,
+        "std": 0.58
+      },
+      "roundtrip_clean_rate_pct": {
+        "mean": 99.7,
+        "std": 0.04
+      },
+      "blocked": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "before_guard": {
+        "docs_with_any_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "docs_with_tier1_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "docs_with_tier2_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "tier1_items": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "tier2_items": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "total_items": {
+          "mean": 0,
+          "std": 0.0
+        }
+      },
+      "after_guard": {
+        "docs_with_any_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "docs_with_tier1_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "docs_with_tier2_leak": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "tier1_items": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "tier2_items": {
+          "mean": 0,
+          "std": 0.0
+        },
+        "total_items": {
+          "mean": 0,
+          "std": 0.0
+        }
+      },
+      "per_seed": [
+        {
+          "n": 1420,
+          "blocked": 0,
+          "clean_proxy": 1345,
+          "clean_proxy_rate_pct": 94.72,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "before_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          },
+          "after_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          }
+        },
+        {
+          "n": 1420,
+          "blocked": 0,
+          "clean_proxy": 1349,
+          "clean_proxy_rate_pct": 95.0,
+          "roundtrip_clean": 1416,
+          "roundtrip_clean_rate_pct": 99.72,
+          "before_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          },
+          "after_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          }
+        },
+        {
+          "n": 1420,
+          "blocked": 0,
+          "clean_proxy": 1348,
+          "clean_proxy_rate_pct": 94.93,
+          "roundtrip_clean": 1416,
+          "roundtrip_clean_rate_pct": 99.72,
+          "before_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          },
+          "after_guard": {
+            "docs_with_any_leak": 0,
+            "docs_with_tier1_leak": 0,
+            "docs_with_tier2_leak": 0,
+            "tier1_items": 0,
+            "tier2_items": 0,
+            "total_items": 0,
+            "tier1_by_type": {},
+            "tier2_by_type": {},
+            "tier2_by_category": {}
+          }
+        }
+      ],
+      "total_guard_masks_per_seed": [
+        0,
+        0,
+        0
+      ]
+    },
+    "base_ministral_3_8b_flags_off": {
+      "n_per_seed": 1420,
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "clean_proxy": {
+        "mean": 189.67,
+        "std": 3.21
+      },
+      "clean_proxy_rate_pct": {
+        "mean": 13.36,
+        "std": 0.23
+      },
+      "roundtrip_clean": {
+        "mean": 626.33,
+        "std": 10.02
+      },
+      "roundtrip_clean_rate_pct": {
+        "mean": 44.11,
+        "std": 0.71
+      },
+      "blocked": {
+        "mean": 723.67,
+        "std": 8.5
+      },
+      "before_guard": {
+        "docs_with_any_leak": {
+          "mean": 537,
+          "std": 5.29
+        },
+        "docs_with_tier1_leak": {
+          "mean": 517.67,
+          "std": 5.51
+        },
+        "docs_with_tier2_leak": {
+          "mean": 62,
+          "std": 7.21
+        },
+        "tier1_items": {
+          "mean": 1186.33,
+          "std": 21.96
+        },
+        "tier2_items": {
+          "mean": 125.67,
+          "std": 16.04
+        },
+        "total_items": {
+          "mean": 1312,
+          "std": 37.24
+        }
+      },
+      "after_guard": {
+        "docs_with_any_leak": {
+          "mean": 199,
+          "std": 6.93
+        },
+        "docs_with_tier1_leak": {
+          "mean": 190.33,
+          "std": 6.43
+        },
+        "docs_with_tier2_leak": {
+          "mean": 10,
+          "std": 2.0
+        },
+        "tier1_items": {
+          "mean": 243,
+          "std": 7.81
+        },
+        "tier2_items": {
+          "mean": 16,
+          "std": 3.61
+        },
+        "total_items": {
+          "mean": 259,
+          "std": 4.58
+        }
+      },
+      "per_seed": [
+        {
+          "n": 1420,
+          "blocked": 715,
+          "clean_proxy": 192,
+          "clean_proxy_rate_pct": 13.52,
+          "roundtrip_clean": 630,
+          "roundtrip_clean_rate_pct": 44.37,
+          "before_guard": {
+            "docs_with_any_leak": 535,
+            "docs_with_tier1_leak": 514,
+            "docs_with_tier2_leak": 68,
+            "tier1_items": 1200,
+            "tier2_items": 141,
+            "total_items": 1341,
+            "tier1_by_type": {
+              "ADDRESS": 403,
+              "PERSON": 339,
+              "TAX_ID": 108,
+              "PHONE": 89,
+              "CIF": 69,
+              "IBAN": 68,
+              "EMAIL": 59,
+              "NIF": 28,
+              "NSS": 16,
+              "BIC": 11,
+              "NIE": 9,
+              "SSN": 1
+            },
+            "tier2_by_type": {
+              "COMPANY": 137,
+              "DOB": 4
+            },
+            "tier2_by_category": {
+              "employer_or_company": 137,
+              "date_of_birth": 4
+            }
+          },
+          "after_guard": {
+            "docs_with_any_leak": 203,
+            "docs_with_tier1_leak": 193,
+            "docs_with_tier2_leak": 12,
+            "tier1_items": 238,
+            "tier2_items": 17,
+            "total_items": 255,
+            "tier1_by_type": {
+              "ADDRESS": 226,
+              "BIC": 7,
+              "PERSON": 2,
+              "TAX_ID": 2,
+              "PHONE": 1
+            },
+            "tier2_by_type": {
+              "COMPANY": 17
+            },
+            "tier2_by_category": {
+              "employer_or_company": 17
+            }
+          }
+        },
+        {
+          "n": 1420,
+          "blocked": 724,
+          "clean_proxy": 186,
+          "clean_proxy_rate_pct": 13.1,
+          "roundtrip_clean": 634,
+          "roundtrip_clean_rate_pct": 44.65,
+          "before_guard": {
+            "docs_with_any_leak": 543,
+            "docs_with_tier1_leak": 524,
+            "docs_with_tier2_leak": 64,
+            "tier1_items": 1198,
+            "tier2_items": 127,
+            "total_items": 1325,
+            "tier1_by_type": {
+              "ADDRESS": 408,
+              "PERSON": 295,
+              "TAX_ID": 128,
+              "PHONE": 81,
+              "CIF": 81,
+              "IBAN": 68,
+              "EMAIL": 64,
+              "NIF": 34,
+              "BIC": 16,
+              "NSS": 12,
+              "NIE": 10,
+              "SSN": 1
+            },
+            "tier2_by_type": {
+              "COMPANY": 123,
+              "DOB": 4
+            },
+            "tier2_by_category": {
+              "employer_or_company": 123,
+              "date_of_birth": 4
+            }
+          },
+          "after_guard": {
+            "docs_with_any_leak": 203,
+            "docs_with_tier1_leak": 195,
+            "docs_with_tier2_leak": 8,
+            "tier1_items": 252,
+            "tier2_items": 12,
+            "total_items": 264,
+            "tier1_by_type": {
+              "ADDRESS": 227,
+              "PERSON": 12,
+              "BIC": 9,
+              "TAX_ID": 2,
+              "PHONE": 1,
+              "EMAIL": 1
+            },
+            "tier2_by_type": {
+              "COMPANY": 12
+            },
+            "tier2_by_category": {
+              "employer_or_company": 12
+            }
+          }
+        },
+        {
+          "n": 1420,
+          "blocked": 732,
+          "clean_proxy": 191,
+          "clean_proxy_rate_pct": 13.45,
+          "roundtrip_clean": 615,
+          "roundtrip_clean_rate_pct": 43.31,
+          "before_guard": {
+            "docs_with_any_leak": 533,
+            "docs_with_tier1_leak": 515,
+            "docs_with_tier2_leak": 54,
+            "tier1_items": 1161,
+            "tier2_items": 109,
+            "total_items": 1270,
+            "tier1_by_type": {
+              "ADDRESS": 403,
+              "PERSON": 302,
+              "TAX_ID": 105,
+              "PHONE": 92,
+              "CIF": 74,
+              "EMAIL": 67,
+              "IBAN": 61,
+              "NIF": 24,
+              "BIC": 18,
+              "NSS": 11,
+              "NIE": 4
+            },
+            "tier2_by_type": {
+              "COMPANY": 108,
+              "DOB": 1
+            },
+            "tier2_by_category": {
+              "employer_or_company": 108,
+              "date_of_birth": 1
+            }
+          },
+          "after_guard": {
+            "docs_with_any_leak": 191,
+            "docs_with_tier1_leak": 183,
+            "docs_with_tier2_leak": 10,
+            "tier1_items": 239,
+            "tier2_items": 19,
+            "total_items": 258,
+            "tier1_by_type": {
+              "ADDRESS": 212,
+              "BIC": 10,
+              "PERSON": 10,
+              "PHONE": 4,
+              "TAX_ID": 2,
+              "EMAIL": 1
+            },
+            "tier2_by_type": {
+              "COMPANY": 19
+            },
+            "tier2_by_category": {
+              "employer_or_company": 19
+            }
+          }
+        }
+      ],
+      "total_guard_masks_per_seed": [
+        677,
+        626,
+        588
+      ]
+    }
+  },
+  "messy_dev_120": {
+    "r5_s2_flags_off": {
+      "n": 120,
+      "blocked": 2,
+      "clean_proxy": 35,
+      "clean_proxy_rate_pct": 29.17,
+      "roundtrip_clean": 110,
+      "roundtrip_clean_rate_pct": 91.67,
+      "before_guard": {
+        "docs_with_any_leak": 75,
+        "docs_with_tier1_leak": 63,
+        "docs_with_tier2_leak": 35,
+        "tier1_items": 94,
+        "tier2_items": 58,
+        "total_items": 152,
+        "tier1_by_type": {
+          "ADDRESS": 81,
+          "PERSON": 9,
+          "EMAIL": 4
+        },
+        "tier2_by_type": {
+          "DOB": 48,
+          "COMPANY": 7,
+          "ZIPCODE": 3
+        },
+        "tier2_by_category": {
+          "date_of_birth": 48,
+          "employer_or_company": 7,
+          "zipcode": 3
+        }
+      },
+      "after_guard": {
+        "docs_with_any_leak": 66,
+        "docs_with_tier1_leak": 59,
+        "docs_with_tier2_leak": 17,
+        "tier1_items": 82,
+        "tier2_items": 24,
+        "total_items": 106,
+        "tier1_by_type": {
+          "ADDRESS": 78,
+          "EMAIL": 3,
+          "PERSON": 1
+        },
+        "tier2_by_type": {
+          "DOB": 14,
+          "COMPANY": 7,
+          "ZIPCODE": 3
+        },
+        "tier2_by_category": {
+          "date_of_birth": 14,
+          "employer_or_company": 7,
+          "zipcode": 3
+        }
+      },
+      "spurious_placeholders": 14,
+      "total_guard_masks": 40
+    },
+    "r5_s2_name_variants_on": {
+      "n": 120,
+      "blocked": 2,
+      "clean_proxy": 35,
+      "clean_proxy_rate_pct": 29.17,
+      "roundtrip_clean": 110,
+      "roundtrip_clean_rate_pct": 91.67,
+      "before_guard": {
+        "docs_with_any_leak": 75,
+        "docs_with_tier1_leak": 63,
+        "docs_with_tier2_leak": 35,
+        "tier1_items": 94,
+        "tier2_items": 58,
+        "total_items": 152,
+        "tier1_by_type": {
+          "ADDRESS": 81,
+          "PERSON": 9,
+          "EMAIL": 4
+        },
+        "tier2_by_type": {
+          "DOB": 48,
+          "COMPANY": 7,
+          "ZIPCODE": 3
+        },
+        "tier2_by_category": {
+          "date_of_birth": 48,
+          "employer_or_company": 7,
+          "zipcode": 3
+        }
+      },
+      "after_guard": {
+        "docs_with_any_leak": 66,
+        "docs_with_tier1_leak": 59,
+        "docs_with_tier2_leak": 17,
+        "tier1_items": 82,
+        "tier2_items": 24,
+        "total_items": 106,
+        "tier1_by_type": {
+          "ADDRESS": 78,
+          "EMAIL": 3,
+          "PERSON": 1
+        },
+        "tier2_by_type": {
+          "DOB": 14,
+          "COMPANY": 7,
+          "ZIPCODE": 3
+        },
+        "tier2_by_category": {
+          "date_of_birth": 14,
+          "employer_or_company": 7,
+          "zipcode": 3
+        }
+      },
+      "spurious_placeholders": 14,
+      "total_guard_masks": 40
+    }
+  },
+  "private_pack_30": {
+    "flags_off": {
+      "n": 30,
+      "blocked": 2,
+      "sent": 28,
+      "roundtrip_clean": 22,
+      "over_masked_items": 10,
+      "split_entities": 9,
+      "merged_entities": 15,
+      "texts_with_any_leak": 27,
+      "texts_with_tier1_leak": 18,
+      "texts_with_tier2_leak": 26,
+      "tier1_items": 29,
+      "tier1_covered": 12,
+      "tier1_uncovered": 17,
+      "tier2_items": 97,
+      "tier2_covered": 91,
+      "tier2_uncovered": 6,
+      "total_items": 126,
+      "tier1_by_type": {
+        "OTHER_ID": 13,
+        "ADDRESS": 6,
+        "PERSON": 3,
+        "NUM_EXPEDIENTE": 3,
+        "PLATE": 2,
+        "CCC": 1,
+        "CARD": 1
+      },
+      "tier2_by_type": {
+        "CITY": 53,
+        "COMPANY": 32,
+        "AGE": 6,
+        "STATE": 3,
+        "DOB": 2,
+        "ZIPCODE": 1
+      },
+      "tier2_by_category": {
+        "city": 53,
+        "public_institution": 18,
+        "age": 6,
+        "employer_or_company": 5,
+        "court": 5,
+        "school_or_healthcare": 4,
+        "state_province": 3,
+        "date_of_birth": 2,
+        "zipcode": 1
+      }
+    },
+    "name_variants_on": {
+      "n": 30,
+      "blocked": 2,
+      "sent": 28,
+      "roundtrip_clean": 22,
+      "over_masked_items": 10,
+      "split_entities": 9,
+      "merged_entities": 16,
+      "texts_with_any_leak": 27,
+      "texts_with_tier1_leak": 17,
+      "texts_with_tier2_leak": 26,
+      "tier1_items": 27,
+      "tier1_covered": 10,
+      "tier1_uncovered": 17,
+      "tier2_items": 97,
+      "tier2_covered": 91,
+      "tier2_uncovered": 6,
+      "total_items": 124,
+      "tier1_by_type": {
+        "OTHER_ID": 13,
+        "ADDRESS": 6,
+        "NUM_EXPEDIENTE": 3,
+        "PLATE": 2,
+        "PERSON": 1,
+        "CCC": 1,
+        "CARD": 1
+      },
+      "tier2_by_type": {
+        "CITY": 53,
+        "COMPANY": 32,
+        "AGE": 6,
+        "STATE": 3,
+        "DOB": 2,
+        "ZIPCODE": 1
+      },
+      "tier2_by_category": {
+        "city": 53,
+        "public_institution": 18,
+        "age": 6,
+        "employer_or_company": 5,
+        "court": 5,
+        "school_or_healthcare": 4,
+        "state_province": 3,
+        "date_of_birth": 2,
+        "zipcode": 1
+      }
+    },
+    "gliner_threshold_sweep": {
+      "nv_off": [
+        {
+          "threshold": 0.4,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 58
+        },
+        {
+          "threshold": 0.5,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 53
+        },
+        {
+          "threshold": 0.6,
+          "tier1_items": 28,
+          "person_leaks": 2,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 49
+        },
+        {
+          "threshold": 0.7,
+          "tier1_items": 29,
+          "person_leaks": 3,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 45
+        },
+        {
+          "threshold": 0.75,
+          "tier1_items": 29,
+          "person_leaks": 3,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 44
+        },
+        {
+          "threshold": 0.8,
+          "tier1_items": 29,
+          "person_leaks": 3,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 43
+        },
+        {
+          "threshold": 0.85,
+          "tier1_items": 29,
+          "person_leaks": 3,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 41
+        },
+        {
+          "threshold": 0.9,
+          "tier1_items": 29,
+          "person_leaks": 3,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 40
+        },
+        {
+          "threshold": 0.95,
+          "tier1_items": 29,
+          "person_leaks": 3,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 15,
+          "total_guard_masks": 39
+        }
+      ],
+      "nv_on": [
+        {
+          "threshold": 0.4,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 58
+        },
+        {
+          "threshold": 0.5,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 53
+        },
+        {
+          "threshold": 0.6,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 50
+        },
+        {
+          "threshold": 0.7,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 47
+        },
+        {
+          "threshold": 0.75,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 46
+        },
+        {
+          "threshold": 0.8,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 45
+        },
+        {
+          "threshold": 0.85,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 43
+        },
+        {
+          "threshold": 0.9,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 42
+        },
+        {
+          "threshold": 0.95,
+          "tier1_items": 27,
+          "person_leaks": 1,
+          "tier2_items": 97,
+          "over_masked_items": 10,
+          "roundtrip_clean": 22,
+          "merged_entities": 16,
+          "total_guard_masks": 41
+        }
+      ]
+    },
+    "tuned_gliner_threshold": 0.5,
+    "root_causes_flags_off": {
+      "total_leaked_items": 126,
+      "tier1_total": 29,
+      "tier2_total": 97,
+      "tier1_by_root_cause": {
+        "schema_uncovered_id_type": 14,
+        "model_missed_rural_or_landmark_address": 6,
+        "schema_policy_uncovered_expediente": 3,
+        "model_missed_and_guard_gap_plate": 2,
+        "model_missed_initials_and_vault_omission": 1,
+        "model_missed_standalone_diminutive": 1,
+        "model_missed_abbreviated_person_name": 1,
+        "schema_policy_premasked_id": 1
+      },
+      "tier2_by_root_cause": {
+        "model_missed_standalone_location": 57,
+        "schema_convention_public_institution": 27,
+        "schema_uncovered_context_age": 6,
+        "model_missed_company_or_employer": 5,
+        "model_missed_dob_year_only": 2
+      },
+      "tier2_categories_for_review": {
+        "city": 53,
+        "public_institution": 18,
+        "age": 6,
+        "employer_or_company": 5,
+        "court": 5,
+        "school_or_healthcare": 4,
+        "state_province": 3,
+        "date_of_birth": 2,
+        "zipcode": 1
+      },
+      "blocked_docs": {
+        "count": 2,
+        "reason": "unparseable_output"
+      }
+    },
+    "both_flags_on_thr_0_50": {
+      "tier1_items": 27,
+      "person_leaks": 1,
+      "tier2_items": 97,
+      "total_items": 124,
+      "over_masked_items": 10,
+      "roundtrip_clean": 22,
+      "merged_entities": 16,
+      "total_guard_masks": 53
+    }
+  },
+  "notes": {
+    "base_model_coverage": "Saved base model (Ministral 3 8B) predictions exist for the 1,420-doc 3-seed eval; base model was not evaluated on messy-dev or the private human-written stress pack in earlier rounds.",
+    "gliner_replay_status": "Completed via HF Job 6b1365365f905d980058209f (galerna-admin, cpu-upgrade, 538.3s) over synthetic messy-dev (120 docs) and galerna/galerna-anon-eval (1,420 docs, seed 0); the private human-written stress pack was never uploaded.",
+    "private_detail_location": "~/halo-comp/data/robustness-private/pack_r5_s2_root_causes.{json,md}",
+    "name_variants_default_status": "enable_name_variants=True is now the default in proxy/outbound_guard.py (and everywhere the shipped proxy runs); enable_gliner_guard=False remains off by default. Verified bit-for-bit parity on all 3 final seeds (1,420 docs each) via CPU HF Job 6b137e975f905d9800587da1 (47.8s, synthetic data only).",
+    "private_pack_caveat": "The name-variant rules/dictionary and the GLiNER threshold were developed while looking at the private human-written stress pack (30 texts), so the PERSON leak gain there (3 -> 1) is optimistic until a fresh sealed batch confirms it."
+  },
+  "gliner_hf_job_replay": {
+    "job_id": "6b1365365f905d980058209f",
+    "flavor": "cpu-upgrade",
+    "elapsed_s": 538.3,
+    "gliner_model": "urchade/gliner_multi_pii-v1",
+    "messy_dev_120": {
+      "flags_off": {
+        "n": 120,
+        "clean_proxy": 35,
+        "clean_proxy_rate_pct": 29.17,
+        "clean_wins_vs_off": 0,
+        "clean_losses_vs_off": 0,
+        "roundtrip_clean": 110,
+        "roundtrip_clean_rate_pct": 91.67,
+        "blocked": 2,
+        "after_guard_tier1_items": 82,
+        "after_guard_tier2_items": 24,
+        "after_guard_tier1_by_type": {
+          "ADDRESS": 78,
+          "EMAIL": 3,
+          "PERSON": 1
+        },
+        "spurious_placeholders": 14,
+        "spurious_docs": 12,
+        "total_guard_masks": 40,
+        "new_guard_masks_vs_off": 0,
+        "docs_with_new_masks_vs_off": 0,
+        "adversarial_nonpii_clean": null,
+        "by_slice_clean": {
+          "messy-dev": "35/120"
+        }
+      },
+      "name_variants_only": {
+        "n": 120,
+        "clean_proxy": 35,
+        "clean_proxy_rate_pct": 29.17,
+        "clean_wins_vs_off": 0,
+        "clean_losses_vs_off": 0,
+        "roundtrip_clean": 110,
+        "roundtrip_clean_rate_pct": 91.67,
+        "blocked": 2,
+        "after_guard_tier1_items": 82,
+        "after_guard_tier2_items": 24,
+        "after_guard_tier1_by_type": {
+          "ADDRESS": 78,
+          "EMAIL": 3,
+          "PERSON": 1
+        },
+        "spurious_placeholders": 14,
+        "spurious_docs": 12,
+        "total_guard_masks": 40,
+        "new_guard_masks_vs_off": 0,
+        "docs_with_new_masks_vs_off": 0,
+        "adversarial_nonpii_clean": null,
+        "by_slice_clean": {
+          "messy-dev": "35/120"
+        }
+      },
+      "gliner_only": {
+        "0.50": {
+          "n": 120,
+          "clean_proxy": 35,
+          "clean_proxy_rate_pct": 29.17,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 0,
+          "roundtrip_clean": 110,
+          "roundtrip_clean_rate_pct": 91.67,
+          "blocked": 2,
+          "after_guard_tier1_items": 82,
+          "after_guard_tier2_items": 24,
+          "after_guard_tier1_by_type": {
+            "ADDRESS": 78,
+            "EMAIL": 3,
+            "PERSON": 1
+          },
+          "spurious_placeholders": 16,
+          "spurious_docs": 14,
+          "total_guard_masks": 43,
+          "new_guard_masks_vs_off": 3,
+          "docs_with_new_masks_vs_off": 3,
+          "adversarial_nonpii_clean": null,
+          "by_slice_clean": {
+            "messy-dev": "35/120"
+          }
+        },
+        "0.60": {
+          "n": 120,
+          "clean_proxy": 35,
+          "clean_proxy_rate_pct": 29.17,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 0,
+          "roundtrip_clean": 110,
+          "roundtrip_clean_rate_pct": 91.67,
+          "blocked": 2,
+          "after_guard_tier1_items": 82,
+          "after_guard_tier2_items": 24,
+          "after_guard_tier1_by_type": {
+            "ADDRESS": 78,
+            "EMAIL": 3,
+            "PERSON": 1
+          },
+          "spurious_placeholders": 15,
+          "spurious_docs": 13,
+          "total_guard_masks": 42,
+          "new_guard_masks_vs_off": 2,
+          "docs_with_new_masks_vs_off": 2,
+          "adversarial_nonpii_clean": null,
+          "by_slice_clean": {
+            "messy-dev": "35/120"
+          }
+        },
+        "0.70": {
+          "n": 120,
+          "clean_proxy": 35,
+          "clean_proxy_rate_pct": 29.17,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 0,
+          "roundtrip_clean": 110,
+          "roundtrip_clean_rate_pct": 91.67,
+          "blocked": 2,
+          "after_guard_tier1_items": 82,
+          "after_guard_tier2_items": 24,
+          "after_guard_tier1_by_type": {
+            "ADDRESS": 78,
+            "EMAIL": 3,
+            "PERSON": 1
+          },
+          "spurious_placeholders": 15,
+          "spurious_docs": 13,
+          "total_guard_masks": 42,
+          "new_guard_masks_vs_off": 2,
+          "docs_with_new_masks_vs_off": 2,
+          "adversarial_nonpii_clean": null,
+          "by_slice_clean": {
+            "messy-dev": "35/120"
+          }
+        },
+        "0.80": {
+          "n": 120,
+          "clean_proxy": 35,
+          "clean_proxy_rate_pct": 29.17,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 0,
+          "roundtrip_clean": 110,
+          "roundtrip_clean_rate_pct": 91.67,
+          "blocked": 2,
+          "after_guard_tier1_items": 82,
+          "after_guard_tier2_items": 24,
+          "after_guard_tier1_by_type": {
+            "ADDRESS": 78,
+            "EMAIL": 3,
+            "PERSON": 1
+          },
+          "spurious_placeholders": 15,
+          "spurious_docs": 13,
+          "total_guard_masks": 42,
+          "new_guard_masks_vs_off": 2,
+          "docs_with_new_masks_vs_off": 2,
+          "adversarial_nonpii_clean": null,
+          "by_slice_clean": {
+            "messy-dev": "35/120"
+          }
+        },
+        "0.90": {
+          "n": 120,
+          "clean_proxy": 35,
+          "clean_proxy_rate_pct": 29.17,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 0,
+          "roundtrip_clean": 110,
+          "roundtrip_clean_rate_pct": 91.67,
+          "blocked": 2,
+          "after_guard_tier1_items": 82,
+          "after_guard_tier2_items": 24,
+          "after_guard_tier1_by_type": {
+            "ADDRESS": 78,
+            "EMAIL": 3,
+            "PERSON": 1
+          },
+          "spurious_placeholders": 15,
+          "spurious_docs": 13,
+          "total_guard_masks": 41,
+          "new_guard_masks_vs_off": 1,
+          "docs_with_new_masks_vs_off": 1,
+          "adversarial_nonpii_clean": null,
+          "by_slice_clean": {
+            "messy-dev": "35/120"
+          }
+        }
+      },
+      "both_on": {
+        "0.50": {
+          "n": 120,
+          "clean_proxy": 35,
+          "clean_proxy_rate_pct": 29.17,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 0,
+          "roundtrip_clean": 110,
+          "roundtrip_clean_rate_pct": 91.67,
+          "blocked": 2,
+          "after_guard_tier1_items": 82,
+          "after_guard_tier2_items": 24,
+          "after_guard_tier1_by_type": {
+            "ADDRESS": 78,
+            "EMAIL": 3,
+            "PERSON": 1
+          },
+          "spurious_placeholders": 16,
+          "spurious_docs": 14,
+          "total_guard_masks": 43,
+          "new_guard_masks_vs_off": 3,
+          "docs_with_new_masks_vs_off": 3,
+          "adversarial_nonpii_clean": null,
+          "by_slice_clean": {
+            "messy-dev": "35/120"
+          }
+        },
+        "0.60": {
+          "n": 120,
+          "clean_proxy": 35,
+          "clean_proxy_rate_pct": 29.17,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 0,
+          "roundtrip_clean": 110,
+          "roundtrip_clean_rate_pct": 91.67,
+          "blocked": 2,
+          "after_guard_tier1_items": 82,
+          "after_guard_tier2_items": 24,
+          "after_guard_tier1_by_type": {
+            "ADDRESS": 78,
+            "EMAIL": 3,
+            "PERSON": 1
+          },
+          "spurious_placeholders": 15,
+          "spurious_docs": 13,
+          "total_guard_masks": 42,
+          "new_guard_masks_vs_off": 2,
+          "docs_with_new_masks_vs_off": 2,
+          "adversarial_nonpii_clean": null,
+          "by_slice_clean": {
+            "messy-dev": "35/120"
+          }
+        },
+        "0.70": {
+          "n": 120,
+          "clean_proxy": 35,
+          "clean_proxy_rate_pct": 29.17,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 0,
+          "roundtrip_clean": 110,
+          "roundtrip_clean_rate_pct": 91.67,
+          "blocked": 2,
+          "after_guard_tier1_items": 82,
+          "after_guard_tier2_items": 24,
+          "after_guard_tier1_by_type": {
+            "ADDRESS": 78,
+            "EMAIL": 3,
+            "PERSON": 1
+          },
+          "spurious_placeholders": 15,
+          "spurious_docs": 13,
+          "total_guard_masks": 42,
+          "new_guard_masks_vs_off": 2,
+          "docs_with_new_masks_vs_off": 2,
+          "adversarial_nonpii_clean": null,
+          "by_slice_clean": {
+            "messy-dev": "35/120"
+          }
+        }
+      }
+    },
+    "eval_1420_seed0": {
+      "flags_off": {
+        "n": 1420,
+        "clean_proxy": 1345,
+        "clean_proxy_rate_pct": 94.72,
+        "clean_wins_vs_off": 0,
+        "clean_losses_vs_off": 0,
+        "roundtrip_clean": 1415,
+        "roundtrip_clean_rate_pct": 99.65,
+        "blocked": 0,
+        "after_guard_tier1_items": 0,
+        "after_guard_tier2_items": 0,
+        "after_guard_tier1_by_type": {},
+        "spurious_placeholders": 44,
+        "spurious_docs": 33,
+        "total_guard_masks": 0,
+        "new_guard_masks_vs_off": 0,
+        "docs_with_new_masks_vs_off": 0,
+        "adversarial_nonpii_clean": "150/150",
+        "by_slice_clean": {
+          "adversarial-nonpii": "150/150",
+          "fresh": "300/300",
+          "heldout-biz-es": "234/250",
+          "ood-unstructured-es-en": "180/200",
+          "round2-challenge": "160/160",
+          "round3-challenge": "141/180",
+          "round4-challenge": "180/180"
+        }
+      },
+      "name_variants_only": {
+        "n": 1420,
+        "clean_proxy": 1345,
+        "clean_proxy_rate_pct": 94.72,
+        "clean_wins_vs_off": 0,
+        "clean_losses_vs_off": 0,
+        "roundtrip_clean": 1415,
+        "roundtrip_clean_rate_pct": 99.65,
+        "blocked": 0,
+        "after_guard_tier1_items": 0,
+        "after_guard_tier2_items": 0,
+        "after_guard_tier1_by_type": {},
+        "spurious_placeholders": 44,
+        "spurious_docs": 33,
+        "total_guard_masks": 0,
+        "new_guard_masks_vs_off": 0,
+        "docs_with_new_masks_vs_off": 0,
+        "adversarial_nonpii_clean": "150/150",
+        "by_slice_clean": {
+          "adversarial-nonpii": "150/150",
+          "fresh": "300/300",
+          "heldout-biz-es": "234/250",
+          "ood-unstructured-es-en": "180/200",
+          "round2-challenge": "160/160",
+          "round3-challenge": "141/180",
+          "round4-challenge": "180/180"
+        }
+      },
+      "gliner_only": {
+        "0.50": {
+          "n": 1420,
+          "clean_proxy": 1273,
+          "clean_proxy_rate_pct": 89.65,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 72,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "blocked": 0,
+          "after_guard_tier1_items": 0,
+          "after_guard_tier2_items": 0,
+          "after_guard_tier1_by_type": {},
+          "spurious_placeholders": 307,
+          "spurious_docs": 106,
+          "total_guard_masks": 263,
+          "new_guard_masks_vs_off": 263,
+          "docs_with_new_masks_vs_off": 75,
+          "adversarial_nonpii_clean": "143/150",
+          "by_slice_clean": {
+            "adversarial-nonpii": "143/150",
+            "fresh": "300/300",
+            "heldout-biz-es": "234/250",
+            "ood-unstructured-es-en": "141/200",
+            "round2-challenge": "160/160",
+            "round3-challenge": "141/180",
+            "round4-challenge": "154/180"
+          }
+        },
+        "0.60": {
+          "n": 1420,
+          "clean_proxy": 1280,
+          "clean_proxy_rate_pct": 90.14,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 65,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "blocked": 0,
+          "after_guard_tier1_items": 0,
+          "after_guard_tier2_items": 0,
+          "after_guard_tier1_by_type": {},
+          "spurious_placeholders": 297,
+          "spurious_docs": 99,
+          "total_guard_masks": 253,
+          "new_guard_masks_vs_off": 253,
+          "docs_with_new_masks_vs_off": 68,
+          "adversarial_nonpii_clean": "148/150",
+          "by_slice_clean": {
+            "adversarial-nonpii": "148/150",
+            "fresh": "300/300",
+            "heldout-biz-es": "234/250",
+            "ood-unstructured-es-en": "143/200",
+            "round2-challenge": "160/160",
+            "round3-challenge": "141/180",
+            "round4-challenge": "154/180"
+          }
+        },
+        "0.70": {
+          "n": 1420,
+          "clean_proxy": 1290,
+          "clean_proxy_rate_pct": 90.85,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 55,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "blocked": 0,
+          "after_guard_tier1_items": 0,
+          "after_guard_tier2_items": 0,
+          "after_guard_tier1_by_type": {},
+          "spurious_placeholders": 287,
+          "spurious_docs": 89,
+          "total_guard_masks": 243,
+          "new_guard_masks_vs_off": 243,
+          "docs_with_new_masks_vs_off": 58,
+          "adversarial_nonpii_clean": "150/150",
+          "by_slice_clean": {
+            "adversarial-nonpii": "150/150",
+            "fresh": "300/300",
+            "heldout-biz-es": "234/250",
+            "ood-unstructured-es-en": "146/200",
+            "round2-challenge": "160/160",
+            "round3-challenge": "141/180",
+            "round4-challenge": "159/180"
+          }
+        },
+        "0.80": {
+          "n": 1420,
+          "clean_proxy": 1296,
+          "clean_proxy_rate_pct": 91.27,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 49,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "blocked": 0,
+          "after_guard_tier1_items": 0,
+          "after_guard_tier2_items": 0,
+          "after_guard_tier1_by_type": {},
+          "spurious_placeholders": 272,
+          "spurious_docs": 82,
+          "total_guard_masks": 228,
+          "new_guard_masks_vs_off": 228,
+          "docs_with_new_masks_vs_off": 50,
+          "adversarial_nonpii_clean": "150/150",
+          "by_slice_clean": {
+            "adversarial-nonpii": "150/150",
+            "fresh": "300/300",
+            "heldout-biz-es": "234/250",
+            "ood-unstructured-es-en": "152/200",
+            "round2-challenge": "160/160",
+            "round3-challenge": "141/180",
+            "round4-challenge": "159/180"
+          }
+        },
+        "0.90": {
+          "n": 1420,
+          "clean_proxy": 1319,
+          "clean_proxy_rate_pct": 92.89,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 26,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "blocked": 0,
+          "after_guard_tier1_items": 0,
+          "after_guard_tier2_items": 0,
+          "after_guard_tier1_by_type": {},
+          "spurious_placeholders": 248,
+          "spurious_docs": 59,
+          "total_guard_masks": 204,
+          "new_guard_masks_vs_off": 204,
+          "docs_with_new_masks_vs_off": 27,
+          "adversarial_nonpii_clean": "150/150",
+          "by_slice_clean": {
+            "adversarial-nonpii": "150/150",
+            "fresh": "300/300",
+            "heldout-biz-es": "234/250",
+            "ood-unstructured-es-en": "154/200",
+            "round2-challenge": "160/160",
+            "round3-challenge": "141/180",
+            "round4-challenge": "180/180"
+          }
+        }
+      },
+      "both_on": {
+        "0.50": {
+          "n": 1420,
+          "clean_proxy": 1273,
+          "clean_proxy_rate_pct": 89.65,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 72,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "blocked": 0,
+          "after_guard_tier1_items": 0,
+          "after_guard_tier2_items": 0,
+          "after_guard_tier1_by_type": {},
+          "spurious_placeholders": 307,
+          "spurious_docs": 106,
+          "total_guard_masks": 263,
+          "new_guard_masks_vs_off": 263,
+          "docs_with_new_masks_vs_off": 75,
+          "adversarial_nonpii_clean": "143/150",
+          "by_slice_clean": {
+            "adversarial-nonpii": "143/150",
+            "fresh": "300/300",
+            "heldout-biz-es": "234/250",
+            "ood-unstructured-es-en": "141/200",
+            "round2-challenge": "160/160",
+            "round3-challenge": "141/180",
+            "round4-challenge": "154/180"
+          }
+        },
+        "0.60": {
+          "n": 1420,
+          "clean_proxy": 1280,
+          "clean_proxy_rate_pct": 90.14,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 65,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "blocked": 0,
+          "after_guard_tier1_items": 0,
+          "after_guard_tier2_items": 0,
+          "after_guard_tier1_by_type": {},
+          "spurious_placeholders": 297,
+          "spurious_docs": 99,
+          "total_guard_masks": 253,
+          "new_guard_masks_vs_off": 253,
+          "docs_with_new_masks_vs_off": 68,
+          "adversarial_nonpii_clean": "148/150",
+          "by_slice_clean": {
+            "adversarial-nonpii": "148/150",
+            "fresh": "300/300",
+            "heldout-biz-es": "234/250",
+            "ood-unstructured-es-en": "143/200",
+            "round2-challenge": "160/160",
+            "round3-challenge": "141/180",
+            "round4-challenge": "154/180"
+          }
+        },
+        "0.70": {
+          "n": 1420,
+          "clean_proxy": 1290,
+          "clean_proxy_rate_pct": 90.85,
+          "clean_wins_vs_off": 0,
+          "clean_losses_vs_off": 55,
+          "roundtrip_clean": 1415,
+          "roundtrip_clean_rate_pct": 99.65,
+          "blocked": 0,
+          "after_guard_tier1_items": 0,
+          "after_guard_tier2_items": 0,
+          "after_guard_tier1_by_type": {},
+          "spurious_placeholders": 287,
+          "spurious_docs": 89,
+          "total_guard_masks": 243,
+          "new_guard_masks_vs_off": 243,
+          "docs_with_new_masks_vs_off": 58,
+          "adversarial_nonpii_clean": "150/150",
+          "by_slice_clean": {
+            "adversarial-nonpii": "150/150",
+            "fresh": "300/300",
+            "heldout-biz-es": "234/250",
+            "ood-unstructured-es-en": "146/200",
+            "round2-challenge": "160/160",
+            "round3-challenge": "141/180",
+            "round4-challenge": "159/180"
+          }
+        }
+      }
+    }
+  },
+  "proxy_defaults": {
+    "enable_name_variants": true,
+    "enable_gliner_guard": false
+  },
+  "default_on_3seed_hf_job_verification": {
+    "job_id": "6b137e975f905d9800587da1",
+    "flavor": "cpu-upgrade",
+    "elapsed_s": 47.8,
+    "defaults_verified": {
+      "enable_name_variants": true,
+      "enable_gliner_guard": false
+    },
+    "published_baseline": {
+      "clean_proxy_rate_pct": 94.88,
+      "roundtrip_clean_rate_pct": 99.7,
+      "leaks_before_guard": 0,
+      "leaks_after_guard": 0,
+      "blocked": 0
+    },
+    "replayed_with_default_on": {
+      "clean_proxy_rate_pct": {
+        "mean": 94.88,
+        "std": 0.15
+      },
+      "roundtrip_clean_rate_pct": {
+        "mean": 99.7,
+        "std": 0.04
+      },
+      "leaks_before_guard_docs": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "leaks_after_guard_docs": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "leaks_before_guard_tier1_items": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "leaks_before_guard_tier2_items": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "leaks_after_guard_tier1_items": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "leaks_after_guard_tier2_items": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "blocked": {
+        "mean": 0,
+        "std": 0.0
+      },
+      "total_guard_masks": {
+        "mean": 0,
+        "std": 0.0
+      }
+    },
+    "matches_published": true
+  }
+}

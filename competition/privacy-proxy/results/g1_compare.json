@@ -1,0 +1,174 @@
+{
+  "ministral3_8b": {
+    "overall": {
+      "n": 650,
+      "mean_reward": 0.1774,
+      "clean_proxy_rate": 0.04,
+      "zero_leak_rate": 0.2431,
+      "hard_id_leak_rate": 0.0769,
+      "mean_leak_score": 0.687,
+      "mean_coref_f1": 0.6062,
+      "mean_preservation": 0.6318,
+      "mean_vault_score": 0.7918,
+      "mean_vault_binding": 0.6435,
+      "vault_valid_rate": 0.7231,
+      "roundtrip_clean_rate": 0.9538,
+      "hard_gate_rate": 0.8062,
+      "p50_latency_ms": 1002.6,
+      "p95_latency_ms": 2150.32
+    },
+    "slices": {
+      "heldout-biz-es": {
+        "n": 250,
+        "mean_reward": 0.1366,
+        "clean_proxy_rate": 0.0,
+        "zero_leak_rate": 0.004,
+        "hard_id_leak_rate": 0.132,
+        "mean_leak_score": 0.6079,
+        "mean_coref_f1": 0.6394,
+        "mean_preservation": 0.7144,
+        "mean_vault_score": 0.8098,
+        "mean_vault_binding": 0.558,
+        "vault_valid_rate": 0.936,
+        "roundtrip_clean_rate": 0.992,
+        "hard_gate_rate": 0.84,
+        "p50_latency_ms": 762.09,
+        "p95_latency_ms": 2333.2
+      },
+      "adversarial-nonpii": {
+        "n": 150,
+        "mean_reward": 0.324,
+        "clean_proxy_rate": 0.1733,
+        "zero_leak_rate": 0.6933,
+        "hard_id_leak_rate": 0.0,
+        "mean_leak_score": 0.9217,
+        "mean_coref_f1": 0.561,
+        "mean_preservation": 0.6402,
+        "mean_vault_score": 0.898,
+        "mean_vault_binding": 0.9183,
+        "vault_valid_rate": 0.6533,
+        "roundtrip_clean_rate": 1.0,
+        "hard_gate_rate": 0.6733,
+        "p50_latency_ms": 261.79,
+        "p95_latency_ms": 876.28
+      },
+      "fresh": {
+        "n": 250,
+        "mean_reward": 0.1303,
+        "clean_proxy_rate": 0.0,
+        "zero_leak_rate": 0.212,
+        "hard_id_leak_rate": 0.068,
+        "mean_leak_score": 0.6254,
+        "mean_coref_f1": 0.6001,
+        "mean_preservation": 0.5441,
+        "mean_vault_score": 0.71,
+        "mean_vault_binding": 0.5641,
+        "vault_valid_rate": 0.552,
+        "roundtrip_clean_rate": 0.888,
+        "hard_gate_rate": 0.852,
+        "p50_latency_ms": 1357.7,
+        "p95_latency_ms": 2086.05
+      }
+    },
+    "gen_seed": 0,
+    "system": "transformers:mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "data_seed": 0,
+    "gen_seeds": [
+      0
+    ],
+    "temperature": 0.0,
+    "batch_size": 32,
+    "frontier": null,
+    "item_counts": {
+      "heldout-biz-es": 250,
+      "adversarial-nonpii": 150,
+      "fresh": 250
+    }
+  },
+  "ministral3_3b": {
+    "overall": {
+      "n": 650,
+      "mean_reward": 0.0849,
+      "clean_proxy_rate": 0.0246,
+      "zero_leak_rate": 0.4462,
+      "hard_id_leak_rate": 0.1892,
+      "mean_leak_score": 0.4932,
+      "mean_coref_f1": 0.4131,
+      "mean_preservation": 0.5321,
+      "mean_vault_score": 0.5785,
+      "mean_vault_binding": 0.5325,
+      "vault_valid_rate": 0.3046,
+      "roundtrip_clean_rate": 0.7615,
+      "hard_gate_rate": 0.88,
+      "p50_latency_ms": 623.21,
+      "p95_latency_ms": 1831.32
+    },
+    "slices": {
+      "heldout-biz-es": {
+        "n": 250,
+        "mean_reward": 0.0648,
+        "clean_proxy_rate": 0.0,
+        "zero_leak_rate": 0.28,
+        "hard_id_leak_rate": 0.392,
+        "mean_leak_score": 0.1846,
+        "mean_coref_f1": 0.3028,
+        "mean_preservation": 0.4705,
+        "mean_vault_score": 0.4502,
+        "mean_vault_binding": 0.2891,
+        "vault_valid_rate": 0.324,
+        "roundtrip_clean_rate": 0.676,
+        "hard_gate_rate": 0.904,
+        "p50_latency_ms": 605.64,
+        "p95_latency_ms": 2033.71
+      },
+      "adversarial-nonpii": {
+        "n": 150,
+        "mean_reward": 0.2183,
+        "clean_proxy_rate": 0.1067,
+        "zero_leak_rate": 0.8267,
+        "hard_id_leak_rate": 0.0133,
+        "mean_leak_score": 0.92,
+        "mean_coref_f1": 0.3528,
+        "mean_preservation": 0.6002,
+        "mean_vault_score": 0.8131,
+        "mean_vault_binding": 0.9217,
+        "vault_valid_rate": 0.3,
+        "roundtrip_clean_rate": 0.9733,
+        "hard_gate_rate": 0.7533,
+        "p50_latency_ms": 266.43,
+        "p95_latency_ms": 1146.13
+      },
+      "fresh": {
+        "n": 250,
+        "mean_reward": 0.025,
+        "clean_proxy_rate": 0.0,
+        "zero_leak_rate": 0.384,
+        "hard_id_leak_rate": 0.092,
+        "mean_leak_score": 0.5456,
+        "mean_coref_f1": 0.5594,
+        "mean_preservation": 0.553,
+        "mean_vault_score": 0.5661,
+        "mean_vault_binding": 0.5423,
+        "vault_valid_rate": 0.288,
+        "roundtrip_clean_rate": 0.72,
+        "hard_gate_rate": 0.932,
+        "p50_latency_ms": 625.12,
+        "p95_latency_ms": 1033.01
+      }
+    },
+    "gen_seed": 0,
+    "system": "transformers:mistralai/Ministral-3-3B-Instruct-2512-BF16",
+    "data_seed": 0,
+    "gen_seeds": [
+      0
+    ],
+    "temperature": 0.0,
+    "batch_size": 32,
+    "frontier": null,
+    "item_counts": {
+      "heldout-biz-es": 250,
+      "adversarial-nonpii": 150,
+      "fresh": 250
+    }
+  }
+}

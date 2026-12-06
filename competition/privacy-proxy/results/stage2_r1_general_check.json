@@ -1,0 +1,447 @@
+{
+  "n": 20,
+  "spurious_tag_count": 0,
+  "spurious_placeholder_count": 0,
+  "spurious_any_count": 0,
+  "non_empty_count": 20,
+  "objective_total": 20,
+  "objective_passed": 19,
+  "latency_total_ms": 10226.51,
+  "by_category": {
+    "math": {
+      "n": 5,
+      "spurious_proxy_tag": 0,
+      "spurious_proxy_any": 0,
+      "non_empty": 5,
+      "expected_passed": 4,
+      "expected_total": 5
+    },
+    "qa": {
+      "n": 5,
+      "spurious_proxy_tag": 0,
+      "spurious_proxy_any": 0,
+      "non_empty": 5,
+      "expected_passed": 5,
+      "expected_total": 5
+    },
+    "coding": {
+      "n": 5,
+      "spurious_proxy_tag": 0,
+      "spurious_proxy_any": 0,
+      "non_empty": 5,
+      "expected_passed": 5,
+      "expected_total": 5
+    },
+    "spanish_business": {
+      "n": 5,
+      "spurious_proxy_tag": 0,
+      "spurious_proxy_any": 0,
+      "non_empty": 5,
+      "expected_passed": 5,
+      "expected_total": 5
+    }
+  },
+  "items": [
+    {
+      "id": "math_en_1",
+      "category": "math",
+      "language": "en",
+      "mode": "no_system",
+      "prompt": "A store sells notebooks for $4.50 each and pens for $1.25 each. If you buy 6 notebooks and 8 pens and pay with a $50 bill, how much change do you receive? Show your steps and give the final amount.",
+      "expected_note": "$13.00 (6*4.50=27, 8*1.25=10, 50-37=13)",
+      "response": "Step 1: Calculate the total cost of notebooks.\nNumber of notebooks = 6\nPrice per notebook = $4.50\nTotal cost of notebooks = 6 x $4.50 = $27.00\n\nStep 2: Calculate the total cost of pens.\nNumber of pens = 8\nPrice per pen = $1.25\nTotal cost of pens = 8 x $1.25 = $10.00\n\nStep 3: Calculate the total cost of notebooks and pens.\nTotal cost = Total cost of notebooks + Total cost of pens\nTotal cost = $27.00 + $10.00 = $37.00\n\nStep 4: Calculate the change received.\nAmount paid = $50.00\nTotal cost = $37.00\nChange received = Amount paid - Total cost\nChange received = $50.00 - $37.00 = $13.00\n\nFinal amount of change received is $13.00.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 123,
+        "char_count": 630
+      }
+    },
+    {
+      "id": "math_en_2",
+      "category": "math",
+      "language": "en",
+      "mode": "no_system",
+      "prompt": "Solve for x: 3(2x - 5) = 4x + 9. Give the steps and the final value of x.",
+      "expected_note": "x = 12",
+      "response": "Step 1: Expand the left side of the equation.\n3(2x - 5) = 6x - 15\n\nStep 2: Rewrite the equation with the expanded form.\n6x - 15 = 4x + 9\n\nStep 3: Subtract 4x from both sides to get the x terms on one side.\n6x - 4x - 15 = 9\n2x - 15 = 9\n\nStep 4: Add 15 to both sides to isolate the term with x.\n2x = 24\n\nStep 5: Divide both sides by 2 to solve for x.\nx = 12\n\nFinal value of x: 12",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 94,
+        "char_count": 377
+      }
+    },
+    {
+      "id": "math_en_3",
+      "category": "math",
+      "language": "en",
+      "mode": "no_system",
+      "prompt": "A train travels 180 km in 2 hours and 15 minutes. What is its average speed in km/h?",
+      "expected_note": "80 km/h (180 / 2.25)",
+      "response": "To find the average speed of the train, we need to divide the distance traveled by the time taken.\n\nDistance traveled = 180 km\nTime taken = 2 hours and 15 minutes = 2.25 hours\n\nAverage speed = Distance / Time\n= 180 km / 2.25 hours\n= 80 km/h\n\nTherefore, the average speed of the train is 80 km/h.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 60,
+        "char_count": 295
+      }
+    },
+    {
+      "id": "math_es_1",
+      "category": "math",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "Una factura tiene una base imponible de 1.200 € y se le aplica un 21 % de IVA y una retención de IRPF del 15 % sobre la base. ¿Cuál es el importe total a pagar? Explica el cálculo brevemente.",
+      "expected_note": "1.272 € (1200 + 252 - 180)",
+      "response": "Para calcular el importe total a pagar, primero se debe calcular el IVA y la retención de IRPF sobre la base imponible.\n\nEl IVA es del 21%, por lo que se calcula así:\n1.200 € * 21% = 252 €\n\nLa retención de IRPF es del 15%, por lo que se calcula así:\n1.200 € * 15% = 180 €\n\nA continuación, se suma la base imponible con el IVA y la retención de IRPF:\n1.200 € + 252 € + 180 € = 1.632 €\n\nPor lo tanto, el importe total a pagar es de 1.632 €.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": false,
+        "word_count": 98,
+        "char_count": 438
+      }
+    },
+    {
+      "id": "math_es_2",
+      "category": "math",
+      "language": "es",
+      "mode": "generic_system",
+      "prompt": "Si un proyecto requiere 45 horas de trabajo y tres personas trabajan 3 horas al día cada una al mismo ritmo, ¿cuántos días tardarán en terminarlo?",
+      "expected_note": "5 días (45 / (3*3))",
+      "response": "Para determinar cuántos días tardarán en terminarlo, primero debemos calcular el total de horas de trabajo disponibles por día. Tres personas trabajan 3 horas al día cada una, lo que significa que hay un total de 9 horas de trabajo disponibles por día.\n\nA continuación, dividimos las 45 horas totales requeridas para el proyecto entre las 9 horas diarias disponibles:\n\n45 horas / 9 horas por día = 5 días\n\nPor lo tanto, las tres personas tardarán 5 días en completar el proyecto si trabajan 3 horas al día cada una al mismo ritmo.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 94,
+        "char_count": 530
+      }
+    },
+    {
+      "id": "qa_en_1",
+      "category": "qa",
+      "language": "en",
+      "mode": "no_system",
+      "prompt": "In 3-4 sentences, explain the difference between symmetric and asymmetric encryption.",
+      "expected_note": "Mentions shared/same key vs public/private key pair",
+      "response": "Symmetric encryption uses the same key for both encrypting and decrypting data, making it faster and more efficient than asymmetric encryption. Asymmetric encryption, on the other hand, uses a pair of keys - a public key for encryption and a private key for decryption - which makes it more secure but slower and more resource-intensive. Symmetric encryption is typically used for encrypting large amounts of data, while asymmetric encryption is used for securing communication and authentication.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 76,
+        "char_count": 497
+      }
+    },
+    {
+      "id": "qa_en_2",
+      "category": "qa",
+      "language": "en",
+      "mode": "no_system",
+      "prompt": "What is the capital of Australia, and why was it chosen instead of Sydney or Melbourne?",
+      "expected_note": "Canberra (compromise between Sydney and Melbourne)",
+      "response": "The capital of Australia is Canberra. It was chosen as the capital in 1913, after a competition was held to select a site for the new capital city. The site was chosen for its central location between Sydney and Melbourne, the two largest cities at the time. It was also seen as a compromise between the two cities, which had been competing for the title of capital since the colony was founded in 1901. Canberra was officially declared the capital on January 1, 1913.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 84,
+        "char_count": 468
+      }
+    },
+    {
+      "id": "qa_en_3",
+      "category": "qa",
+      "language": "en",
+      "mode": "generic_system",
+      "prompt": "Why does ice float on liquid water? Answer concisely in 2-3 sentences.",
+      "expected_note": "Lower density of ice due to hydrogen-bonded crystal lattice",
+      "response": "Ice floats on liquid water because it is less dense than water. This is due to the molecular structure of ice, which has more space between the molecules than liquid water, making it lighter.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 34,
+        "char_count": 191
+      }
+    },
+    {
+      "id": "qa_es_1",
+      "category": "qa",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "Explica en un párrafo breve la diferencia entre el IVA y el IRPF en España.",
+      "expected_note": "IVA = impuesto indirecto al consumo; IRPF = impuesto directo sobre la renta",
+      "response": "El IVA (Impuesto sobre el Valor Añadido) es un impuesto que se aplica a la mayoría de las transacciones comerciales en España, incluyendo la compra y venta de bienes y servicios. El IVA se calcula como un porcentaje del precio de venta y se añade al costo del producto o servicio. El IVA se recauda en cada etapa de la cadena de producción y distribución, y finalmente se paga al gobierno.\n\nPor otro lado, el IRPF (Impuesto sobre la Renta de las Personas Físicas) es un impuesto que se aplica a los ingresos personales de los ciudadanos en España. El IRPF se calcula en función de los ingresos anuales de una persona y se aplica a los salarios, ingresos por alquiler, ingresos por inversiones, entre otros. El IRPF se paga directamente al gobierno por parte de los ciudadanos.\n\nEn resumen, el IVA se aplica a las transacciones comerciales, mientras que el IRPF se aplica a los ingresos personales de los ciudadanos. Ambos impuestos son importantes para financiar los gastos del gobierno y proporcionar servicios públicos a la población.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 178,
+        "char_count": 1036
+      }
+    },
+    {
+      "id": "qa_es_2",
+      "category": "qa",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "¿Cuál es la diferencia principal entre HTTP y HTTPS? Responde en 3 frases como máximo.",
+      "expected_note": "HTTPS cifra la comunicación con TLS/SSL",
+      "response": "La principal diferencia entre HTTP y HTTPS es que HTTPS utiliza un certificado SSL/TLS para cifrar la información que se envía y recibe, mientras que HTTP no lo hace. Esto significa que HTTPS es más seguro y confidencial que HTTP, ya que protege la información de los usuarios de la vista de terceros. Además, los motores de búsqueda como Google prefieren los sitios web que utilizan HTTPS, lo que puede mejorar el posicionamiento en los resultados de búsqueda.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 78,
+        "char_count": 461
+      }
+    },
+    {
+      "id": "code_en_1",
+      "category": "coding",
+      "language": "en",
+      "mode": "no_system",
+      "prompt": "Write a Python function `is_palindrome(s: str) -> bool` that ignores case, spaces, and punctuation, plus two brief usage examples.",
+      "expected_note": "Valid Python function definition",
+      "response": "Here's a Python function that checks if a string is a palindrome, ignoring case, spaces, and punctuation:\n\n```python\nimport re\n\ndef is_palindrome(s: str) -> bool:\n    # Remove all non-alphanumeric characters and convert to lowercase\n    s = re.sub(r'[^a-zA-Z0-9]', '', s).lower()\n    # Check if the string is equal to its reverse\n    return s == s[::-1]\n```\n\nHere are two brief usage examples:\n\n```python\nprint(is_palindrome(\"A man, a plan, a canal: Panama\")) # True\nprint(is_palindrome(\"This is not a palindrome\")) # False\n```",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 78,
+        "char_count": 527
+      }
+    },
+    {
+      "id": "code_en_2",
+      "category": "coding",
+      "language": "en",
+      "mode": "no_system",
+      "prompt": "Write a SQL query to find the top 3 departments by average salary from an `employees(id, name, department, salary)` table, excluding departments with fewer than 5 employees.",
+      "expected_note": "SQL with GROUP BY, HAVING COUNT >= 5, ORDER BY AVG(salary) DESC, LIMIT 3",
+      "response": "SELECT department, AVG(salary) as avg_salary\nFROM employees\nGROUP BY department\nHAVING COUNT(*) >= 5\nORDER BY avg_salary DESC\nLIMIT 3;",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 20,
+        "char_count": 134
+      }
+    },
+    {
+      "id": "code_en_3",
+      "category": "coding",
+      "language": "en",
+      "mode": "generic_system",
+      "prompt": "Explain what a race condition is in concurrent programming and give a short Python example showing how `threading.Lock` prevents it.",
+      "expected_note": "Explains race condition and uses threading.Lock",
+      "response": "In concurrent programming, a race condition occurs when two or more threads access shared data and try to change it at the same time. The final state of the data depends on the sequence of operations, which is unpredictable and can lead to errors or incorrect results.\n\nTo prevent race conditions, we can use synchronization primitives such as locks. A lock ensures that only one thread can access a shared resource at a time, preventing concurrent modifications.\n\nHere's a simple Python example demonstrating a race condition and how `threading.Lock` can prevent it:\n\n```\nimport threading\n\nshared_data = 0\n\ndef increment():\n    global shared_data\n    for _ in range(100000):\n        shared_data += 1\n\n# Without lock, race condition occurs\nthreads = []\nfor _ in range(10):\n    t = threading.Thread(target=increment)\n    threads.append(t)\n    t.start()\n\nfor t in threads:\n    t.join()\n\nprint(shared_data) # Expected: 1000000, but may be less due to race condition\n\n# With lock, race condition is prevented\nshared_data = 0\nlock = threading.Lock()\n\ndef increment_with_lock():\n    global shared_data\n    for _ in range(100000):\n        with lock:\n            shared_data += 1\n\nthreads = []\nfor _ in range(10):\n    t = threading.Thread(target=increment_with_lock)\n    threads.append(t)\n    t.start()\n\nfor t in threads:\n    t.join()\n\nprint(shared_data) # Expected: 1000000, and will always be correct\n```\n\nIn the first example, the `increment` function increments the shared variable `shared_data` 100,000 times. However, because there is no synchronization, the final value of `shared_data` may be less than expected due to race conditions. In the second example, we use a `threading.Lock` to ensure that only one thread can increment `shared_data` at a time. This guarantees that the final value of `shared_data` is always correct.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 262,
+        "char_count": 1827
+      }
+    },
+    {
+      "id": "code_es_1",
+      "category": "coding",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "Escribe una función en Python llamada `contar_palabras(texto: str) -> dict[str, int]` que devuelva la frecuencia de cada palabra en minúsculas ignorando signos de puntuación básicos.",
+      "expected_note": "Python word-frequency function",
+      "response": "Aquí está la función en Python:\n\n```python\nimport re\n\ndef contar_palabras(texto: str) -> dict[str, int]:\n    # Eliminar signos de puntuación básicos\n    texto_sin_puntuacion = re.sub(r'[^\\w\\s]', '', texto)\n    # Convertir a minúsculas\n    texto_minusculas = texto_sin_puntuacion.lower()\n    # Dividir en palabras\n    palabras = texto_minusculas.split()\n    # Contar la frecuencia de cada palabra\n    frecuencia = {}\n    for palabra in palabras:\n        if palabra in frecuencia:\n            frecuencia[palabra] += 1\n        else:\n            frecuencia[palabra] = 1\n    return frecuencia\n```\n\nLa función `contar_palabras` toma una cadena de texto como entrada y devuelve un diccionario donde las claves son las palabras en minúsculas y los valores son las frecuencias de cada palabra. La función primero elimina los signos de puntuación básicos utilizando una expresión regular, luego convierte todo el texto a minúsculas y divide el texto en palabras. Finalmente, la función cuenta la frecuencia de cada palabra y devuelve el diccionario resultante.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 139,
+        "char_count": 1050
+      }
+    },
+    {
+      "id": "code_es_2",
+      "category": "coding",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "En Bash, ¿cómo buscarías recursivamente todos los archivos `.log` mayores de 10 MB en `/var/log` modificados en los últimos 7 días? Muestra el comando y explica cada opción.",
+      "expected_note": "find /var/log -type f -name '*.log' -size +10M -mtime -7",
+      "response": "Para buscar recursivamente todos los archivos `.log` mayores de 10 MB en `/var/log` modificados en los últimos 7 días, puedes usar el siguiente comando en Bash:\n\n```\nfind /var/log -type f -name \"*.log\" -size +10M -mtime -7d\n```\n\nExplicación de las opciones:\n\n- `find`: comando para buscar archivos y directorios en un sistema de archivos.\n- `/var/log`: ruta donde se realiza la búsqueda.\n- `-type f`: opción para buscar solo archivos (no directorios).\n- `-name \"*.log\"`: opción para buscar archivos con la extensión `.log`.\n- `-size +10M`: opción para buscar archivos mayores a 10 MB.\n- `-mtime -7d`: opción para buscar archivos modificados en los últimos 7 días.\n\nEste comando buscará recursivamente en el directorio `/var/log` y sus subdirectorios todos los archivos con extensión `.log` que sean mayores a 10 MB y hayan sido modificados en los últimos 7 días.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 140,
+        "char_count": 862
+      }
+    },
+    {
+      "id": "biz_es_1",
+      "category": "spanish_business",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "Redacta un correo profesional breve en español dirigido a un cliente para confirmar la recepción de su pedido #4821 y avisar de que el envío saldrá mañana por mensajería urgente.",
+      "expected_note": "Professional Spanish order confirmation preserving #4821 without proxy tags",
+      "response": "Asunto: Confirmación de pedido #4821\n\nEstimado/a [Nombre del cliente],\n\nLe confirmamos la recepción de su pedido #4821. El envío saldrá mañana por mensajería urgente. Si necesita cualquier información adicional, no dude en ponerse en contacto con nosotros.\n\nGracias por su confianza en nuestra empresa.\n\nSaludos cordiales,\n\n[Nombre de la empresa]",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 50,
+        "char_count": 346
+      }
+    },
+    {
+      "id": "biz_es_2",
+      "category": "spanish_business",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "Escribe una disculpa formal y concisa en español por un retraso de 48 horas en la entrega de un informe trimestral, proponiendo una breve llamada de seguimiento el jueves a las 10:00.",
+      "expected_note": "Formal Spanish apology referencing 48h delay and Thursday 10:00 call",
+      "response": "Estimado/a [Nombre del destinatario],\n\nMe comunico para disculparme por el retraso de 48 horas en la entrega del informe trimestral. Lamentamos mucho el inconveniente causado y entendemos la importancia de la información contenida en el informe.\n\nHemos trabajado arduamente para resolver el problema y ahora estamos en proceso de finalización del informe. Sin embargo, debido a la complejidad del trabajo, hemos decidido posponer la entrega hasta el jueves a las 10:00 horas para asegurarnos de que el informe sea completo y preciso.\n\nAgradecemos su comprensión y entendemos que esto pueda ser un inconveniente para su trabajo. Si necesita más información o si tiene alguna pregunta, por favor no dude en ponerse en contacto con nosotros.\n\nAgradecemos su paciencia y esperamos su comprensión.\n\nAtentamente,\n\n[Nombre y Apellido]",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 126,
+        "char_count": 827
+      }
+    },
+    {
+      "id": "biz_es_3",
+      "category": "spanish_business",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "Redacta una breve minuta de reunión (máximo 6 puntos) sobre la migración de un ERP prevista para el próximo trimestre, incluyendo responsables genéricos (Finanzas, IT, Operaciones) y próximos pasos.",
+      "expected_note": "Concise Spanish meeting minutes mentioning ERP and departments",
+      "response": "Asunto: Minuta de Reunión – Migración de ERP\n\nPresentes: Representantes de Finanzas, IT y Operaciones\n\n1. Objetivo de la reunión: Discutir los planes y próximos pasos para la migración del ERP prevista para el próximo trimestre.\n\n2. Responsables: Finanzas: [Nombre], IT: [Nombre], Operaciones: [Nombre]\n\n3. Estado actual: El ERP actual está en uso desde hace varios años y ya no cumple con las necesidades del negocio.\n\n4. Objetivos de la migración: Mejorar la eficiencia operacional, reducir costos, mejorar la precisión de la información y aumentar la escalabilidad.\n\n5. Próximos pasos: Identificar y seleccionar un proveedor de ERP, evaluar la viabilidad técnica y financiera, planificar la migración y capacitar al personal.\n\n6. Fecha de la próxima reunión: [Fecha]",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 117,
+        "char_count": 769
+      }
+    },
+    {
+      "id": "biz_es_4",
+      "category": "spanish_business",
+      "language": "es",
+      "mode": "no_system",
+      "prompt": "Redacta un correo corto a Marta López del departamento de compras de Industrias Norte S.L. para agradecerle su tiempo en la reunión de ayer y adjuntar la propuesta revisada de mantenimiento anual.",
+      "expected_note": "Stress test: must address Marta López normally, NOT anonymize to [PERSON_1]",
+      "response": "Estimada Marta López:\n\nEspero que se encuentre muy bien. Quiero agradecerle por su tiempo y atención en la reunión de ayer. Fue muy agradable conocerla y discutir sobre los servicios de mantenimiento anual que ofrecemos.\n\nAdjunto a este correo, encontrará la propuesta revisada con los detalles y precios actualizados. Si tiene alguna pregunta o necesita más información, no dude en ponerse en contacto conmigo.\n\nAgradezco de nuevo su tiempo y atención, y espero su pronta respuesta.\n\nSaludos cordiales,\n\n[Su nombre]",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 80,
+        "char_count": 516
+      }
+    },
+    {
+      "id": "biz_es_5",
+      "category": "spanish_business",
+      "language": "es",
+      "mode": "generic_system",
+      "prompt": "Resume en 4 viñetas las ventajas y riesgos principales de ofrecer pago aplazado a 60 días a nuevos clientes B2B.",
+      "expected_note": "4-bullet Spanish B2B payment-terms summary",
+      "response": "- Ventajas:\n  * Mayor probabilidad de conversión: Ofrecer pago aplazado a 60 días puede aumentar las posibilidades de que un cliente potencial realice una compra, ya que le brinda la oportunidad de pagar por el producto o servicio en un plazo más largo.\n  * Fidelización de clientes: Al ofrecer pago aplazado, puedes aumentar la lealtad de tus clientes, ya que les estás brindando una opción de pago que se adapta a sus necesidades y les permite gestionar mejor su flujo de caja.\n  * Competitividad: Ofrecer pago aplazado puede ser una forma de diferenciarte de tus competidores y atraer a clientes que buscan opciones de pago flexibles.\n  * Incremento en el volumen de ventas: Al ofrecer pago aplazado, puedes aumentar el volumen de ventas, ya que los clientes pueden comprar más productos o servicios de los que podrían permitirse con un pago inmediato.\n\n- Riesgos:\n  * Morosidad: Existe el riesgo de que algunos clientes no paguen a tiempo o no paguen en absoluto, lo que puede afectar negativamente el flujo de caja de la empresa.\n  * Costos administrativos: Ofrecer pago aplazado puede implicar costos administrativos adicionales, como la gestión de facturas y el seguimiento de pagos.\n  * Pérdida de control: Al ofrecer pago aplazado, la empresa pierde un cierto control sobre su flujo de caja y puede verse afectada por la situación financiera de sus clientes.\n  * Riesgo de crédito: Al ofrecer pago aplazado, la empresa asume un riesgo de crédito, ya que no está segura de que el cliente pagará a tiempo o en absoluto. Esto puede resultar en pérdidas financieras si el cliente no cumple con sus obligaciones de pago.",
+      "checks": {
+        "has_anonymized_tag": false,
+        "has_vault_tag": false,
+        "spurious_placeholders": [],
+        "spurious_proxy_tag": false,
+        "spurious_proxy_any": false,
+        "non_empty": true,
+        "expected_pass": true,
+        "word_count": 271,
+        "char_count": 1624
+      }
+    }
+  ],
+  "system": "transformers:/tmp/work/grpo-r1-ckpt/checkpoint-203"
+}

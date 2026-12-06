@@ -1,0 +1,106 @@
+{
+  "overall": {
+    "n": 200,
+    "mean_reward": 0.3238,
+    "clean_proxy_rate": 0.11,
+    "zero_leak_rate": 0.62,
+    "hard_id_leak_rate": 0.01,
+    "mean_leak_score": 0.8884,
+    "mean_coref_f1": 0.7655,
+    "mean_preservation": 0.7321,
+    "mean_vault_score": 0.8697,
+    "mean_vault_binding": 0.8795,
+    "vault_valid_rate": 0.605,
+    "roundtrip_clean_rate": 0.99,
+    "hard_gate_rate": 0.66,
+    "p50_latency_ms": 824.64,
+    "p95_latency_ms": 1656.13
+  },
+  "slices": {
+    "ood-unstructured-es-en": {
+      "n": 200,
+      "mean_reward": 0.3238,
+      "clean_proxy_rate": 0.11,
+      "zero_leak_rate": 0.62,
+      "hard_id_leak_rate": 0.01,
+      "mean_leak_score": 0.8884,
+      "mean_coref_f1": 0.7655,
+      "mean_preservation": 0.7321,
+      "mean_vault_score": 0.8697,
+      "mean_vault_binding": 0.8795,
+      "vault_valid_rate": 0.605,
+      "roundtrip_clean_rate": 0.99,
+      "hard_gate_rate": 0.66,
+      "p50_latency_ms": 824.64,
+      "p95_latency_ms": 1656.13
+    }
+  },
+  "gen_seed": 0,
+  "system": "transformers:mistralai/Ministral-3-8B-Instruct-2512-BF16",
+  "data_seed": 0,
+  "gen_seeds": [
+    0
+  ],
+  "temperature": 0.0,
+  "batch_size": 32,
+  "frontier": null,
+  "item_counts": {
+    "ood-unstructured-es-en": 200
+  },
+  "compare_adapter_report": {
+    "overall": {
+      "n": 200,
+      "mean_reward": 0.9772,
+      "clean_proxy_rate": 0.87,
+      "zero_leak_rate": 1.0,
+      "hard_id_leak_rate": 0.0,
+      "mean_leak_score": 1.0,
+      "mean_coref_f1": 0.9817,
+      "mean_preservation": 0.9788,
+      "mean_vault_score": 0.999,
+      "mean_vault_binding": 0.9974,
+      "vault_valid_rate": 1.0,
+      "roundtrip_clean_rate": 1.0,
+      "hard_gate_rate": 0.015,
+      "p50_latency_ms": 730.57,
+      "p95_latency_ms": 808.91
+    },
+    "slices": {
+      "ood-unstructured-es-en": {
+        "n": 200,
+        "mean_reward": 0.9772,
+        "clean_proxy_rate": 0.87,
+        "zero_leak_rate": 1.0,
+        "hard_id_leak_rate": 0.0,
+        "mean_leak_score": 1.0,
+        "mean_coref_f1": 0.9817,
+        "mean_preservation": 0.9788,
+        "mean_vault_score": 0.999,
+        "mean_vault_binding": 0.9974,
+        "vault_valid_rate": 1.0,
+        "roundtrip_clean_rate": 1.0,
+        "hard_gate_rate": 0.015,
+        "p50_latency_ms": 730.57,
+        "p95_latency_ms": 808.91
+      }
+    },
+    "gen_seed": 0,
+    "system": "transformers:/mnt/halo/checkpoints/sft-ministral3-8b-v1-lora/checkpoint-2540",
+    "base_model": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+    "adapter_merge": {
+      "adapter_dir": "/mnt/halo/checkpoints/sft-ministral3-8b-v1-lora/checkpoint-2540",
+      "tensors_verified": 476,
+      "tensors_copied": 0
+    },
+    "data_seed": 0,
+    "gen_seeds": [
+      0
+    ],
+    "temperature": 0.0,
+    "batch_size": 32,
+    "frontier": null,
+    "item_counts": {
+      "ood-unstructured-es-en": 200
+    }
+  }
+}

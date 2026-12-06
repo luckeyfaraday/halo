@@ -1,0 +1,104 @@
+{
+  "Galerna Anon 1.0 8B (R5-s2)": {
+    "linking_eval_pipeline": {
+      "honorific_surname_linking": {
+        "entities": 1510,
+        "linked": 1507,
+        "split": 2,
+        "missed": 1,
+        "blocked": 0,
+        "rate_pct": 99.8
+      },
+      "nickname_short_form_linking": {
+        "entities": 63,
+        "linked": 63,
+        "split": 0,
+        "missed": 0,
+        "blocked": 0,
+        "rate_pct": 100.0
+      },
+      "shared_surname_separation": {
+        "pairs": 46,
+        "kept_separate": 46,
+        "merged_collision": 0,
+        "missed": 0,
+        "blocked": 0,
+        "rate_pct": 100.0
+      },
+      "overall_coref": {
+        "non_blocked_pii_docs": 1213,
+        "mean_coref_recall_pct": 99.56,
+        "total_coref_collisions": 3,
+        "docs_with_collision": 3
+      }
+    }
+  },
+  "Base Ministral 3 8B (0-shot, 3 seeds)": {
+    "linking_eval_pipeline": {
+      "honorific_surname_linking": {
+        "entities": 1510,
+        "linked": 498,
+        "split": 92,
+        "missed": 62,
+        "blocked": 858,
+        "rate_pct": 32.98
+      },
+      "nickname_short_form_linking": {
+        "entities": 63,
+        "linked": 4,
+        "split": 0,
+        "missed": 2,
+        "blocked": 57,
+        "rate_pct": 6.35
+      },
+      "shared_surname_separation": {
+        "pairs": 46,
+        "kept_separate": 32,
+        "merged_collision": 8,
+        "missed": 0,
+        "blocked": 6,
+        "rate_pct": 69.57
+      },
+      "overall_coref": {
+        "non_blocked_pii_docs": 603,
+        "mean_coref_recall_pct": 88.25,
+        "total_coref_collisions": 28,
+        "docs_with_collision": 20
+      }
+    }
+  },
+  "Base Ministral 3 8B (5-shot, 1 seed)": {
+    "linking_eval_pipeline": {
+      "honorific_surname_linking": {
+        "entities": 1510,
+        "linked": 501,
+        "split": 25,
+        "missed": 88,
+        "blocked": 896,
+        "rate_pct": 33.18
+      },
+      "nickname_short_form_linking": {
+        "entities": 63,
+        "linked": 4,
+        "split": 0,
+        "missed": 1,
+        "blocked": 58,
+        "rate_pct": 6.35
+      },
+      "shared_surname_separation": {
+        "pairs": 46,
+        "kept_separate": 42,
+        "merged_collision": 0,
+        "missed": 0,
+        "blocked": 4,
+        "rate_pct": 91.3
+      },
+      "overall_coref": {
+        "non_blocked_pii_docs": 611,
+        "mean_coref_recall_pct": 92.27,
+        "total_coref_collisions": 9,
+        "docs_with_collision": 8
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+# Offline GRPO (LoRA) — Ministral 3 8B on scored privacy-proxy rollouts (1x H100 / Modal).
+# Follows Halo 1.3.0 examples/grpo/offline/ministral3/offline-grpo-ministral3-8b-gsm8k.yaml and
+# agent-docs/training-methods/grpo/offline.md.
+# Dataset rows use Halo 1.3.0 exact conversational schema produced by reward/score_rollouts.py:
+#   {"prompt": [{"role": "system", ...}, {"role": "user", ...}],
+#    "completions": [[{"role": "assistant", "content": "..."}], ...],
+#    "rewards": [1.0, 0.25, ...]}
+# Note: Ministral 3 sets llama_4_scaling_beta=0.1 (attention_reads_row_positions), so Halo routes
+# through the chunked per-row scorer; keep per_device_train_batch_size: 1 and verify with a
+# 20-step G3a smoke before full Round 1.
+# Launch: whitehalo launch grpo/offline competition/privacy-proxy/configs/offline_grpo_ministral3_8b.yaml -n 1
+
+# --- Model ---
+# Override to merged SFT checkpoint path on Modal volume for Round 1 / Round 2.
+model_name_or_path: mistralai/Ministral-3-8B-Instruct-2512-BF16
+use_liger_kernel: false               # Liger has no applier for Mistral3ForConditionalGeneration
+
+# --- Dataset ---
+dataset:
+- galerna/privacy-proxy-grpo@train
+test_size: 0.05
+
+# --- Offline GRPO Hyperparameters ---
+loss_type: dapo                       # step-wide token mean weighted 1/group_size
+advantage_method: quantile_norm
+initial_min_log_prob: -0.5            # ramps linearly to min_log_prob (-3.0)
+min_log_prob: -3.0
+kl_beta: 0.0
+drop_degenerate_groups: true
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+
+# --- Sequence Lengths ---
+max_prompt_length: 1536
+max_completion_length: 2560
+
+# --- Output ---
+output_dir: checkpoints/offline-grpo-ministral3-8b-privacy-proxy
+save_strategy: steps
+save_steps: 100
+eval_strategy: steps
+eval_steps: 50
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+
+# --- Generation Callback ---
+num_eval_examples: 10
+
+# --- Data ---
+dataloader_num_workers: 2
+remove_unused_columns: false
+dataloader_drop_last: true
+
+# --- PEFT (LoRA on language_model projections only) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'

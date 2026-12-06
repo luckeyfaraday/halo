@@ -1,0 +1,73 @@
+{
+  "shingle_k": 13,
+  "train_count": 2400,
+  "train_gold_failures": 0,
+  "splits": {
+    "heldout-biz-es": {
+      "count": 250,
+      "gold_failures": 0,
+      "shingle_overlaps": 0,
+      "exact_doc_overlaps": 0,
+      "normalized_doc_overlaps": 0,
+      "hard_id_overlaps": 0,
+      "hard_id_samples": [],
+      "person_canonical_overlaps": 61,
+      "company_canonical_overlaps": 56,
+      "shared_cities_info_only": 30,
+      "name_pool_enforced": false,
+      "contaminated": false
+    },
+    "adversarial-nonpii": {
+      "count": 150,
+      "gold_failures": 0,
+      "shingle_overlaps": 0,
+      "exact_doc_overlaps": 0,
+      "normalized_doc_overlaps": 0,
+      "hard_id_overlaps": 0,
+      "hard_id_samples": [],
+      "person_canonical_overlaps": 5,
+      "company_canonical_overlaps": 0,
+      "shared_cities_info_only": 0,
+      "name_pool_enforced": false,
+      "contaminated": false
+    },
+    "fresh": {
+      "count": 300,
+      "gold_failures": 0,
+      "shingle_overlaps": 0,
+      "exact_doc_overlaps": 0,
+      "normalized_doc_overlaps": 0,
+      "hard_id_overlaps": 0,
+      "hard_id_samples": [],
+      "person_canonical_overlaps": 0,
+      "company_canonical_overlaps": 0,
+      "shared_cities_info_only": 7,
+      "name_pool_enforced": true,
+      "contaminated": false
+    },
+    "ood-unstructured-es-en": {
+      "count": 200,
+      "gold_failures": 0,
+      "shingle_overlaps": 0,
+      "exact_doc_overlaps": 0,
+      "normalized_doc_overlaps": 0,
+      "hard_id_overlaps": 0,
+      "hard_id_samples": [],
+      "person_canonical_overlaps": 0,
+      "company_canonical_overlaps": 0,
+      "shared_cities_info_only": 0,
+      "name_pool_enforced": false,
+      "contaminated": false
+    }
+  },
+  "contaminated": false,
+  "train_files": [
+    "~/halo-comp/data/v1/grpo_prompts_v1.jsonl"
+  ],
+  "eval_files": [
+    "~/halo-comp/data/v1/heldout-biz-es.jsonl",
+    "~/halo-comp/data/v1/adversarial-nonpii.jsonl",
+    "~/halo-comp/data/v1/fresh.jsonl",
+    "~/halo-comp/data/v1/ood-unstructured-es-en.jsonl"
+  ]
+}

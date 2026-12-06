@@ -1,0 +1,40 @@
+{
+  "sampler_stats": {
+    "backend": "vllm",
+    "config_format": "hf",
+    "max_model_len": 8192,
+    "n_prompts": 2400,
+    "n_samples": 8,
+    "total_completions": 19200,
+    "total_completion_tokens": 18195065,
+    "load_s": 294.3,
+    "gen_s": 3282.57,
+    "prompts_per_min": 43.87,
+    "completions_per_min": 350.94,
+    "tok_per_s": 5542.9,
+    "bos_verified": true,
+    "install_s": 33.02
+  },
+  "score_stats": {
+    "input_groups": 2400,
+    "kept_groups": 214,
+    "dropped_tie_groups": 2186,
+    "missing_gold_ids": 0,
+    "total_completions": 19200,
+    "mean_reward": 0.9766,
+    "clean_proxy_rate": 0.8193,
+    "breakdowns_sidecar": "/tmp/work/upload/r1_scored.breakdowns.jsonl",
+    "tie_drop_rate": 0.9108,
+    "mean_kept_group_reward_std": 0.0472,
+    "median_kept_group_reward_std": 0.01
+  },
+  "prompt_selection": {
+    "n_prompts": 2400,
+    "by_bucket": {
+      "unstructured_messy_es_en_mixed": 1000,
+      "comma_inverted_names_coref": 450,
+      "adversarial_nonpii_retention": 350,
+      "dense_ocr_multiparty_structured": 600
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "shingle_k": 13,
+  "train_count": 47424,
+  "train_gold_failures": null,
+  "splits": {
+    "ood-unstructured-es-en": {
+      "count": 200,
+      "gold_failures": null,
+      "shingle_overlaps": 0,
+      "exact_doc_overlaps": 0,
+      "normalized_doc_overlaps": 0,
+      "hard_id_overlaps": 0,
+      "hard_id_samples": [],
+      "person_canonical_overlaps": 0,
+      "company_canonical_overlaps": 0,
+      "shared_cities_info_only": 0,
+      "name_pool_enforced": true,
+      "contaminated": false
+    }
+  },
+  "contaminated": false,
+  "train_files": [
+    "~/halo-comp/data/v1/sft_train_merged.jsonl",
+    "~/halo-comp/data/v1/train.jsonl",
+    "~/halo-comp/data/v1/train-adversarial.jsonl",
+    "~/halo-comp/data/v1/unstructured_claude_c1.jsonl",
+    "~/halo-comp/data/v1/unstructured_claude_c2.jsonl",
+    "~/halo-comp/data/v1/unstructured_claude_c3.jsonl",
+    "~/halo-comp/data/v1/unstructured_codex_s1.jsonl",
+    "~/halo-comp/data/v1/unstructured_codex_s2.jsonl",
+    "~/halo-comp/data/v1/unstructured_codex_s3.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_pilot.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_s1.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_s2.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_s3.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_s4.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_s5.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_s6.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_s7.jsonl",
+    "~/halo-comp/data/v1/unstructured_nebius_ds41flash_s8.jsonl",
+    "~/halo-comp/data/v1/heldout-biz-es.jsonl",
+    "~/halo-comp/data/v1/adversarial-nonpii.jsonl",
+    "~/halo-comp/data/v1/fresh.jsonl"
+  ],
+  "eval_files": [
+    "~/halo-comp/data/v1/ood-unstructured-es-en.jsonl"
+  ]
+}

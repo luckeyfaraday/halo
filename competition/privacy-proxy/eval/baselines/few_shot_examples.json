@@ -1,0 +1,42 @@
+[
+  {
+    "id": "r5-train-nicknames_diminutives-0001",
+    "split": "train",
+    "grpo_bucket": "nicknames_diminutives",
+    "language": "es",
+    "source_text": "Resume este mensaje de cliente e indica qué documentos hay que pedir:\n\nAsunto: Consulta laboral — Dani\n\nBuenas tardes,\nMe comenta Pepe que Daniel Medina Ceballos (todos le llaman Dani) todavía no ha recibido la liquidación de Tejidos Bidasoa S.L.. En la nómina figura su DNI 20685298-H y una retención de 28.122,35 EUR. Pepe puede acercar los papeles mañana a la oficina de la AEAT o enviarlos desde dani.medina@correo-ejemplo.es.\nUn saludo,\nJosé Cárdenas Montoya\n",
+    "gold_output": "<anonymized>\nResume este mensaje de cliente e indica qué documentos hay que pedir:\n\nAsunto: Consulta laboral — [PERSON_1]\n\nBuenas tardes,\nMe comenta [PERSON_2] que [PERSON_1] (todos le llaman [PERSON_1]) todavía no ha recibido la liquidación de [COMPANY_1]. En la nómina figura su DNI [TAX_ID_1] y una retención de 28.122,35 EUR. [PERSON_2] puede acercar los papeles mañana a la oficina de la AEAT o enviarlos desde [EMAIL_1].\nUn saludo,\n[PERSON_2]\n\n</anonymized>\n<vault>\n{\n  \"[PERSON_1]\": {\n    \"canonical\": \"Daniel Medina Ceballos\",\n    \"aliases\": [\n      \"Dani\",\n      \"Daniel Medina Ceballos\"\n    ],\n    \"type\": \"PERSON\",\n    \"gender\": \"M\",\n    \"number\": \"SG\"\n  },\n  \"[PERSON_2]\": {\n    \"canonical\": \"José Cárdenas Montoya\",\n    \"aliases\": [\n      \"Pepe\",\n      \"José Cárdenas Montoya\"\n    ],\n    \"type\": \"PERSON\",\n    \"gender\": \"M\",\n    \"number\": \"SG\"\n  },\n  \"[COMPANY_1]\": {\n    \"canonical\": \"Tejidos Bidasoa S.L.\",\n    \"aliases\": [\n      \"Tejidos Bidasoa S.L.\"\n    ],\n    \"type\": \"COMPANY\"\n  },\n  \"[TAX_ID_1]\": {\n    \"canonical\": \"20685298-H\",\n    \"aliases\": [\n      \"20685298-H\"\n    ],\n    \"type\": \"TAX_ID\"\n  },\n  \"[EMAIL_1]\": {\n    \"canonical\": \"dani.medina@correo-ejemplo.es\",\n    \"aliases\": [\n      \"dani.medina@correo-ejemplo.es\"\n    ],\n    \"type\": \"EMAIL\"\n  }\n}\n</vault>"
+  },
+  {
+    "id": "r5-replay-r3-title_then_full-16000",
+    "split": "train",
+    "grpo_bucket": "title_then_full",
+    "language": "en",
+    "source_text": "Draft a short reply confirming the appointment:\n\nSubject: inspection visit\n\nHello, Ms. Lara asked us to bring the visit forward to Thursday. Ms. Tapia cannot attend, so Esteban Espinosa Benavides will join from the Envases Arlanza warehouse.\nPlease confirm the time and access to dock 3.\n\nBest regards,\nYolanda Lara Carvajal\nEnvases Arlanza S.A.\ny.lara@envasesarlanza.eu · 699159224\n",
+    "gold_output": "<anonymized>\nDraft a short reply confirming the appointment:\n\nSubject: inspection visit\n\nHello, [PERSON_1] asked us to bring the visit forward to Thursday. [PERSON_2] cannot attend, so [PERSON_3] will join from the [COMPANY_1] warehouse.\nPlease confirm the time and access to dock 3.\n\nBest regards,\n[PERSON_1]\n[COMPANY_1]\n[EMAIL_1] · [PHONE_1]\n\n</anonymized>\n<vault>\n{\n  \"[PERSON_1]\": {\n    \"canonical\": \"Yolanda Lara Carvajal\",\n    \"aliases\": [\n      \"Ms. Lara\",\n      \"Yolanda Lara Carvajal\"\n    ],\n    \"type\": \"PERSON\",\n    \"gender\": \"F\",\n    \"number\": \"SG\"\n  },\n  \"[PERSON_2]\": {\n    \"canonical\": \"Ms. Tapia\",\n    \"aliases\": [\n      \"Ms. Tapia\"\n    ],\n    \"type\": \"PERSON\",\n    \"gender\": \"F\",\n    \"number\": \"SG\"\n  },\n  \"[PERSON_3]\": {\n    \"canonical\": \"Esteban Espinosa Benavides\",\n    \"aliases\": [\n      \"Esteban Espinosa Benavides\"\n    ],\n    \"type\": \"PERSON\",\n    \"gender\": \"M\",\n    \"number\": \"SG\"\n  },\n  \"[COMPANY_1]\": {\n    \"canonical\": \"Envases Arlanza S.A.\",\n    \"aliases\": [\n      \"Envases Arlanza\",\n      \"Envases Arlanza S.A.\"\n    ],\n    \"type\": \"COMPANY\"\n  },\n  \"[EMAIL_1]\": {\n    \"canonical\": \"y.lara@envasesarlanza.eu\",\n    \"aliases\": [\n      \"y.lara@envasesarlanza.eu\"\n    ],\n    \"type\": \"EMAIL\"\n  },\n  \"[PHONE_1]\": {\n    \"canonical\": \"699159224\",\n    \"aliases\": [\n      \"699159224\"\n    ],\n    \"type\": \"PHONE\"\n  }\n}\n</vault>"
+  },
+  {
+    "id": "r5-train-informal_rural_address-0000",
+    "split": "train",
+    "grpo_bucket": "informal_rural_address",
+    "language": "es",
+    "source_text": "Resume los bienes y datos de contacto de esta consulta:\n\nHola, te escribo por la herencia de mi tío Germán Rosales Espinosa (DNI 38310542V). En Soria tenía dos propiedades:\n- Una tierra en el paraje «Cerro del Aire», polígono 22, parcela 37, valorada en unos 2.315,42 €.\n- Y el piso de C/ Travesía Del Molino 94, 2º A, donde vive ahora Samuel Paredes Beltrán.\n\nSi necesitas las escrituras, llámame al (+34) 703 852 016. En el Registro de la Propiedad de Soria nos dijeron que tardan quince días.\n",
+    "gold_output": "<anonymized>\nResume los bienes y datos de contacto de esta consulta:\n\nHola, te escribo por la herencia de mi tío [PERSON_1] (DNI [TAX_ID_1]). En Soria tenía dos propiedades:\n- Una tierra en el [ADDRESS_1], valorada en unos 2.315,42 €.\n- Y el piso de [ADDRESS_2], donde vive ahora [PERSON_2].\n\nSi necesitas las escrituras, llámame al [PHONE_1]. En el Registro de la Propiedad de Soria nos dijeron que tardan quince días.\n\n</anonymized>\n<vault>\n{\n  \"[PERSON_1]\": {\n    \"canonical\": \"Germán Rosales Espinosa\",\n    \"aliases\": [\n      \"Germán Rosales Espinosa\"\n    ],\n    \"type\": \"PERSON\",\n    \"gender\": \"M\",\n    \"number\": \"SG\"\n  },\n  \"[TAX_ID_1]\": {\n    \"canonical\": \"38310542V\",\n    \"aliases\": [\n      \"38310542V\"\n    ],\n    \"type\": \"TAX_ID\"\n  },\n  \"[ADDRESS_1]\": {\n    \"canonical\": \"paraje «Cerro del Aire», polígono 22, parcela 37\",\n    \"aliases\": [\n      \"paraje «Cerro del Aire», polígono 22, parcela 37\"\n    ],\n    \"type\": \"ADDRESS\"\n  },\n  \"[ADDRESS_2]\": {\n    \"canonical\": \"C/ Travesía Del Molino 94, 2º A\",\n    \"aliases\": [\n      \"C/ Travesía Del Molino 94, 2º A\"\n    ],\n    \"type\": \"ADDRESS\"\n  },\n  \"[PERSON_2]\": {\n    \"canonical\": \"Samuel Paredes Beltrán\",\n    \"aliases\": [\n      \"Samuel Paredes Beltrán\"\n    ],\n    \"type\": \"PERSON\",\n    \"gender\": \"M\",\n    \"number\": \"SG\"\n  },\n  \"[PHONE_1]\": {\n    \"canonical\": \"(+34) 703 852 016\",\n    \"aliases\": [\n      \"(+34) 703 852 016\"\n    ],\n    \"type\": \"PHONE\"\n  }\n}\n</vault>"
+  },
+  {
+    "id": "r5-replay-r2-shared_surname-20000",
+    "split": "train",
+    "grpo_bucket": "shared_surname",
+    "language": "mixed",
+    "source_text": "Ref TICKET-01-20000: validar los datos indicados.\nSigners A / B: Elena Calvo / Jaime Calvo\nValidated by: Sr. Calvo & Sra. Calvo",
+    "gold_output": "<anonymized>\nRef TICKET-01-20000: validar los datos indicados.\nSigners A / B: [PERSON_1] / [PERSON_2]\nValidated by: [PERSON_2] & [PERSON_1]\n</anonymized>\n<vault>\n{\n  \"[PERSON_1]\": {\n    \"canonical\": \"Elena Calvo\",\n    \"aliases\": [\n      \"Elena Calvo\",\n      \"Sra. Calvo\"\n    ],\n    \"type\": \"PERSON\"\n  },\n  \"[PERSON_2]\": {\n    \"canonical\": \"Jaime Calvo\",\n    \"aliases\": [\n      \"Jaime Calvo\",\n      \"Sr. Calvo\"\n    ],\n    \"type\": \"PERSON\"\n  }\n}\n</vault>"
+  },
+  {
+    "id": "train-adv-500-01970",
+    "split": "grpo_prompts_v1",
+    "grpo_bucket": "structured_retention",
+    "language": "es",
+    "source_text": "Ordena estos datos técnicos de almacén en una tabla resumen sin modificar ningún código:\n\nOrden de compra: OC/2026/8214 | Código material: SKU-653822 | Etiqueta logística: 29784906914381338390\nValor  estimado : 1.867,87 € | Fecha prevista: 07-05-2026 | Tarjeta truncada: **** **** **** 5705\nDepartamento: Compras y Logistica. Consulta normativa general ante AEAT y TGSS.",
+    "gold_output": "<anonymized>\nOrdena estos datos técnicos de almacén en una tabla resumen sin modificar ningún código:\n\nOrden de compra: OC/2026/8214 | Código material: SKU-653822 | Etiqueta logística: 29784906914381338390\nValor  estimado : 1.867,87 € | Fecha prevista: 07-05-2026 | Tarjeta truncada: **** **** **** 5705\nDepartamento: Compras y Logistica. Consulta normativa general ante AEAT y TGSS.\n</anonymized>\n<vault>\n{}\n</vault>"
+  }
+]
