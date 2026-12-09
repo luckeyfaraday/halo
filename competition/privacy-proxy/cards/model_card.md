@@ -24,6 +24,7 @@ pipeline_tag: text-generation
 
 - **Team:** Galerna
 - **Writeup & Round-trip demo:** [https://huggingface.co/spaces/galerna/galerna-anon-writeup](https://huggingface.co/spaces/galerna/galerna-anon-writeup) ([Round-trip demo](https://huggingface.co/spaces/galerna/galerna-anon-writeup/resolve/main/demo.html))
+- **Laptop builds (GGUF):** [`galerna/galerna-anon-1.0-8b-GGUF`](https://huggingface.co/galerna/galerna-anon-1.0-8b-GGUF) (`Q8_0` / `Q5_K_M` / `Q4_K_M`; all 0 leaks on a 200-document parity check, see writeup Section 4.7)
 - **Training dataset:** [`galerna/galerna-anon-training`](https://huggingface.co/datasets/galerna/galerna-anon-training)
 - **Evaluation dataset:** [`galerna/galerna-anon-eval`](https://huggingface.co/datasets/galerna/galerna-anon-eval)
 - **Agent trajectories:** [`galerna/galerna-anon-trajectories`](https://huggingface.co/datasets/galerna/galerna-anon-trajectories)

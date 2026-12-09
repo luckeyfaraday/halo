@@ -4,6 +4,7 @@
 **Track:** `ft-mistral` (White Circle Halo Competition)  
 **Base model:** `mistralai/Ministral-3-8B-Instruct-2512-BF16` (Apache-2.0)  
 **Fine-tuned model (merged BF16):** [`galerna/galerna-anon-1.0-8b`](https://huggingface.co/galerna/galerna-anon-1.0-8b) (shipped pick: `R5-s2`, `checkpoint-150`)  
+**Laptop builds (GGUF):** [`galerna/galerna-anon-1.0-8b-GGUF`](https://huggingface.co/galerna/galerna-anon-1.0-8b-GGUF) (`Q8_0` / `Q5_K_M` / `Q4_K_M`, 0 leaks; Section 4.7)  
 **Interactive walkthrough:** **[Round-trip demo](demo.html)**  
 **Datasets & trajectories:** [`galerna/galerna-anon-training`](https://huggingface.co/datasets/galerna/galerna-anon-training) · [`galerna/galerna-anon-eval`](https://huggingface.co/datasets/galerna/galerna-anon-eval) · [`galerna/galerna-anon-trajectories`](https://huggingface.co/datasets/galerna/galerna-anon-trajectories)
 
@@ -260,6 +261,29 @@ On 180 stratified ES/EN/bilingual business tasks (`900` deterministic slots = `5
 | Gold `[REDACTED]` | `gpt-4.1-2025-04-14` | **0/180 (0%)** | **0/530 (0%)** | 370/900 (41.1%) | — | 0 |
 | **`R5-s2` + proxy** | **`gpt-6.1-terra`** | **180/180 (100%)** | **530/530** | **900/900** | **24/24** | **0** |
 
+
+### 4.7 Running It on a Laptop (GGUF Quantizations)
+
+The merged BF16 model needs ~17 GB, more than most laptop GPUs have. For local use we publish text-only GGUF builds at [`galerna/galerna-anon-1.0-8b-GGUF`](https://huggingface.co/galerna/galerna-anon-1.0-8b-GGUF): converted with `llama.cpp` (`convert_hf_to_gguf.py`, vision tower dropped) and plain-quantised with `llama-quantize`. The embedded chat template is byte-identical to the BF16 model's, and `llama-server` tokenization matched `transformers` on 20/20 prompts.
+
+We re-ran a 200-document held-out sample (`seed=2026`, all 7 gated slices) on each quantization through the same shipped proxy and outbound guard (`T=0.2`, `top_p=0.95`, `seed=0`, `max_tokens=2048`; HF Job `6b1489ff…`, NVIDIA A10G):
+
+| Model | File size | Clean proxy | Round-trip | Leaks after guard | Decode, single stream (A10G) | VRAM at 8k context (f16 KV, est.) |
+|---|---:|---:|---:|---:|---:|---:|
+| BF16 (seed 0 / 3-seed mean) | 17.0 GB | 93.50% / 94.00% | 99.50% | 0 | — | — |
+| `Q8_0` | 9.03 GB | **94.50%** | 99.50% | **0** | 50.8 tok/s | ~10.3 GB |
+| `Q5_K_M` | 6.06 GB | **94.50%** | 99.50% | **0** | 69.7 tok/s | ~7.3 GB |
+| `Q4_K_M` | 5.20 GB | 93.00% | 99.00% | **0** | 78.1 tok/s | ~6.4 GB |
+
+All three quantizations pass the zero-leak gate. `Q8_0` and `Q5_K_M` sit at the top of the BF16 seed-to-seed band (93.5%–94.5% on these 200 documents); `Q4_K_M` is 0.5 pp below BF16 seed 0 (one extra round-trip miss, on `round3-challenge`). `Q4_K_M` fits an 8 GB laptop GPU; `Q5_K_M` is the better choice from 12 GB. Speeds above were measured on the A10G; we have not measured laptop GPUs. Conversion and the parity check cost `~$1.79` (Section 7); the job scripts are in `gguf/` and the full parity results in `results/gguf/parity_summary.json`.
+
+```bash
+hf download galerna/galerna-anon-1.0-8b-GGUF galerna-anon-1.0-8b-Q5_K_M.gguf --local-dir .
+llama-server -m galerna-anon-1.0-8b-Q5_K_M.gguf -c 8192 -ngl 99 --host 127.0.0.1 --port 8080
+```
+
+Send `PRIVACY_PROXY_SYSTEM_PROMPT` from `proxy/prompts.py` verbatim as the system message (without one, Ministral 3's chat template injects the current date), then run the model output through the same deterministic proxy and outbound guard.
+
 ---
 
 ## 5. How to Reproduce
@@ -314,12 +338,12 @@ Training configs and robustness scripts in this repository:
 |---|---|---:|
 | **Modal** | Stage 1 LoRA SFT (`1× H100 80GB`, Halo `hopper-1.3.0`), G1 3B vs 8B check, and Stage 1 evaluation (~4.7 H100-h) | **$18.46** |
 | **Token Factory by Nebius** | Generated 8,250 synthetic unstructured Spanish/English/bilingual business documents with `deepseek-ai/DeepSeek-V4.1-Flash-1017` | Partner credits |
-| **Hugging Face** | Hosted model, datasets, trajectories, and this Space; ran Stage 2 Offline GRPO rounds (R1 `$4.78`, R2 `$8.58`, R3 `$10.16`, R4 `$9.48`, R5 & From-Zero `$40.00`), v3 ablation (`$17.20`), final 3-seed eval + BF16 merge (`$6.57`), robustness baselines (`~$4.15`), cross-generator 3-seed eval (`~$2.19`), external benchmarks (`~$10.10`: job `6b135d1e…` ~2h 58m `~$8.20` + job `6b137c48…` ~42m `~$1.90`), proxy-replay verification (`~$0.13`, `a10g` job `6b139517…`), and CPU tier/name-fix replays (`<$0.02`) on HF Jobs (`1× RTX 6000 PRO`, `$2.75/hr`) | **$113.34** (+ `<$0.02` CPU) |
+| **Hugging Face** | Hosted model, datasets, trajectories, and this Space; ran Stage 2 Offline GRPO rounds (R1 `$4.78`, R2 `$8.58`, R3 `$10.16`, R4 `$9.48`, R5 & From-Zero `$40.00`), v3 ablation (`$17.20`), final 3-seed eval + BF16 merge (`$6.57`), GGUF conversion (`~$0.25`, CPU) and parity check (`~$1.54`, A10G), robustness baselines (`~$4.15`), cross-generator 3-seed eval (`~$2.19`), external benchmarks (`~$10.10`: job `6b135d1e…` ~2h 58m `~$8.20` + job `6b137c48…` ~42m `~$1.90`), proxy-replay verification (`~$0.13`, `a10g` job `6b139517…`), and CPU tier/name-fix replays (`<$0.02`) on HF Jobs (`1× RTX 6000 PRO`, `$2.75/hr`) | **$114.88** (+ `~$0.27` CPU) |
 | **OpenAI** | Live frontier round-trip utility & identity evals (`gpt-4.1-2025-04-14` `$1.64`, `gpt-6.1-terra` `$0.98`), `messy-dev` generation (`$1.23`), v3 Terra ablation data (`$3.64`), demo round-trip examples (`$0.01`), plus Codex coding agent | **$7.50** |
 | **OpenRouter / Google & Mistral API** | Cross-generator messy eval sets: `google/gemini-3.8-flash` (`$1.57`) and `mistral-large-2512` (`~$0.95`) | **~$2.52** |
 | **Mistral** | Base model `mistralai/Ministral-3-8B-Instruct-2512-BF16` (`ft-mistral` track) | Open weights |
 
-*Reconciled totals across all training rounds, ablations, and robustness evaluations: **$131.80 GPU** (`$18.46` Modal + `$113.34` HF Jobs GPU, plus `<$0.02` HF Jobs CPU replays) and **~$10.02 API** (`$7.50` OpenAI + `~$2.52` cross-generator OpenRouter/Mistral).*
+*Reconciled totals across all training rounds, ablations, and robustness evaluations: **$133.34 GPU** (`$18.46` Modal + `$114.88` HF Jobs GPU, plus `~$0.27` HF Jobs CPU: GGUF conversion `~$0.25` and replays `<$0.02`) and **~$10.02 API** (`$7.50` OpenAI + `~$2.52` cross-generator OpenRouter/Mistral).*
 
 ---
 

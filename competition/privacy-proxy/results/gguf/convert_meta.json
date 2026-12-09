@@ -1,0 +1,41 @@
+{
+  "target_repo": "galerna/galerna-anon-1.0-8b-GGUF",
+  "private": true,
+  "bf16_gguf_gb": 16.988,
+  "tensor_count": 309,
+  "vision_tensors_in_gguf": 0,
+  "chat_template_exact_match_with_hf": true,
+  "tokenizer_single_bos_ok": true,
+  "quants": {
+    "Q8_0": {
+      "filename": "galerna-anon-1.0-8b-Q8_0.gguf",
+      "bytes": 9028874720,
+      "gb": 9.029,
+      "gib": 8.409,
+      "imatrix": false,
+      "quant_s": 8.7
+    },
+    "Q5_K_M": {
+      "filename": "galerna-anon-1.0-8b-Q5_K_M.gguf",
+      "bytes": 6058750432,
+      "gb": 6.059,
+      "gib": 5.643,
+      "imatrix": false,
+      "quant_s": 36.7
+    },
+    "Q4_K_M": {
+      "filename": "galerna-anon-1.0-8b-Q4_K_M.gguf",
+      "bytes": 5198393824,
+      "gb": 5.198,
+      "gib": 4.841,
+      "imatrix": false,
+      "quant_s": 42.0
+    }
+  },
+  "timings_s": {
+    "download_hf": 54.8,
+    "convert_bf16": 41.0,
+    "upload": 125.4,
+    "total": 331.7
+  }
+}

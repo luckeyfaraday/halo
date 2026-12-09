@@ -33,6 +33,7 @@
 <strong>Track:</strong> <code>ft-mistral</code> (White Circle Halo Competition)<br />
 <strong>Base model:</strong> <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> (Apache-2.0)<br />
 <strong>Fine-tuned model (merged BF16):</strong> <a href="https://huggingface.co/galerna/galerna-anon-1.0-8b"><code>galerna/galerna-anon-1.0-8b</code></a> (shipped pick: <code>R5-s2</code>, <code>checkpoint-150</code>)<br />
+<strong>Laptop builds (GGUF):</strong> <a href="https://huggingface.co/galerna/galerna-anon-1.0-8b-GGUF"><code>galerna/galerna-anon-1.0-8b-GGUF</code></a> (<code>Q8_0</code> / <code>Q5_K_M</code> / <code>Q4_K_M</code>, 0 leaks; Section 4.7)<br />
 <strong>Interactive walkthrough:</strong> <strong><a href="demo.html">Round-trip demo</a></strong><br />
 <strong>Datasets &amp; trajectories:</strong> <a href="https://huggingface.co/datasets/galerna/galerna-anon-training"><code>galerna/galerna-anon-training</code></a> · <a href="https://huggingface.co/datasets/galerna/galerna-anon-eval"><code>galerna/galerna-anon-eval</code></a> · <a href="https://huggingface.co/datasets/galerna/galerna-anon-trajectories"><code>galerna/galerna-anon-trajectories</code></a></p>
 <p><strong>0 leaks, answers restored.</strong> On our 1,420-document Spanish/English business evaluation (3 seeds, <code>T=0.2</code>), <strong>Galerna Anon 1.0 8B</strong> (<code>R5-s2</code>, <code>checkpoint-150</code>, behind our deterministic proxy and outbound guard) reaches <strong>94.88% ± 0.15% clean proxy</strong> with <strong>0.0 readable leaks</strong>, <strong>0.0 blocked documents</strong>, and <strong>99.70% ± 0.04% round-trip restoration</strong>. Under the same shipped proxy, base <code>Ministral-3-8B</code> scores <code>13.36%</code> zero-shot and <code>11.69%</code> 5-shot, and four real PII tools score <code>1.06%–14.86%</code>. In live end-to-end tests with <code>gpt-6.1-terra</code>, it restores <strong>180/180</strong> business tasks (<code>530/530</code> entity answers, <code>24/24</code> coreference challenges) with <strong>0</strong> outbound leaks. On messy, informal prose the gap is real: strict clean rate drops to <strong>25.56% ± 1.27%</strong> on OpenAI <code>messy-dev</code>, <strong>14.72% ± 0.48%</strong> on Google-generated messy text, and <strong>4.45% ± 0.48%</strong> on Mistral-generated messy text, with leaks on 51%–57% of documents driven mostly by informal or rural addresses. On 30 independent human-written Spanish stress texts, it leaks <strong>0</strong> person names and ties our rules-plus-GLiNER production redactor on covered leaks (<strong>100 vs 100</strong>), restores fewer answers (<strong>24/30 vs 29/30</strong>), blocks <strong>2/30</strong> texts, and merges more distinct people (<strong>8 vs 2</strong>), while winning on cross-mention entity linking (<strong>16/92</strong> multi-form entities split vs <strong>68/98</strong>).</p>
@@ -842,6 +843,65 @@ Restored ES/EN Answer with real entities
 </tr>
 </tbody>
 </table>
+<h3>4.7 Running It on a Laptop (GGUF Quantizations)</h3>
+<p>The merged BF16 model needs ~17 GB, more than most laptop GPUs have. For local use we publish text-only GGUF builds at <a href="https://huggingface.co/galerna/galerna-anon-1.0-8b-GGUF"><code>galerna/galerna-anon-1.0-8b-GGUF</code></a>: converted with <code>llama.cpp</code> (<code>convert_hf_to_gguf.py</code>, vision tower dropped) and plain-quantised with <code>llama-quantize</code>. The embedded chat template is byte-identical to the BF16 model's, and <code>llama-server</code> tokenization matched <code>transformers</code> on 20/20 prompts.</p>
+<p>We re-ran a 200-document held-out sample (<code>seed=2026</code>, all 7 gated slices) on each quantization through the same shipped proxy and outbound guard (<code>T=0.2</code>, <code>top_p=0.95</code>, <code>seed=0</code>, <code>max_tokens=2048</code>; HF Job <code>6b1489ff…</code>, NVIDIA A10G):</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right; white-space: nowrap;">File size</th>
+<th style="text-align: right;">Clean proxy</th>
+<th style="text-align: right;">Round-trip</th>
+<th style="text-align: right;">Leaks after guard</th>
+<th style="text-align: right;">Decode, single stream (A10G)</th>
+<th style="text-align: right;">VRAM at 8k context (f16 KV, est.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BF16 (seed 0 / 3-seed mean)</td>
+<td style="text-align: right; white-space: nowrap;">17.0 GB</td>
+<td style="text-align: right;">93.50% / 94.00%</td>
+<td style="text-align: right;">99.50%</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><code>Q8_0</code></td>
+<td style="text-align: right; white-space: nowrap;">9.03 GB</td>
+<td style="text-align: right;"><strong>94.50%</strong></td>
+<td style="text-align: right;">99.50%</td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;">50.8 tok/s</td>
+<td style="text-align: right;">~10.3 GB</td>
+</tr>
+<tr>
+<td><code>Q5_K_M</code></td>
+<td style="text-align: right; white-space: nowrap;">6.06 GB</td>
+<td style="text-align: right;"><strong>94.50%</strong></td>
+<td style="text-align: right;">99.50%</td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;">69.7 tok/s</td>
+<td style="text-align: right;">~7.3 GB</td>
+</tr>
+<tr>
+<td><code>Q4_K_M</code></td>
+<td style="text-align: right; white-space: nowrap;">5.20 GB</td>
+<td style="text-align: right;">93.00%</td>
+<td style="text-align: right;">99.00%</td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td style="text-align: right;">78.1 tok/s</td>
+<td style="text-align: right;">~6.4 GB</td>
+</tr>
+</tbody>
+</table>
+<p>All three quantizations pass the zero-leak gate. <code>Q8_0</code> and <code>Q5_K_M</code> sit at the top of the BF16 seed-to-seed band (93.5%–94.5% on these 200 documents); <code>Q4_K_M</code> is 0.5 pp below BF16 seed 0 (one extra round-trip miss, on <code>round3-challenge</code>). <code>Q4_K_M</code> fits an 8 GB laptop GPU; <code>Q5_K_M</code> is the better choice from 12 GB. Speeds above were measured on the A10G; we have not measured laptop GPUs. Conversion and the parity check cost <code>~$1.79</code> (Section 7); the job scripts are in <code>gguf/</code> and the full parity results in <code>results/gguf/parity_summary.json</code>.</p>
+<pre><code class="language-bash">hf download galerna/galerna-anon-1.0-8b-GGUF galerna-anon-1.0-8b-Q5_K_M.gguf --local-dir .
+llama-server -m galerna-anon-1.0-8b-Q5_K_M.gguf -c 8192 -ngl 99 --host 127.0.0.1 --port 8080
+</code></pre>
+<p>Send <code>PRIVACY_PROXY_SYSTEM_PROMPT</code> from <code>proxy/prompts.py</code> verbatim as the system message (without one, Ministral 3's chat template injects the current date), then run the model output through the same deterministic proxy and outbound guard.</p>
 <hr />
 <h2>5. How to Reproduce</h2>
 <p>Inside the public Halo 1.3.0 container (<code>hopper-1.3.0</code> or <code>blackwell-1.3.0</code>, zero extra installs, zero API keys):</p>
@@ -963,8 +1023,8 @@ python3 competition/privacy-proxy/eval/run_multiseed.py \
 </tr>
 <tr>
 <td><strong>Hugging Face</strong></td>
-<td>Hosted model, datasets, trajectories, and this Space; ran Stage 2 Offline GRPO rounds (R1 <code>$4.78</code>, R2 <code>$8.58</code>, R3 <code>$10.16</code>, R4 <code>$9.48</code>, R5 &amp; From-Zero <code>$40.00</code>), v3 ablation (<code>$17.20</code>), final 3-seed eval + BF16 merge (<code>$6.57</code>), robustness baselines (<code>~$4.15</code>), cross-generator 3-seed eval (<code>~$2.19</code>), external benchmarks (<code>~$10.10</code>: job <code>6b135d1e…</code> ~2h 58m <code>~$8.20</code> + job <code>6b137c48…</code> ~42m <code>~$1.90</code>), proxy-replay verification (<code>~$0.13</code>, <code>a10g</code> job <code>6b139517…</code>), and CPU tier/name-fix replays (<code>&lt;$0.02</code>) on HF Jobs (<code>1× RTX 6000 PRO</code>, <code>$2.75/hr</code>)</td>
-<td style="text-align: right;"><strong>$113.34</strong> (+ <code>&lt;$0.02</code> CPU)</td>
+<td>Hosted model, datasets, trajectories, and this Space; ran Stage 2 Offline GRPO rounds (R1 <code>$4.78</code>, R2 <code>$8.58</code>, R3 <code>$10.16</code>, R4 <code>$9.48</code>, R5 &amp; From-Zero <code>$40.00</code>), v3 ablation (<code>$17.20</code>), final 3-seed eval + BF16 merge (<code>$6.57</code>), GGUF conversion (<code>~$0.25</code>, CPU) and parity check (<code>~$1.54</code>, A10G), robustness baselines (<code>~$4.15</code>), cross-generator 3-seed eval (<code>~$2.19</code>), external benchmarks (<code>~$10.10</code>: job <code>6b135d1e…</code> ~2h 58m <code>~$8.20</code> + job <code>6b137c48…</code> ~42m <code>~$1.90</code>), proxy-replay verification (<code>~$0.13</code>, <code>a10g</code> job <code>6b139517…</code>), and CPU tier/name-fix replays (<code>&lt;$0.02</code>) on HF Jobs (<code>1× RTX 6000 PRO</code>, <code>$2.75/hr</code>)</td>
+<td style="text-align: right;"><strong>$114.88</strong> (+ <code>~$0.27</code> CPU)</td>
 </tr>
 <tr>
 <td><strong>OpenAI</strong></td>
@@ -983,7 +1043,7 @@ python3 competition/privacy-proxy/eval/run_multiseed.py \
 </tr>
 </tbody>
 </table>
-<p><em>Reconciled totals across all training rounds, ablations, and robustness evaluations: </em><em>$131.80 GPU</em><em> (<code>$18.46</code> Modal + <code>$113.34</code> HF Jobs GPU, plus <code>&lt;$0.02</code> HF Jobs CPU replays) and </em><em>~$10.02 API</em><em> (<code>$7.50</code> OpenAI + <code>~$2.52</code> cross-generator OpenRouter/Mistral).</em></p>
+<p><em>Reconciled totals across all training rounds, ablations, and robustness evaluations: </em><em>$133.34 GPU</em><em> (<code>$18.46</code> Modal + <code>$114.88</code> HF Jobs GPU, plus <code>~$0.27</code> HF Jobs CPU: GGUF conversion <code>~$0.25</code> and replays <code>&lt;$0.02</code>) and </em><em>~$10.02 API</em><em> (<code>$7.50</code> OpenAI + <code>~$2.52</code> cross-generator OpenRouter/Mistral).</em></p>
 <hr />
 <h2>8. Limitations</h2>
 <ul>

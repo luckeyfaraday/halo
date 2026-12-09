@@ -17,11 +17,12 @@ update this file in the same commit as the manifest, and state no number here th
 
 **Galerna Anon 1.0 8B** post-trains `mistralai/Ministral-3-8B-Instruct-2512-BF16` with LoRA SFT and Offline GRPO in Halo 1.3.0 as a local Spanish/English round-trip privacy proxy. It replaces sensitive PII with coreference-consistent typed placeholders (`[PERSON_1]`, `[COMPANY_1]`, `[TAX_ID_1]`, `[IBAN_1]`, etc.) and a local reversible JSON vault before frontier-model calls, paired with deterministic proxy grounding repair, unambiguous name-variant linking (`proxy/names.py`, `proxy/name_variants.py`), an anti-merge check (`proxy/anti_merge.py`), and a fail-closed outbound guard (`proxy/outbound_guard.py`).
 
-- Model (merged BF16, private until cutoff): `galerna/galerna-anon-1.0-8b` (final pick: `R5-s2`, `checkpoint-150`)
-- Training dataset (private until cutoff): `galerna/galerna-anon-training`
-- Evaluation dataset (private until cutoff): `galerna/galerna-anon-eval`
-- Trajectories (private until cutoff): `https://huggingface.co/datasets/galerna/galerna-anon-trajectories/resolve/main/trajectories.tar.gz`
-- Writeup & Round-trip demo (private until cutoff): `https://huggingface.co/spaces/galerna/galerna-anon-writeup` (`demo.html`)
+- Model (merged BF16): `galerna/galerna-anon-1.0-8b` (final pick: `R5-s2`, `checkpoint-150`)
+- Laptop builds (GGUF `Q8_0` / `Q5_K_M` / `Q4_K_M`): `galerna/galerna-anon-1.0-8b-GGUF`
+- Training dataset: `galerna/galerna-anon-training`
+- Evaluation dataset: `galerna/galerna-anon-eval`
+- Trajectories: `https://huggingface.co/datasets/galerna/galerna-anon-trajectories/resolve/main/trajectories.tar.gz`
+- Writeup & Round-trip demo: `https://huggingface.co/spaces/galerna/galerna-anon-writeup` (`demo.html`)
 
 ## Result
 
