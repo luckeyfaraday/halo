@@ -103,7 +103,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 final_review: false
 trajectories:
-  - "https://huggingface.co/datasets/galerna/galerna-anon-development-traces/resolve/main/trajectories.tar.gz"
+  - "https://huggingface.co/datasets/galerna/galerna-anon-halo-development/resolve/main/trajectories.tar.gz"
 builds_on:
   - "mistralai/Ministral-3-8B-Instruct-2512-BF16 (Apache-2.0)"
   - "HuggingFaceH4/ultrachat_200k (MIT, 900 general-retention rows)"
