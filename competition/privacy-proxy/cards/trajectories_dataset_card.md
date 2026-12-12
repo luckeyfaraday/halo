@@ -22,4 +22,4 @@ Scrubbed coding-agent session trajectories for **Galerna Anon 1.0 8B** (`galerna
 
 ## Contents
 
-The archive contains 68 JSONL session files from development of the privacy proxy. It covers the original development period only. We removed authentication information, personal identifiers, binary payloads and partner redemption material. This is a redacted record, not a full transcript of every session. The files are for studying the development process and are not inputs to training or evaluation.
+The archive contains 67 JSONL session files from development of the privacy proxy. It covers the original development period only. We removed authentication information, personal identifiers, binary payloads and partner redemption material. We excluded a launch-preparation session that included private test material. This is a redacted record, not a full transcript of every session. The files are for studying the development process and are not inputs to training or evaluation.
