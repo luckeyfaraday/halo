@@ -91,7 +91,8 @@ partner:
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
 final_review: false
-trajectories: []
+trajectories:
+  - "https://huggingface.co/datasets/galerna/halo-mistral-tokenization-traces/resolve/main/trajectories.tar.gz"
 builds_on:
   - "HuggingFaceFW/fineweb-edu (sample-10BT, ODC-By 1.0)"
   - "mistralai/Mistral-Small-4-119B-2603 (tokenizer, Apache-2.0)"
