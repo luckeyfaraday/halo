@@ -20,12 +20,6 @@ Scrubbed coding-agent session trajectories for **Galerna Anon 1.0 8B** (`galerna
 - **Writeup:** [https://huggingface.co/spaces/galerna/galerna-anon-writeup](https://huggingface.co/spaces/galerna/galerna-anon-writeup)
 - **License:** Apache-2.0
 
-## Contents (`trajectories.tar.gz`, 7.3 MB compressed / 31.2 MB uncompressed)
+## Contents
 
-68 competition-only session transcripts (18,612 records) across 4 agent harnesses:
-- `claude/` — 7 Claude Code JSONL session files (7,194 records)
-- `codex/` — 3 Codex CLI JSONL session files (1,483 records)
-- `antigravity/` — 26 Antigravity JSONL session transcripts (2,963 records)
-- `galerna/` — 32 Galerna worker/conductor JSONL thread transcripts (6,972 records)
-
-All sessions were filtered to competition work only, stripped of bookkeeping, global rules, agent memory, private test-pack content, and non-competition records, neutralized for local paths and hostnames (`/home/user/`, `workstation`), scrubbed for secrets, network addresses, and personal/company identifiers, and verified with `trufflehog` (`0` verified secrets) and exhaustive n-gram/pattern auditing (`0` real hits).
+The archive contains 68 JSONL session files from development of the privacy proxy. It covers the original development period only. We removed authentication information, personal identifiers, binary payloads and partner redemption material. This is a redacted record, not a full transcript of every session. The files are for studying the development process and are not inputs to training or evaluation.
