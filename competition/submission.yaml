@@ -36,7 +36,7 @@ base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 # ------------------------------------------------------------------------------------------------------------
 run:
   command: "python3 competition/privacy-proxy/eval/run_multiseed.py --model galerna/galerna-anon-1.0-8b --eval-repo galerna/galerna-anon-eval --gen-seeds 0,1,2 --temperature 0.2 --batch-size 32 --general-check --output-dir /tmp/galerna-anon-eval"
-  config: "competition/privacy-proxy/configs/offline_grpo_ministral3_8b.yaml"
+  config: "competition/privacy-proxy/configs/round5_seed137.yaml"
   gpus: 1
   hardware: "RTX 6000 PRO"
   minutes: 63
@@ -76,8 +76,8 @@ optimization:
 # ------------------------------------------------------------------------------------------------------------
 finetune:
   checkpoint: "galerna/galerna-anon-1.0-8b"
-  recipe: "competition/privacy-proxy/configs/offline_grpo_ministral3_8b.yaml"
-  command: "whitehalo launch grpo/offline competition/privacy-proxy/configs/offline_grpo_ministral3_8b.yaml -n 1"
+  recipe: "competition/privacy-proxy/configs/round5_seed137.yaml"
+  command: "python3 competition/privacy-proxy/retrain.py"
   dataset: "galerna/galerna-anon-training"
   dataset_code: "competition/privacy-proxy/datagen/"
   generated_with:
@@ -103,7 +103,7 @@ partner:
 # ------------------------------------------------------------------------------------------------------------
 final_review: false
 trajectories:
-  - "https://huggingface.co/datasets/galerna/galerna-anon-trajectories/resolve/main/trajectories.tar.gz"
+  - "https://huggingface.co/datasets/galerna/galerna-anon-halo-sessions/resolve/main/trajectories.tar.gz"
 builds_on:
   - "mistralai/Ministral-3-8B-Instruct-2512-BF16 (Apache-2.0)"
   - "HuggingFaceH4/ultrachat_200k (MIT, 900 general-retention rows)"

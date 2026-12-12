@@ -1,12 +1,13 @@
 # Galerna Anon 1.0 8B: A Local Round-Trip Privacy Proxy on Ministral 3
 
 **Team:** Galerna  
+Team lead: @luckeyfaraday
 **Track:** `ft-mistral` (White Circle Halo Competition)  
 **Base model:** `mistralai/Ministral-3-8B-Instruct-2512-BF16` (Apache-2.0)  
 **Fine-tuned model (merged BF16):** [`galerna/galerna-anon-1.0-8b`](https://huggingface.co/galerna/galerna-anon-1.0-8b) (shipped pick: `R5-s2`, `checkpoint-150`)  
 **Laptop builds (GGUF):** [`galerna/galerna-anon-1.0-8b-GGUF`](https://huggingface.co/galerna/galerna-anon-1.0-8b-GGUF) (`Q8_0` / `Q5_K_M` / `Q4_K_M`, 0 leaks; Section 4.7)  
 **Interactive walkthrough:** **[Round-trip demo](demo.html)**  
-**Datasets & trajectories:** [`galerna/galerna-anon-training`](https://huggingface.co/datasets/galerna/galerna-anon-training) · [`galerna/galerna-anon-eval`](https://huggingface.co/datasets/galerna/galerna-anon-eval) · [`galerna/galerna-anon-trajectories`](https://huggingface.co/datasets/galerna/galerna-anon-trajectories)
+**Datasets & trajectories:** [`galerna/galerna-anon-training`](https://huggingface.co/datasets/galerna/galerna-anon-training) · [`galerna/galerna-anon-eval`](https://huggingface.co/datasets/galerna/galerna-anon-eval) · [`galerna/galerna-anon-halo-sessions`](https://huggingface.co/datasets/galerna/galerna-anon-halo-sessions)
 
 **0 leaks, answers restored.** On our 1,420-document Spanish/English business evaluation (3 seeds, `T=0.2`), **Galerna Anon 1.0 8B** (`R5-s2`, `checkpoint-150`, behind our deterministic proxy and outbound guard) reaches **94.88% ± 0.15% clean proxy** with **0.0 readable leaks**, **0.0 blocked documents**, and **99.70% ± 0.04% round-trip restoration**. Under the same shipped proxy, base `Ministral-3-8B` scores `13.36%` zero-shot and `11.69%` 5-shot, and four real PII tools score `1.06%–14.86%`. In live end-to-end tests with `gpt-6.1-terra`, it restores **180/180** business tasks (`530/530` entity answers, `24/24` coreference challenges) with **0** outbound leaks. On messy, informal prose the gap is real: strict clean rate drops to **25.56% ± 1.27%** on OpenAI `messy-dev`, **14.72% ± 0.48%** on Google-generated messy text, and **4.45% ± 0.48%** on Mistral-generated messy text, with leaks on 51%–57% of documents driven mostly by informal or rural addresses. On 30 independent human-written Spanish stress texts, it leaks **0** person names and ties our rules-plus-GLiNER production redactor on covered leaks (**100 vs 100**), restores fewer answers (**24/30 vs 29/30**), blocks **2/30** texts, and merges more distinct people (**8 vs 2**), while winning on cross-mention entity linking (**16/92** multi-form entities split vs **68/98**).
 
@@ -306,10 +307,16 @@ python3 competition/privacy-proxy/eval/run_multiseed.py \
   --general-check --output-dir /tmp/galerna-anon-eval-base
 ```
 
+Use the work branch of the luckeyfaraday/halo fork. The base is db5cca3f. Pin whitehalo==1.3.0 and run from the checkout root in the matching Halo image. The evaluation commands above read the published weights. Retraining is a separate, much longer job.
+
+To rebuild the policy, run python3 competition/privacy-proxy/retrain.py in a fresh container with a single supported GPU and writable scratch space under /tmp. The script downloads the three training files, verifies their hashes and rewrites the original machine paths in the saved recipes. Its output is /tmp/galerna-anon-retrain/merged-bf16. Sampling uses vLLM 0.32.0 in a separate Python 3.12 environment created with uv. It needs network access for that environment and the Hub downloads. No private staging account or upload is used.
+
+The original SFT run on an H100 ended at checkpoint 2540. On an RTX 6000 PRO, we merged that adapter, sampled eight responses for each of 2,400 prompts with seed 0, and trained round one on 214 non-tied groups through step 203. Round five starts from that merged round-one model. With seed 137, 2,300 prompts yielded 1,652 usable groups. The bucket selector retained 1,000. We selected checkpoint 150 from the original schedule and merged the three adapters into the base model for evaluation. The round-five hosting job timed out after persisting the selected adapter. A separate job completed the final evaluation. Freshly sampled rollouts and step counts can vary across hardware.
+
 Training configs and robustness scripts in this repository:
 
 - Stage 1 LoRA SFT: `competition/privacy-proxy/configs/sft_ministral3_8b_lora.yaml`
-- Stage 2 Offline GRPO: `competition/privacy-proxy/configs/offline_grpo_ministral3_8b.yaml`
+- Stage 2 Offline GRPO: `competition/privacy-proxy/configs/round5_seed137.yaml`
 - Fresh unseen eval generator (stdlib-only, zero API calls): `python3 competition/privacy-proxy/eval/gen_fresh.py --seed 42 --n 250`
 - Robustness results & scripts: `competition/privacy-proxy/results/robustness/` (`baselines/`, `tiers/`, `cross-generator/`, `external/`), `competition/privacy-proxy/eval/baselines/`, `competition/privacy-proxy/eval/cross_gen/`, and `competition/privacy-proxy/reward/tier_scorer.py`.
 

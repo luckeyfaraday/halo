@@ -1,0 +1,44 @@
+model_name_or_path: /tmp/work/round1-merged
+use_liger_kernel: false
+dataset:
+- /tmp/work/r1_scored.jsonl
+test_size: 0.05
+loss_type: dapo
+advantage_method: quantile_norm
+initial_min_log_prob: -0.5
+min_log_prob: -3.0
+kl_beta: 0.02
+drop_degenerate_groups: true
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 8
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 10
+max_prompt_length: 1536
+max_completion_length: 2560
+output_dir: /tmp/work/grpo-r1-ckpt
+save_strategy: steps
+save_steps: 150
+eval_strategy: steps
+eval_steps: 100
+save_total_limit: 10
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 0
+remove_unused_columns: false
+dataloader_drop_last: true
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: .*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))
+attn_implementation: sdpa
+seed: 137
+generate_eval_examples: false
