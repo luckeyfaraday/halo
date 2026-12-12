@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faster Mistral Small 4 tokenization | Galerna</title>
+<style>
+body{margin:3rem auto;padding:0 1.25rem;max-width:48rem;font:17px/1.6 system-ui;color:#162338}
+h1,h2{line-height:1.15;letter-spacing:-.03em}h1{font-size:clamp(2rem,5vw,2.7rem);margin:.5em 0}
+h2{margin:1.6em 0 .4em}small,a{color:#164ca0}small{font-weight:650}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:.55em;border-bottom:1px solid #ced9e6;white-space:nowrap}th:first-child{text-align:left}td:last-child{font-weight:700;color:#146453}div{overflow:auto}pre{background:#edf3fa;padding:1em;white-space:pre-wrap}pre,code{overflow-wrap:anywhere;font-size:.92em}p{margin:.7em 0}
+</style>
+<main><small>GALERNA · WHITE CIRCLE HALO COMPETITION · OPT-MISTRAL</small>
+<h1>Faster Mistral Small 4 tokenization</h1>
+<p>Team lead: @luckeyfaraday</p>
+<p>The Mistral tokenizer processed 2.001× as many text tokens per second on the same 16 CPUs. The gain carried through to packing and writing the prepared dataset, where throughput increased 1.746×.</p>
+<div><table><thead><tr><th>Median rate</th><th>Base</th><th>Changed</th><th>Gain</th></tr></thead>
+<tbody><tr><th>Text tokens/s</th><td>4,013,094.0</td><td>8,031,848.1</td><td>2.001×</td></tr><tr><th>Rows/s</th><td>3,873.6</td><td>6,761.8</td><td>1.746×</td></tr></tbody></table></div>
+<h2>Where the time went</h2>
+<p>The original pipeline crossed from Python into the tokenizer once per row, filtered the dataset separately and converted Arrow columns into Python lists for packing. We pass batches of 256 rows to the Rust tokenizer and remove empty rows in that pass. Workers share Arrow data through memory-mapped files in <code>/dev/shm</code>.</p>
+<p>For best-fit decreasing packing, the new path works directly on Arrow offsets and NumPy arrays. It reads local Parquet files up to 1 GiB without building an intermediate cache. The reference recipe appends EOS and packs sequences to length 4,096.</p>
+<h2>How we measured</h2>
+<p>We compared <code>bbf58212</code> with <code>da50d20a</code> using the unmodified Halo reference kit. Each side ran one discarded warm-up and three interleaved cold launches. The sample and batch digests matched, and the cold-launch and whole-launch checks passed. Median time from launch to exit for the tokenization row went from 50.2 s to 35.6 s. For full preparation it went from 47.2 s to 36.3 s.</p>
+<p>The CPU benchmark measures preprocessing. GPU training, chat inputs, multimodal inputs and distributed runs are outside this result. The fast path requires POSIX fork and a compatible fast tokenizer.</p>
+<h2>Reproduce the comparison</h2>
+<p>Use the <a href="https://github.com/luckeyfaraday/halo/tree/opt-mistral-data">opt-mistral-data branch</a>. Pin <code>whitehalo==1.3.0</code> and use the Hopper image on an idle host with local scratch storage. From the repository root, run the two comparisons below. The JSON reports are in <code>competition/artifacts</code>.</p>
+<pre>python scripts/benchmarks/reference/compare.py run mistral-small-4-tokenization-cpu16 --base bbf5821241d16218737b36fe9dba915892a99ee0 --repeats 3
+python scripts/benchmarks/reference/compare.py run mistral-small-4-data-processing-cpu16 --base bbf5821241d16218737b36fe9dba915892a99ee0 --repeats 3</pre>
+<h2>Inputs and software</h2>
+<p>The pinned <a href="https://huggingface.co/mistralai/Mistral-Small-4-119B-2603">Mistral Small 4 tokenizer</a> uses revision <code>a11f36bebf709121056b1dbcc943d1c6afbe494d</code> (Apache 2.0). The input is the 100,000-row sample from <a href="https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu">FineWeb-Edu</a>, sample-10BT (ODC-By 1.0). Text SHA-256 <code>387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5</code>.</p>
+<p>datasets 5.0.1, pyarrow 24.0.0, python 3.12.3, tokenizers 0.23.1, transformers 5.24.1.</p>
+<h2>Platforms used</h2><p>Modal hosted the Halo 1.3.0 Hopper image on one H100 host with 48 GiB RAM requested. Both benchmarks used 16 pinned CPUs. The two rows together took 858.7 seconds including setup in the function. Earlier development runs used CPU-only Modal containers for profiling and tests.</p>
+</main></html>
