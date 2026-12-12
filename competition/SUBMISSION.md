@@ -10,7 +10,9 @@
 
 ## What changed and why
 
-We fine-tuned Ministral 3 8B to mask sensitive text before a cloud model sees it and restore the original values in the answer. LoRA SFT and offline GRPO teach consistent aliases. A deterministic proxy checks the vault and blocks unsafe output. Modal ran SFT and early evaluations. Nebius generated synthetic training documents.
+We trained Ministral 3 8B with LoRA SFT and offline GRPO to mask sensitive data consistently. A local proxy checks output and restores values. Modal ran SFT and early evaluations. Nebius generated synthetic training documents.
+
+**Claude Code and Codex.** Our client masks requests automatically in proxied sessions. MCP tools mask and restore files on demand. The [Claude Code replay](privacy-proxy/writeup/claude-session.mp4) uses GLiNER. We evaluated the 8B model separately.
 
 ## Result
 
@@ -24,7 +26,7 @@ Use the Halo 1.3.0 Blackwell image at the repository root on one RTX 6000 PRO.
 python3 competition/privacy-proxy/eval/run_multiseed.py --model galerna/galerna-anon-1.0-8b --eval-repo galerna/galerna-anon-eval --gen-seeds 0,1,2 --temperature 0.2 --batch-size 32 --general-check --output-dir /tmp/galerna-anon-eval
 ```
 
-For the baseline, replace the model argument with `mistralai/Ministral-3-8B-Instruct-2512-BF16` and choose a separate output directory. To retrain, run `python3 competition/privacy-proxy/retrain.py` in a fresh Halo 1.3.0 container. See the [writeup](https://huggingface.co/spaces/galerna/galerna-anon-writeup) for the data, stages and selected checkpoints.
+For the baseline, use `mistralai/Ministral-3-8B-Instruct-2512-BF16` and a separate output directory. Retrain with `python3 competition/privacy-proxy/retrain.py` in a fresh Halo 1.3.0 container. See the [writeup](https://huggingface.co/spaces/galerna/galerna-anon-writeup) for checkpoints.
 
 ## What it builds on
 
@@ -32,7 +34,7 @@ Ministral 3 8B, HuggingFaceH4/ultrachat_200k, OpenAssistant/oasst2 and CohereFor
 
 ## Limits
 
-Strict clean rate dropped to 25.56% on messy development prose. Long inputs can trigger blocking. The results describe the complete proxy on the tested inputs and give no guarantee of privacy on unseen documents.
+Strict clean rate fell to 25.56% on messy development prose. Long inputs can be blocked. Unseen documents may still expose identifiers.
 
 ## Acknowledgment
 

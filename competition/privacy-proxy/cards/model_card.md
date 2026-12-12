@@ -30,16 +30,22 @@ pipeline_tag: text-generation
 - **Agent trajectories:** [`galerna/galerna-anon-development-traces`](https://huggingface.co/datasets/galerna/galerna-anon-development-traces)
 - **License:** Apache-2.0 (inherits base model license)
 
-**0 leaks, answers restored.** On our 1,420-document Spanish/English business evaluation (3 seeds, `T=0.2`), **Galerna Anon 1.0 8B** (`R5-s2`, `checkpoint-150`, behind our deterministic proxy and outbound guard) reaches **94.88% ± 0.15% clean proxy** with **0.0 readable leaks**, **0.0 blocked documents**, and **99.70% ± 0.04% round-trip restoration**. Under the same shipped proxy, base `Ministral-3-8B` scores `13.36%` zero-shot and `11.69%` 5-shot, and four real PII tools score `1.06%–14.86%`. In live end-to-end tests with `gpt-6.1-terra`, it restores **180/180** business tasks (`530/530` entity answers, `24/24` coreference challenges) with **0** outbound leaks. On messy, informal prose the gap is real: strict clean rate drops to **25.56% ± 1.27%** on OpenAI `messy-dev`, **14.72% ± 0.48%** on Google-generated messy text, and **4.45% ± 0.48%** on Mistral-generated messy text, with leaks on 51%–57% of documents driven mostly by informal or rural addresses. On 30 independent human-written Spanish stress texts, it leaks **0** person names and ties our rules-plus-GLiNER production redactor on covered leaks (**100 vs 100**), restores fewer answers (**24/30 vs 29/30**), blocks **2/30** texts, and merges more distinct people (**8 vs 2**), while winning on cross-mention entity linking (**16/92** multi-form entities split vs **68/98**).
+**Main benchmark results.** On our 1,420-document Spanish/English business evaluation (3 seeds, `T=0.2`), **Galerna Anon 1.0 8B** (`R5-s2`, `checkpoint-150`, behind our deterministic proxy and outbound guard) reaches **94.88% ± 0.15% clean proxy** with **0.0 readable leaks**, **0.0 blocked documents**, and **99.70% ± 0.04% round-trip restoration**. Under the same shipped proxy, base `Ministral-3-8B` scores `13.36%` zero-shot and `11.69%` 5-shot, and four real PII tools score `1.06%–14.86%`. In live end-to-end tests with `gpt-6.1-terra`, it restores **180/180** business tasks (`530/530` entity answers, `24/24` coreference challenges) with **0** outbound leaks. On messy, informal prose the gap is real: strict clean rate drops to **25.56% ± 1.27%** on OpenAI `messy-dev`, **14.72% ± 0.48%** on Google-generated messy text, and **4.45% ± 0.48%** on Mistral-generated messy text, with leaks on 51%–57% of documents driven mostly by informal or rural addresses. On 30 independent human-written Spanish stress texts, it leaks **0** person names and ties our rules-plus-GLiNER production redactor on covered leaks (**100 vs 100**), restores fewer answers (**24/30 vs 29/30**), blocks **2/30** texts, and merges more distinct people (**8 vs 2**), while winning on cross-mention entity linking (**16/92** multi-form entities split vs **68/98**).
 
 ## What it does
 
 Galerna Anon replaces sensitive PII in Spanish, English, and bilingual business documents with coreference-consistent typed placeholders (`[PERSON_1]`, `[COMPANY_1]`, `[TAX_ID_1]`, `[IBAN_1]`, etc.) and emits a local reversible JSON vault inside `<anonymized>...</anonymized>` and `<vault>...</vault>` tags.
 
-1. The local model anonymizes the prompt and builds the JSON vault (raw PII never leaves the machine).
+1. The local model anonymizes the prompt and builds a local JSON vault. Detection can miss identifying details.
 2. Deterministic proxy grounding, unambiguous Spanish/English nickname and name-variant linking (`proxy/names.py`, `proxy/name_variants.py`, `enable_name_variants=True`), an anti-merge check (`proxy/anti_merge.py`, `enable_anti_merge=True`) that splits mismatched person spans and restores missing vault entries, and a fail-closed outbound guard (`proxy/outbound_guard.py`) verify zero readable leaks before any frontier API call.
 3. The frontier model (e.g., `gpt-6.1-terra`) answers using the indexed placeholders.
 4. A deterministic agreement-aware de-anonymizer restores the real entities locally.
+
+## Claude Code and Codex
+
+The separate Galerna Anon client can use the 8B GGUF model locally through Ollama or llama-server. In a proxied session it masks prompts and tool output, then restores names in replies and file writes. Its optional Model Context Protocol (MCP) server exposes file masking, restoration, placeholder metadata and status. Registering MCP alone does not intercept requests.
+
+The [deployment walkthrough](https://huggingface.co/spaces/galerna/galerna-anon-writeup) includes a [Claude Code replay](https://huggingface.co/spaces/galerna/galerna-anon-writeup/resolve/main/claude-session.mp4). The replay uses the lightweight GLiNER mode with fictional records. The 8B results below come from separate evaluations.
 
 ## Training summary (Halo 1.3.0)
 

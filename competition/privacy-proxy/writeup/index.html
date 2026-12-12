@@ -21,12 +21,19 @@
     blockquote p { margin: 0; }
     hr { border: none; border-top: 1px solid #e5e7eb; margin: 2rem 0; }
     a { color: #1d4ed8; }
+    .nav-bar { flex-wrap: wrap; }
+    #agent-workflow { scroll-margin-top: 1.25rem; }
+    #agent-workflow .session { margin: 1.25rem 0; }
+    #agent-workflow video { display: block; width: 100%; aspect-ratio: 16/9; background: #102f32; border-radius: 8px; }
+    #agent-workflow figcaption { margin-top: .5rem; color: #475569; font-size: .92rem; }
+    #agent-workflow code { overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
 <nav class="nav-bar">
   <a href="index.html">Writeup</a>
   <a href="demo.html">Round-trip demo</a>
+  <a href="#agent-workflow">Claude Code &amp; Codex</a>
 </nav>
 <h1>Galerna Anon 1.0 8B: A Local Round-Trip Privacy Proxy on Ministral 3</h1>
 <p><strong>Team:</strong> Galerna<br />
@@ -37,7 +44,7 @@ Team lead: @luckeyfaraday<br />
 <strong>Laptop builds (GGUF):</strong> <a href="https://huggingface.co/galerna/galerna-anon-1.0-8b-GGUF"><code>galerna/galerna-anon-1.0-8b-GGUF</code></a> (<code>Q8_0</code> / <code>Q5_K_M</code> / <code>Q4_K_M</code>, 0 leaks; Section 4.7)<br />
 <strong>Interactive walkthrough:</strong> <strong><a href="demo.html">Round-trip demo</a></strong><br />
 <strong>Datasets &amp; trajectories:</strong> <a href="https://huggingface.co/datasets/galerna/galerna-anon-training"><code>galerna/galerna-anon-training</code></a> · <a href="https://huggingface.co/datasets/galerna/galerna-anon-eval"><code>galerna/galerna-anon-eval</code></a> · <a href="https://huggingface.co/datasets/galerna/galerna-anon-development-traces"><code>galerna/galerna-anon-development-traces</code></a></p>
-<p><strong>0 leaks, answers restored.</strong> On our 1,420-document Spanish/English business evaluation (3 seeds, <code>T=0.2</code>), <strong>Galerna Anon 1.0 8B</strong> (<code>R5-s2</code>, <code>checkpoint-150</code>, behind our deterministic proxy and outbound guard) reaches <strong>94.88% ± 0.15% clean proxy</strong> with <strong>0.0 readable leaks</strong>, <strong>0.0 blocked documents</strong>, and <strong>99.70% ± 0.04% round-trip restoration</strong>. Under the same shipped proxy, base <code>Ministral-3-8B</code> scores <code>13.36%</code> zero-shot and <code>11.69%</code> 5-shot, and four real PII tools score <code>1.06%–14.86%</code>. In live end-to-end tests with <code>gpt-6.1-terra</code>, it restores <strong>180/180</strong> business tasks (<code>530/530</code> entity answers, <code>24/24</code> coreference challenges) with <strong>0</strong> outbound leaks. On messy, informal prose the gap is real: strict clean rate drops to <strong>25.56% ± 1.27%</strong> on OpenAI <code>messy-dev</code>, <strong>14.72% ± 0.48%</strong> on Google-generated messy text, and <strong>4.45% ± 0.48%</strong> on Mistral-generated messy text, with leaks on 51%–57% of documents driven mostly by informal or rural addresses. On 30 independent human-written Spanish stress texts, it leaks <strong>0</strong> person names and ties our rules-plus-GLiNER production redactor on covered leaks (<strong>100 vs 100</strong>), restores fewer answers (<strong>24/30 vs 29/30</strong>), blocks <strong>2/30</strong> texts, and merges more distinct people (<strong>8 vs 2</strong>), while winning on cross-mention entity linking (<strong>16/92</strong> multi-form entities split vs <strong>68/98</strong>).</p>
+<p><strong>Results on the main evaluation.</strong> On our 1,420-document Spanish/English business evaluation (3 seeds, <code>T=0.2</code>), <strong>Galerna Anon 1.0 8B</strong> (<code>R5-s2</code>, <code>checkpoint-150</code>, behind our deterministic proxy and outbound guard) reaches <strong>94.88% ± 0.15% clean proxy</strong> with <strong>0.0 readable leaks</strong>, <strong>0.0 blocked documents</strong>, and <strong>99.70% ± 0.04% round-trip restoration</strong>. Under the same shipped proxy, base <code>Ministral-3-8B</code> scores <code>13.36%</code> zero-shot and <code>11.69%</code> 5-shot, and four real PII tools score <code>1.06%–14.86%</code>. In live end-to-end tests with <code>gpt-6.1-terra</code>, it restores <strong>180/180</strong> business tasks (<code>530/530</code> entity answers, <code>24/24</code> coreference challenges) with <strong>0</strong> outbound leaks. On messy, informal prose the gap is real: strict clean rate drops to <strong>25.56% ± 1.27%</strong> on OpenAI <code>messy-dev</code>, <strong>14.72% ± 0.48%</strong> on Google-generated messy text, and <strong>4.45% ± 0.48%</strong> on Mistral-generated messy text, with leaks on 51%–57% of documents driven mostly by informal or rural addresses. On 30 independent human-written Spanish stress texts, it leaks <strong>0</strong> person names and ties our rules-plus-GLiNER production redactor on covered leaks (<strong>100 vs 100</strong>), restores fewer answers (<strong>24/30 vs 29/30</strong>), blocks <strong>2/30</strong> texts, and merges more distinct people (<strong>8 vs 2</strong>), while winning on cross-mention entity linking (<strong>16/92</strong> multi-form entities split vs <strong>68/98</strong>).</p>
 <hr />
 <h2>1. What We Built and Why</h2>
 <p>Teams handling European business documents (gestorías, law firms, HR departments, and accountants) want to use frontier models on real emails, contracts, invoices, payslips, and OCR dumps, but GDPR and client confidentiality block sending raw PII to third-party APIs.</p>
@@ -49,7 +56,7 @@ Team lead: @luckeyfaraday<br />
 <p><strong>Galerna Anon 1.0 8B</strong> is a local round-trip privacy proxy post-trained with <a href="https://github.com/whitecircle/halo">Halo</a> on <code>mistralai/Ministral-3-8B-Instruct-2512-BF16</code> (~5 GB at Q4 on a laptop):</p>
 <pre><code class="language-text">Raw ES/EN Document + User Prompt
         │
-        ▼  (local Ministral 3 8B LoRA, zero raw PII leaves the machine)
+        ▼  (local Ministral 3 8B LoRA, masking before transmission)
 &lt;anonymized&gt; typed indexed placeholders ([PERSON_1], [COMPANY_1], [TAX_ID_1], [IBAN_1], ...)
 &lt;vault&gt;      reversible JSON mapping canonicals + aliases
         │
@@ -59,7 +66,29 @@ Frontier Model (e.g. GPT-6.1 Terra) answers using placeholders only
         ▼  (local agreement-aware de-anonymizer)
 Restored ES/EN Answer with real entities
 </code></pre>
-<p>Because the vault never leaves the local machine and coreference indices stay intact (<code>"Juan García López"</code> and <code>"el Sr. García"</code> both map to <code>[PERSON_1]</code>), the frontier model solves the full business task while seeing zero cleartext PII. See 5 worked Spanish, English, bilingual, shared-surname, and nickname-linking examples in the <strong><a href="demo.html">Round-trip demo</a></strong>.</p>
+<p>Because the vault never leaves the local machine and coreference indices stay intact (<code>"Juan García López"</code> and <code>"el Sr. García"</code> both map to <code>[PERSON_1]</code>), the cloud model can reason about the same person across mentions. Detection errors can still expose identifying details. See 5 worked Spanish, English, bilingual, shared-surname, and nickname-linking examples in the <strong><a href="demo.html">Round-trip demo</a></strong>.</p>
+<section id="agent-workflow">
+<h2>Real-world deployment with Claude Code and Codex</h2>
+<p id="session-summary">In this GLiNER session with fictional records, a user asks Claude Code to draft a Spanish dismissal letter from a contract, a payslip and case notes. The agent needs to keep the employee and employer distinct across files. The proxy gives each a consistent placeholder. Claude writes the draft with those placeholders, and the local client restores the names in the letter on disk.</p>
+<figure class="session">
+  <video controls playsinline preload="none" poster="claude-session.jpg" src="claude-session.mp4" aria-label="Claude Code drafting a letter with fictional client data" aria-describedby="session-summary"></video>
+  <figcaption><a href="claude-session.mp4">Open video</a> · 29 seconds · Silent replay of a Claude Code session</figcaption>
+</figure>
+<p><strong>What the clip shows.</strong> This silent replay condenses a real Claude Code session. The left pane shows local text and the right pane shows outgoing request excerpts. We checked all four captured requests to Anthropic for 20 predefined strings, including name variants, IDs, an IBAN and contact details. We found zero matches. The check covers those strings in that session only.</p>
+<p><strong>Which detector ran?</strong> This session used the lightweight rules and GLiNER mode. It demonstrates the proxy and local restoration. The separate 8B evaluations in Section 4 measure the Halo model. The clip does not test Codex, MCP tool calls or 8B inference.</p>
+<h3>Two ways to use the client</h3>
+<p><strong>Automatic proxy.</strong> Start the local service with <code>galerna-anon serve</code>, then launch a session with <code>galerna-anon run claude</code> or <code>galerna-anon run codex</code>. The client checks prompts, file content, paths and tool output before forwarding requests to the model provider. A project vault on disk maps placeholders back to original values. The client restores them in streamed replies and file writes. Sessions launched outside the proxy bypass this protection.</p>
+<p><strong>Model Context Protocol (MCP).</strong> The optional <code>galerna-anon mcp</code> server gives the agent four explicit tools. Registering the server alone does not route model traffic through the proxy.</p>
+<ul>
+<li><code>anonymize_file</code> reads a local file and returns masked text or a path to a masked copy.</li>
+<li><code>restore_file</code> writes a restored draft inside the project.</li>
+<li><code>vault_entities</code> returns placeholder metadata for grammatical agreement without revealing the original names.</li>
+<li><code>status</code> reports the active detector, policy and project.</li>
+</ul>
+<h3>Running the Halo model locally</h3>
+<p>The client targets Windows and Linux. macOS remains untested. For interactive use without a GPU, the lightweight mode is available. To use the fine-tuned 8B model, run the GGUF weights through Ollama or llama-server. We recommend Q4_K_M (5.2 GB) on an 8 GB NVIDIA GPU or Q5_K_M (6.1 GB) with 12 GB or more of VRAM. CPU inference can take several minutes per page.</p>
+<p>The default document policy uses the 8B model selectively when configured. Strict mode sends each new text block to the configured model. The client is a separate application. The competition package provides the model and evaluation pipeline. Review masked output for missed identifiers, especially informal addresses, and protect the vault as sensitive data.</p>
+</section>
 <hr />
 <h2>2. Method (Halo 1.3.0)</h2>
 <h3>Training Setup</h3>

@@ -118,10 +118,12 @@ artifacts:
   - "competition/privacy-proxy/results/STAGE1_ROUNDTRIP_SUMMARY.md"
   - "competition/privacy-proxy/results/STAGE2_R1_SUMMARY.md"
   - "competition/privacy-proxy/writeup/WRITEUP.md"
+  - "competition/privacy-proxy/writeup/claude-session.mp4"
+  - "competition/privacy-proxy/writeup/claude-session.jpg"
 agents:
   - {name: "Claude Code", model: "claude-opus-5.5"}
   - {name: "Codex", model: "gpt-6-astra"}
   - {name: "Antigravity", model: "Gemini 4 Neon"}
-notes: "Shipped model: R5-s2 (checkpoint-150), merged BF16 weights at galerna/galerna-anon-1.0-8b. Across 3 seeds (gen-seeds 0,1,2, T=0.2, n=1,420/seed = 4,260 evals/model): clean proxy rate rises from 13.36% +/- 0.23% (base) to 94.88% +/- 0.15% (R5-s2), round-trip clean 44.11% -> 99.70% +/- 0.04%, readable leaks before/after guard 537.0/199.0 -> 0.0/0.0, blocked 723.7 -> 0.0, mean reward 0.2875 -> 0.9708 +/- 0.0011, general check 19/20 (0 spurious) vs base 20/20. Live gpt-6.1-terra round-trip: 180/180 exact tasks, 530/530 entity answers, 900/900 slots, 24/24 coref refs. Shipped proxy (name-variant linking + anti-merge check): 0 regressions on the 1,420-doc 3-seed eval; messy-dev 25.56% +/- 1.27% clean across 3 seeds (94.7% round-trip)."
+notes: "The writeup covers Claude Code, Codex and optional MCP tools. A separate Claude Code replay used GLiNER with fictional records. None of 20 test strings appeared in four captured upstream requests. This client example is separate from the 8B evaluation. Shipped model: R5-s2 (checkpoint-150), merged BF16 weights at galerna/galerna-anon-1.0-8b. Across 3 seeds (gen-seeds 0,1,2, T=0.2, n=1,420/seed = 4,260 evals/model): clean proxy rate rises from 13.36% +/- 0.23% (base) to 94.88% +/- 0.15% (R5-s2), round-trip clean 44.11% -> 99.70% +/- 0.04%, readable leaks before/after guard 537.0/199.0 -> 0.0/0.0, blocked 723.7 -> 0.0, mean reward 0.2875 -> 0.9708 +/- 0.0011, general check 19/20 (0 spurious) vs base 20/20. Live gpt-6.1-terra round-trip: 180/180 exact tasks, 530/530 entity answers, 900/900 slots, 24/24 coref refs. Shipped proxy (name-variant linking + anti-merge check): 0 regressions on the 1,420-doc 3-seed eval; messy-dev 25.56% +/- 1.27% clean across 3 seeds (94.7% round-trip)."
 limitations: "Trained on synthetic ES/EN/mixed business docs up to ~2,500 chars; very long dense tables (>4k tokens) can hit generation limits and fail closed via the outbound guard. Standalone city names without address context and informal nicknames remain harder on unseen messy prose (messy-dev 25.56% +/- 1.27% clean across 3 seeds). Always run behind the deterministic proxy grounding repair and outbound guard."
 extra: {model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"}
