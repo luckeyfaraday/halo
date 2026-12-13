@@ -88,7 +88,7 @@ finetune:
     - "openai: codex"
   eval_command: "python3 competition/privacy-proxy/eval/run_multiseed.py --model galerna/galerna-anon-1.0-8b --eval-repo galerna/galerna-anon-eval --gen-seeds 0,1,2 --temperature 0.2 --batch-size 32 --general-check --output-dir /tmp/galerna-anon-eval"
   eval_data: "galerna/galerna-anon-eval"
-  post: ""
+  post: "https://x.com/galernasi/status/2132158735871021226"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
