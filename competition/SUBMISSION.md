@@ -6,7 +6,7 @@
 - Reference row (optimization tracks): N/A
 - Best-use tracks: `modal`, `nebius`
 - Team lead: @luckeyfaraday
-- Branch of the public fork that holds the final code: `work`
+- Branch of the public fork that holds the final code: `release-anon`
 
 ## What changed and why
 

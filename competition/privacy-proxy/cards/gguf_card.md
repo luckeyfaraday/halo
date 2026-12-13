@@ -11,6 +11,8 @@ tags:
 
 # Galerna Anon 1.0 8B — GGUF
 
+We trained [Galerna Anon 1.0 8B](https://huggingface.co/galerna/galerna-anon-1.0-8b) with [Halo](https://github.com/whitecircle/halo) for the **White Circle Halo Competition** (`ft-mistral`). The [project writeup](https://huggingface.co/spaces/galerna/galerna-anon-writeup) describes training and evaluation of the source model.
+
 Text-only GGUF builds of **Galerna Anon 1.0 8B** (`galerna/galerna-anon-1.0-8b`, Ministral 3 8B + Stage 1 SFT + Round 5 GRPO), converted with `llama.cpp` (`convert_hf_to_gguf.py`, vision tower dropped) and plain-quantised with `llama-quantize`.
 
 ## Files
