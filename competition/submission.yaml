@@ -105,7 +105,7 @@ agents:
     model: "Gemini 4 Neon"
   - name: "Codex"
     model: "GPT-6"
-notes: "Measured at da50d20a on CPUs only. The H100 identifies the host. The companion full data-processing row measured 3,873.6 to 6,761.8 rows/s (1.746x). Earlier custom-image measurements of 2.207x and 1.644x are superseded by this Halo image run."
+notes: "Measured at da50d20a on CPUs only. Release commit beac1e33 has the identical file tree. The H100 identifies the host. The companion full data-processing row measured 3,873.6 to 6,761.8 rows/s (1.746x). Earlier custom-image measurements of 2.207x and 1.644x are superseded by this Halo image run."
 limitations: >-
   The fast raw-text tokenization path applies to single-process raw-text preparation with Hugging Face fast
   tokenizers (tokenizer_backend='hf') and falls back to the standard coordinated_map + coordinated_filter path

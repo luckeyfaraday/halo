@@ -6,13 +6,15 @@
 - Reference row (optimization tracks): `mistral-small-4-tokenization-cpu16`
 - Best-use tracks: `modal`
 - Team lead: @luckeyfaraday
-- Branch of the public fork that holds the final code: `opt-mistral-data`
+- Branch of the public fork that holds the final code: `release-tokenization`
 
 ## What changed and why
 
 We batch raw text in groups of 256 for the fast tokenizer, drop empty rows inline and share Arrow buffers between forked workers. Direct Arrow packing avoids conversion to nested Python lists. Local Parquet reads skip an intermediate dataset cache.
 
 ## Result
+
+The original reports identify private commit `da50d20a`. Release commit `beac1e338d32976f2ece44988f2d3ecbf88cb695` has the identical file tree and uses a GitHub no-reply address.
 
 On the pinned FineWeb-Edu sample, tokenization rose from 4,013,094.0 to 8,031,848.1 text-tokens/s (2.001×). Full preparation rose from 3,873.6 to 6,761.8 rows/s (1.746×). The reference kit passed input, batch digest, cold launch and whole launch checks across three interleaved repetitions per side after one discarded warm-up per side.
 
